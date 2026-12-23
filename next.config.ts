@@ -1,7 +1,10 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Don't write AGENTS.md into the repo on every dev start
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+
   // Improve file watching for WSL2 and CSS hot reload
   webpack: (config, { dev, isServer }) => {
     if (dev && !isServer) {

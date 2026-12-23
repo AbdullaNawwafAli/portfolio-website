@@ -10,6 +10,9 @@ import createSkillsQueryOptions from "@/features/Hero/features/SkillSheet/hooks/
 import createWorkQueryOptions from "@/features/Hero/features/WorkSheet/hooks/createWorkQueryOptions"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 
+// Content is edited in the admin pages, so never freeze it at build time
+export const dynamic = "force-dynamic"
+
 const AdminHomePage = async () => {
   const queryClient = getQueryClient()
 

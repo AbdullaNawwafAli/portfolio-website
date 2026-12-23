@@ -8,6 +8,9 @@ import { getQueryClient } from "@/features/TanStackQuery/lib/getQueryClient"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 
+// Content is edited in the admin pages, so never freeze it at build time
+export const dynamic = "force-dynamic"
+
 export default async function Home() {
   const queryClient = getQueryClient()
 

@@ -5,7 +5,7 @@ import { ExternalLink, ChevronLeft, ChevronRight } from "lucide-react"
 
 const CloudinaryPDFPreview = ({ cloudinary_id }: { cloudinary_id: string }) => {
   const [currentPage, setCurrentPage] = useState(1)
-  const [totalPages, setTotalPages] = useState<number | null>(null)
+  const [probed, setProbed] = useState<{ url: string; exists: boolean }>()
   const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
 
   const pdfUrl = `https://res.cloudinary.com/${cloudName}/image/upload/${cloudinary_id}.pdf`
@@ -13,36 +13,28 @@ const CloudinaryPDFPreview = ({ cloudinary_id }: { cloudinary_id: string }) => {
   const getPageUrl = (page: number) =>
     `https://res.cloudinary.com/${cloudName}/image/upload/pg_${page}/${cloudinary_id}.jpg`
 
-  // Whenever currentPage changes, probe whether the next page exists
+  // Cloudinary doesn't report a page count, so probe whether the next page exists
+  const nextPageUrl = getPageUrl(currentPage + 1)
+
   useEffect(() => {
-    setTotalPages(null) // unknown until probe completes
-
-    const probe = new Image()
-    probe.src = getPageUrl(currentPage + 1)
-
-    probe.onload = () => {
-      // Next page exists — we don't yet know the true max, just unblock Next
-      setTotalPages((prev) =>
-        prev === null ? currentPage + 1 : Math.max(prev, currentPage + 1)
-      )
-    }
-    probe.onerror = () => {
-      // Next page doesn't exist — current page is the last one
-      setTotalPages(currentPage)
-    }
+    const probe = new window.Image()
+    probe.onload = () => setProbed({ url: nextPageUrl, exists: true })
+    probe.onerror = () => setProbed({ url: nextPageUrl, exists: false })
+    probe.src = nextPageUrl
 
     return () => {
       probe.onload = null
       probe.onerror = null
     }
-  }, [currentPage, cloudinary_id])
+  }, [nextPageUrl])
 
-  const isNextDisabled = totalPages !== null && currentPage >= totalPages
+  const isLastPage = probed?.url === nextPageUrl && !probed.exists
 
   return (
     <div className="flex flex-col gap-2">
       <Card>
         <CardContent className="p-2">
+          {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary already renders and sizes the page */}
           <img
             key={currentPage}
             src={getPageUrl(currentPage)}
@@ -63,13 +55,13 @@ const CloudinaryPDFPreview = ({ cloudinary_id }: { cloudinary_id: string }) => {
         </Button>
         <span className="text-sm text-muted-foreground">
           Page {currentPage}
-          {totalPages !== null ? ` of ${totalPages}` : ""}
+          {isLastPage ? ` of ${currentPage}` : ""}
         </span>
         <Button
           variant="outline"
           size="sm"
           onClick={() => setCurrentPage((p) => p + 1)}
-          disabled={isNextDisabled}
+          disabled={isLastPage}
         >
           Next
           <ChevronRight className="h-4 w-4" />

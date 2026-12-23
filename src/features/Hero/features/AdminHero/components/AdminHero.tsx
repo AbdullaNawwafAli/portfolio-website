@@ -1,12 +1,8 @@
 "use client"
-import {
-  ArrowDownToLine,
-  ChevronRight,
-  Github,
-  Instagram,
-  Linkedin,
-  Mail,
-} from "lucide-react"
+import { ArrowDownToLine, ChevronRight, Mail } from "lucide-react"
+import GithubIcon from "@/ui/icons/GithubIcon"
+import InstagramIcon from "@/ui/icons/InstagramIcon"
+import LinkedinIcon from "@/ui/icons/LinkedinIcon"
 import CloudinaryImage from "@/ui/CloudinaryImage"
 import { Button } from "@/ui/shadcn/button"
 import { EditHeroSheet } from "./EditHeroSheet"
@@ -85,17 +81,17 @@ const AdminHero = () => {
                   </div>
                   <div className="hero-social-button">
                     <Button variant={"ghost"} disabled>
-                      <Github />
+                      <GithubIcon />
                     </Button>
                   </div>
                   <div className="hero-social-button">
                     <Button variant={"ghost"} disabled>
-                      <Linkedin />
+                      <LinkedinIcon />
                     </Button>
                   </div>
                   <div className="hero-social-button">
                     <Button variant={"ghost"} disabled>
-                      <Instagram />
+                      <InstagramIcon />
                     </Button>
                   </div>
                 </div>

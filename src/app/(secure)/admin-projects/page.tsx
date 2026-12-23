@@ -7,6 +7,9 @@ import Link from "next/link"
 import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 
+// Content is edited in the admin pages, so never freeze it at build time
+export const dynamic = "force-dynamic"
+
 const AdminProjectsPage = async () => {
   const queryClient = getQueryClient()
 

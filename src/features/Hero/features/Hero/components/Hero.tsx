@@ -1,11 +1,8 @@
 "use client"
-import {
-  ArrowDownToLine,
-  Github,
-  Instagram,
-  Linkedin,
-  Mail,
-} from "lucide-react"
+import { ArrowDownToLine, Mail } from "lucide-react"
+import GithubIcon from "@/ui/icons/GithubIcon"
+import InstagramIcon from "@/ui/icons/InstagramIcon"
+import LinkedinIcon from "@/ui/icons/LinkedinIcon"
 import CloudinaryImage from "@/ui/CloudinaryImage"
 import { Button } from "@/ui/shadcn/button"
 import { toast } from "sonner"
@@ -73,21 +70,21 @@ const Hero = () => {
                   <div className="hero-social-button">
                     <Button asChild variant={"ghost"}>
                       <Link href={data.github_url} target="_blank">
-                        <Github />
+                        <GithubIcon />
                       </Link>
                     </Button>
                   </div>
                   <div className="hero-social-button">
                     <Button asChild variant={"ghost"}>
                       <Link href={data.linked_in_url} target="_blank">
-                        <Linkedin />
+                        <LinkedinIcon />
                       </Link>
                     </Button>
                   </div>
                   <div className="hero-social-button">
                     <Button asChild variant={"ghost"}>
                       <Link href={data.instagram_url} target="_blank">
-                        <Instagram />
+                        <InstagramIcon />
                       </Link>
                     </Button>
                   </div>

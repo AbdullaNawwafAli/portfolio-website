@@ -185,12 +185,8 @@
           "name": "projects_media_project_id_projects_id_fk",
           "tableFrom": "projects_media",
           "tableTo": "projects",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -281,12 +277,8 @@
           "name": "projects_tags_relation_table_project_id_projects_id_fk",
           "tableFrom": "projects_tags_relation_table",
           "tableTo": "projects",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -294,12 +286,8 @@
           "name": "projects_tags_relation_table_tag_id_projects_tags_id_fk",
           "tableFrom": "projects_tags_relation_table",
           "tableTo": "projects_tags",
-          "columnsFrom": [
-            "tag_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tag_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -307,10 +295,7 @@
       "compositePrimaryKeys": {
         "projects_tags_relation_table_project_id_tag_id_pk": {
           "name": "projects_tags_relation_table_project_id_tag_id_pk",
-          "columns": [
-            "project_id",
-            "tag_id"
-          ]
+          "columns": ["project_id", "tag_id"]
         }
       },
       "uniqueConstraints": {},
@@ -380,12 +365,8 @@
           "name": "skill_info_skill_type_id_skill_type_id_fk",
           "tableFrom": "skill_info",
           "tableTo": "skill_type",
-          "columnsFrom": [
-            "skill_type_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["skill_type_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -490,10 +471,7 @@
     "public.mediaType": {
       "name": "mediaType",
       "schema": "public",
-      "values": [
-        "img",
-        "vid"
-      ]
+      "values": ["img", "vid"]
     }
   },
   "schemas": {},

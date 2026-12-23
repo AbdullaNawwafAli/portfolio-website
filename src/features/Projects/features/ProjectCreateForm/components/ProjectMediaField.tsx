@@ -39,6 +39,7 @@ import {
   PopoverTrigger,
 } from "@/ui/shadcn/popover"
 import { Film, ImageIcon, Plus, Trash, X } from "lucide-react"
+import { convertToBase64 } from "@/utils/fileUtils"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
@@ -277,14 +278,15 @@ function MediaListItem({
   const [thumbUrl, setThumbUrl] = useState<string | null>(null)
 
   useEffect(() => {
-    if (item.type !== "img" || !item.file.size) {
-      setThumbUrl(null)
-      return
-    }
+    if (item.type !== "img" || !item.file.size) return
 
-    const url = URL.createObjectURL(item.file)
-    setThumbUrl(url)
-    return () => URL.revokeObjectURL(url)
+    let cancelled = false
+    convertToBase64(item.file).then((url) => {
+      if (!cancelled) setThumbUrl(url)
+    })
+    return () => {
+      cancelled = true
+    }
   }, [item.file, item.type])
 
   return (
