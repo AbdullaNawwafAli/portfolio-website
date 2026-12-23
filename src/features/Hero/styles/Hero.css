@@ -120,8 +120,22 @@
   @apply size-12 rounded-full [&_svg:not([class*='size-'])]:size-6;
 }
 
+/* The photo sits inside a crescent, which sets the overall size */
 .intro-photo {
-  @apply aspect-square w-70 shrink-0 overflow-hidden rounded-md bg-muted;
+  @apply relative aspect-square w-64 shrink-0;
+}
+
+.intro-crescent {
+  @apply absolute inset-0 size-full;
+  color: var(--navy);
+}
+
+/* Centred in the crescent's inner circle, with a small gap all round */
+.intro-photo-frame {
+  @apply absolute aspect-square overflow-hidden rounded-full bg-muted;
+  top: 1.25%;
+  left: 9.5%;
+  width: 81%;
 }
 
 .intro-description {
@@ -163,9 +177,9 @@
 }
 
 @media (min-width: 768px) {
-  /* At most 25rem wide, and smaller on narrow or short screens */
+  /* At most 22rem wide, and smaller on narrow or short screens */
   .intro-photo {
-    width: min(25rem, 36%, var(--intro-height) - 2 * var(--intro-padding));
+    width: min(22rem, 32%, var(--intro-height) - 2 * var(--intro-padding));
   }
 }
 

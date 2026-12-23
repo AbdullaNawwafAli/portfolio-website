@@ -1,5 +1,6 @@
 "use client"
 import { ArrowDownToLine, Mail } from "lucide-react"
+import CrescentIcon from "@/ui/icons/CrescentIcon"
 import GithubIcon from "@/ui/icons/GithubIcon"
 import InstagramIcon from "@/ui/icons/InstagramIcon"
 import LinkedinIcon from "@/ui/icons/LinkedinIcon"
@@ -83,15 +84,18 @@ const Hero = () => {
         </div>
 
         <div className="intro-photo">
-          <CloudinaryImage
-            src={data.bioPictureCloudinaryId}
-            alt={data.name}
-            width={800}
-            height={800}
-            sizes="(min-width: 768px) 400px, 280px"
-            preload
-            className="hero-image"
-          />
+          <CrescentIcon className="intro-crescent" />
+          <div className="intro-photo-frame">
+            <CloudinaryImage
+              src={data.bioPictureCloudinaryId}
+              alt={data.name}
+              width={640}
+              height={640}
+              sizes="(min-width: 768px) 285px, 208px"
+              preload
+              className="hero-image"
+            />
+          </div>
         </div>
       </div>
 
