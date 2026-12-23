@@ -41,12 +41,11 @@
   --radius-4xl: calc(var(--radius) + 16px);
 }
 
-/* One dark theme. Each palette colour has a single job; the tints are mixed from
-   them, and the destructive red is the only colour from outside the palette. */
+/* One dark theme. The tints are mixed from the palette colours,
+   and the destructive red is the only colour from outside the palette. */
 :root {
   --midnight: #0b0d17;
   --navy: #141c42;
-  --azure: #4a9bf5;
   --ice: #ddf1ff;
   --gold: #c9a24e;
   --garnet: #7a1f26;
@@ -65,19 +64,19 @@
   --primary-foreground: var(--ice);
   /* The Admin's name, the logo and headings */
   --brand: var(--gold);
-  --link: var(--azure);
+  --link: var(--ice);
   /* The resume button's fill */
   --resume: var(--garnet);
-  --secondary: color-mix(in oklab, var(--navy), var(--azure) 15%);
+  --secondary: var(--navy);
   --secondary-foreground: var(--ice);
   --muted: var(--navy);
   --muted-foreground: color-mix(in oklab, var(--ice) 72%, var(--navy));
-  --accent: color-mix(in oklab, var(--navy), var(--azure) 20%);
+  --accent: var(--navy);
   --accent-foreground: var(--ice);
   --destructive: oklch(0.7 0.17 23);
-  --border: color-mix(in oklab, var(--navy), var(--azure) 28%);
-  --input: color-mix(in oklab, var(--navy), var(--azure) 65%);
-  --ring: var(--azure);
+  --border: var(--navy);
+  --input: color-mix(in oklab, var(--navy), var(--ice) 40%);
+  --ring: var(--ice);
 }
 
 @layer base {

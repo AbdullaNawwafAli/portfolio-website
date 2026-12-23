@@ -74,13 +74,12 @@
 }
 
 /* The public hero: greeting and name beside the photo, with the description
-   across the full width below, filling the first screen */
+   across the full width below. It is only as tall as its content. */
 .intro-container {
   /* What the navbar and the page's top padding leave of the screen */
   --intro-height: calc(100svh - 3.25rem);
-  --intro-padding: 2.5rem;
+  --intro-padding: 5rem;
   @apply flex w-full flex-col justify-center gap-10 border-b md:gap-14;
-  min-height: var(--intro-height);
   padding-block: var(--intro-padding);
 }
 

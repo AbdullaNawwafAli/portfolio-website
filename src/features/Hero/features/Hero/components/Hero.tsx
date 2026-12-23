@@ -49,7 +49,7 @@ const Hero = () => {
       <div className="intro-main">
         <div className="intro-text">
           <h1>
-            <span className="intro-greeting">Hello, My name is</span>{" "}
+            <span className="intro-greeting">Hello goodman, my name is</span>{" "}
             <span className="intro-name">{data.name}</span>
           </h1>
           <p className="intro-subtext">
