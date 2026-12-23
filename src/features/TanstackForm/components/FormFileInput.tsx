@@ -10,7 +10,11 @@ import { X } from "lucide-react"
 
 import { useRef } from "react"
 
-const FormFileInput = (props: FormControlProps) => {
+interface FormFileInputProps extends FormControlProps {
+  accept?: string
+}
+
+const FormFileInput = ({ accept, ...props }: FormFileInputProps) => {
   const field = useFieldContext<File | undefined>()
   const inputRef = useRef<HTMLInputElement>(null)
   const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
@@ -21,6 +25,7 @@ const FormFileInput = (props: FormControlProps) => {
         <InputGroupInput
           id={field.name}
           type={"file"}
+          accept={accept}
           ref={inputRef}
           name={field.name}
           onBlur={field.handleBlur}
@@ -38,7 +43,7 @@ const FormFileInput = (props: FormControlProps) => {
               if (inputRef.current) inputRef.current.value = ""
             }}
           >
-            <InputGroupButton variant={"outline"}>
+            <InputGroupButton variant={"outline"} aria-label="Clear file">
               <X />
             </InputGroupButton>
           </InputGroupAddon>

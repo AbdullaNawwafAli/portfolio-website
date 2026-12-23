@@ -16,7 +16,7 @@ const FormInput = (props: FormControlProps) => {
         onBlur={field.handleBlur}
         onChange={(e) => field.handleChange(e.target.value)}
         aria-invalid={isInvalid}
-        placeholder="Name"
+        placeholder={props.placeholder}
         autoComplete="off"
       />
     </FormBase>

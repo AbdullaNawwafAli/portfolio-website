@@ -9,5 +9,5 @@ export const createWorkSchema = z.object({
     .union([z.date(), z.undefined()])
     .refine((v) => v !== undefined, { message: "Start date is required" }),
   finishDate: z.union([z.date(), z.undefined()]),
-  responsibilities: z.union([z.array(z.string()), z.undefined()]),
+  responsibilities: z.array(z.string()),
 })

@@ -1,19 +1,21 @@
 "use client"
+import createEducationQueryOptions from "../hooks/createEducationQueryOptions"
 import { Button } from "@/ui/shadcn/button"
 import {
   Sheet,
   SheetClose,
   SheetContent,
+  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/ui/shadcn/sheet"
+import { Skeleton } from "@/ui/shadcn/skeleton"
 import { useQuery } from "@tanstack/react-query"
 import { ChevronRight } from "lucide-react"
-import { useState } from "react"
 import EducationCard from "./EducationCard"
-import createEducationQueryOptions from "@/features/Hero/features/EducationSheet/hooks/createEducationQueryOptions"
+import { useState } from "react"
 
 interface EducationSheetProps {
   displayMode?: boolean
@@ -21,68 +23,80 @@ interface EducationSheetProps {
 
 const EducationSheet = ({ displayMode }: EducationSheetProps) => {
   const [addNewEntry, setAddNewEntry] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [isFormSubmitting, setIsFormSubmitting] = useState(false)
-  const { data, isPending } = useQuery(
+  const { data, isPending, isError } = useQuery(
     createEducationQueryOptions({ staleTime: 1000 * 60 * 5 })
   )
-  const isDataThere = data ? data.length > 0 || addNewEntry : false
+  const isFormOpen = addNewEntry || editingId !== null
+
+  const closeForm = () => {
+    setAddNewEntry(false)
+    setEditingId(null)
+  }
 
   return (
-    <Sheet>
+    <Sheet onOpenChange={(open) => !open && closeForm()}>
       <SheetTrigger asChild>
-        <Button variant={"ghost"}>
+        <Button variant={"ghost"} className="hero-link">
           Education <ChevronRight />
         </Button>
       </SheetTrigger>
-      <SheetContent
-        side={"right"}
-        className="data-[side=bottom]:max-h-[50vh] data-[side=top]:max-h-[50vh] w-1/3  sm:max-w-none"
-      >
+      <SheetContent side={"right"} className="sm:max-w-xl">
         <SheetHeader>
           <SheetTitle>Education</SheetTitle>
+          <SheetDescription>Courses, most recent first.</SheetDescription>
         </SheetHeader>
-        <div className="no-scrollbar  p-4 flex flex-col gap-2 h-full overflow-hidden overflow-y-auto">
-          {isDataThere ? (
-            data?.map((education) => (
-              <EducationCard
-                data={education}
-                key={education.institute}
-                deleteAllowed={!displayMode}
-              />
-            ))
-          ) : (
-            <div>You currently have no education added</div>
+        <div className="hero-sheet-body">
+          {isPending && <Skeleton className="h-40 shrink-0" />}
+          {isError && (
+            <p>Education could not be loaded. Please refresh the page.</p>
           )}
+          {data?.length === 0 && !addNewEntry && <p>No education added yet.</p>}
+          {data?.map((entry) => (
+            <EducationCard
+              data={entry}
+              // Remount when switching modes so the form starts from saved values
+              key={`${entry.id}-${editingId === entry.id}`}
+              formMode={editingId === entry.id}
+              editAllowed={!displayMode && !isFormOpen}
+              onEdit={() => setEditingId(entry.id)}
+              onFormClose={closeForm}
+              setIsFormSubmitting={setIsFormSubmitting}
+            />
+          ))}
           {addNewEntry && (
             <EducationCard
               formMode={true}
-              isAddingNewEntry={setAddNewEntry}
+              onFormClose={closeForm}
               setIsFormSubmitting={setIsFormSubmitting}
             />
           )}
         </div>
         <SheetFooter>
-          {addNewEntry ? (
+          {isFormOpen ? (
             <>
               <Button
-                variant="outline"
                 type="submit"
                 form="education-form"
                 disabled={isFormSubmitting}
               >
                 {isFormSubmitting ? "Saving..." : "Save"}
               </Button>
-              <Button variant="outline" onClick={() => setAddNewEntry(false)}>
+              <Button
+                variant="outline"
+                onClick={closeForm}
+                disabled={isFormSubmitting}
+              >
                 Cancel
               </Button>
             </>
           ) : (
             <>
               {!displayMode && (
-                <Button variant="outline" onClick={() => setAddNewEntry(true)}>
-                  New Entry
-                </Button>
+                <Button onClick={() => setAddNewEntry(true)}>New Entry</Button>
               )}
+
               <SheetClose asChild>
                 <Button variant="outline">Close</Button>
               </SheetClose>

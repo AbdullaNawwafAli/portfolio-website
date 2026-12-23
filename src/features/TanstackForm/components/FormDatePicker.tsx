@@ -5,43 +5,62 @@ import { useFieldContext } from "../hooks/hooks"
 import FormBase, { FormControlProps } from "./FormBase"
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/shadcn/popover"
 import { Button } from "@/ui/shadcn/button"
+import { X } from "lucide-react"
 import { Calendar } from "@/ui/shadcn/calendar"
 
-const FormDatePicker = (props: FormControlProps) => {
+interface FormDatePickerProps extends FormControlProps {
+  /** For optional dates: adds a button that empties the field */
+  clearable?: boolean
+}
+
+const FormDatePicker = ({ clearable, ...props }: FormDatePickerProps) => {
   const field = useFieldContext<Date | undefined>()
   const [open, setOpen] = React.useState(false)
   const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
 
   return (
     <FormBase {...props}>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
+      <div className="flex gap-2">
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              id={field.name}
+              className="flex-1 justify-start font-normal"
+              onBlur={field.handleBlur}
+              aria-invalid={isInvalid}
+            >
+              {field.state.value
+                ? field.state.value.toLocaleDateString()
+                : (props.placeholder ?? "Select date")}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+            <Calendar
+              mode="single"
+              selected={field.state.value}
+              defaultMonth={field.state.value}
+              captionLayout="dropdown"
+              onSelect={(date) => {
+                field.handleChange(date)
+                setOpen(false)
+              }}
+            />
+          </PopoverContent>
+        </Popover>
+        {clearable && field.state.value && (
           <Button
             type="button"
             variant="outline"
-            id={field.name}
-            className="w-full justify-start font-normal"
-            onBlur={field.handleBlur}
-            aria-invalid={isInvalid}
+            size="icon"
+            aria-label={`Clear ${props.label.toLowerCase()}`}
+            onClick={() => field.handleChange(undefined)}
           >
-            {field.state.value
-              ? field.state.value.toLocaleDateString()
-              : "Select date"}
+            <X />
           </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
-          <Calendar
-            mode="single"
-            selected={field.state.value}
-            defaultMonth={field.state.value}
-            captionLayout="dropdown"
-            onSelect={(date) => {
-              field.handleChange(date)
-              setOpen(false)
-            }}
-          />
-        </PopoverContent>
-      </Popover>
+        )}
+      </div>
     </FormBase>
   )
 }

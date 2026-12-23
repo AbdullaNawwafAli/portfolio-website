@@ -1,11 +1,12 @@
-import { getQueryClient } from "@/features/TanStackQuery/lib/getQueryClient"
+import ProjectActions from "@/features/Projects/features/ProjectView/components/ProjectActions"
+import ProjectInfo from "@/features/Projects/features/ProjectView/components/ProjectInfo"
+import ProjectMediaViewer from "@/features/Projects/features/ProjectView/components/ProjectMediaViewer"
 import createProjectByIdQueryOption from "@/features/Projects/hooks/createProjectByIdQueryOption"
-import { Button } from "@/ui/shadcn/button"
-import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
-import Link from "next/link"
+import { getQueryClient } from "@/features/TanStackQuery/lib/getQueryClient"
 import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
-import ProjectMediaViewer from "@/features/Projects/features/ProjectView/components/ProjectMediaViewer"
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
+import { notFound } from "next/navigation"
 
 interface AdminViewProjectPageProps {
   params: Promise<{ projectId: string }>
@@ -16,25 +17,21 @@ const AdminViewProjectPage = async ({ params }: AdminViewProjectPageProps) => {
 
   const queryClient = getQueryClient()
 
-  await queryClient.prefetchQuery(
-    createProjectByIdQueryOption(
-      { projectId: projectId },
-      { staleTime: 1000 * 60 * 5 }
-    )
+  const project = await queryClient.fetchQuery(
+    createProjectByIdQueryOption({ projectId }, { staleTime: 1000 * 60 * 5 })
   )
+  if (!project) notFound()
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <PageLayoutWrapper>
-        <div className="flex justify-between items-center">
-          <PageHeaderTypography>Project Details</PageHeaderTypography>
-
-          <Button asChild variant="default" className="capitalize font-sans">
-            <Link href="/admin-projects">Back</Link>
-          </Button>
+        <div className="projects-header">
+          <PageHeaderTypography>{project.name}</PageHeaderTypography>
+          <ProjectActions projectId={projectId} projectName={project.name} />
         </div>
-        <div className="w-full h-full px-10">
+        <div className="project-view">
           <ProjectMediaViewer projectId={projectId} />
+          <ProjectInfo projectId={projectId} />
         </div>
       </PageLayoutWrapper>
     </HydrationBoundary>

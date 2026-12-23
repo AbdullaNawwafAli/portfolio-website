@@ -1,4 +1,3 @@
-import React from "react"
 import { useFieldContext } from "../hooks/hooks"
 import FormBase, { FormControlProps } from "./FormBase"
 import {
@@ -8,7 +7,14 @@ import {
   InputGroupTextarea,
 } from "@/ui/shadcn/input-group"
 
-const FormInputGroupTextArea = (props: FormControlProps) => {
+interface FormInputGroupTextAreaProps extends FormControlProps {
+  maxLength?: number
+}
+
+const FormInputGroupTextArea = ({
+  maxLength,
+  ...props
+}: FormInputGroupTextAreaProps) => {
   const field = useFieldContext<string>()
   const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
   return (
@@ -20,16 +26,18 @@ const FormInputGroupTextArea = (props: FormControlProps) => {
           value={field.state.value}
           onBlur={field.handleBlur}
           onChange={(e) => field.handleChange(e.target.value)}
-          placeholder="Description"
+          placeholder={props.placeholder}
           rows={6}
           className="min-h-24 resize-none"
           aria-invalid={isInvalid}
         />
-        <InputGroupAddon align="block-end">
-          <InputGroupText className="tabular-nums">
-            {field.state.value.length}/200 characters
-          </InputGroupText>
-        </InputGroupAddon>
+        {maxLength && (
+          <InputGroupAddon align="block-end">
+            <InputGroupText className="tabular-nums">
+              {field.state.value.length}/{maxLength} characters
+            </InputGroupText>
+          </InputGroupAddon>
+        )}
       </InputGroup>
     </FormBase>
   )

@@ -38,8 +38,17 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/ui/shadcn/popover"
-import { Film, ImageIcon, Plus, Trash, X } from "lucide-react"
+import {
+  ArrowDown,
+  ArrowUp,
+  Film,
+  ImageIcon,
+  Plus,
+  Trash,
+  X,
+} from "lucide-react"
 import { convertToBase64 } from "@/utils/fileUtils"
+import CloudinaryImage from "@/ui/CloudinaryImage"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
@@ -51,7 +60,11 @@ type ProjectMediaDraft = {
   alt: string
 }
 
-export type ProjectMediaFormItem = ProjectMediaDraft & {
+export type ProjectMediaFormItem = Omit<ProjectMediaDraft, "file"> & {
+  /** Set for new media that still has to be uploaded */
+  file: File | undefined
+  /** Set for media that is already on Cloudinary */
+  cloudinaryId: string | undefined
   order: number
 }
 
@@ -59,6 +72,7 @@ interface ProjectMediaFieldProps {
   items: ProjectMediaFormItem[]
   onAdd: (item: ProjectMediaFormItem) => void
   onRemove: (index: number) => void
+  onMove: (from: number, to: number) => void
   fieldErrors?: Array<{ message?: string } | undefined>
 }
 
@@ -73,6 +87,7 @@ const ProjectMediaField = ({
   items,
   onAdd,
   onRemove,
+  onMove,
   fieldErrors,
 }: ProjectMediaFieldProps) => {
   const [open, setOpen] = useState(false)
@@ -99,7 +114,11 @@ const ProjectMediaField = ({
       return
     }
 
-    onAdd({ ...result.data, order: items.length })
+    onAdd({
+      ...result.data,
+      cloudinaryId: undefined,
+      order: items.length,
+    })
     resetDraft()
     setOpen(false)
     toast("Media added")
@@ -152,7 +171,12 @@ const ProjectMediaField = ({
                     accept="image/*,video/*"
                     onChange={(e) => {
                       const file = e.target.files?.[0]
-                      if (file) setDraft((prev) => ({ ...prev, file }))
+                      if (file)
+                        setDraft((prev) => ({
+                          ...prev,
+                          file,
+                          type: file.type.startsWith("video/") ? "vid" : "img",
+                        }))
                     }}
                   />
                   {draft.file.size > 0 && (
@@ -193,7 +217,7 @@ const ProjectMediaField = ({
                       className="flex-1 capitalize"
                       onClick={() => setDraft((prev) => ({ ...prev, type }))}
                     >
-                      {type}
+                      {type === "img" ? "Image" : "Video"}
                     </Button>
                   ))}
                 </div>
@@ -254,9 +278,15 @@ const ProjectMediaField = ({
         <ItemGroup className="mt-2">
           {items.map((item, index) => (
             <MediaListItem
-              key={`${item.alt}-${item.order}-${index}`}
+              key={item.cloudinaryId ?? `${item.file?.name}-${item.alt}`}
               item={item}
               onDelete={() => onRemove(index)}
+              onMoveUp={index > 0 ? () => onMove(index, index - 1) : undefined}
+              onMoveDown={
+                index < items.length - 1
+                  ? () => onMove(index, index + 1)
+                  : undefined
+              }
               showSeparator={index < items.length - 1}
             />
           ))}
@@ -269,16 +299,20 @@ const ProjectMediaField = ({
 function MediaListItem({
   item,
   onDelete,
+  onMoveUp,
+  onMoveDown,
   showSeparator,
 }: {
   item: ProjectMediaFormItem
   onDelete: () => void
+  onMoveUp?: () => void
+  onMoveDown?: () => void
   showSeparator: boolean
 }) {
   const [thumbUrl, setThumbUrl] = useState<string | null>(null)
 
   useEffect(() => {
-    if (item.type !== "img" || !item.file.size) return
+    if (item.type !== "img" || !item.file) return
 
     let cancelled = false
     convertToBase64(item.file).then((url) => {
@@ -292,8 +326,21 @@ function MediaListItem({
   return (
     <>
       <Item variant="outline" size="sm">
-        <ItemMedia variant={item.type === "img" && thumbUrl ? "image" : "icon"}>
-          {item.type === "img" && thumbUrl ? (
+        <ItemMedia
+          variant={
+            item.type === "img" && (thumbUrl || item.cloudinaryId)
+              ? "image"
+              : "icon"
+          }
+        >
+          {item.type === "img" && item.cloudinaryId ? (
+            <CloudinaryImage
+              src={item.cloudinaryId}
+              alt={item.alt}
+              width={40}
+              height={40}
+            />
+          ) : item.type === "img" && thumbUrl ? (
             <Image
               src={thumbUrl}
               alt={item.alt}
@@ -312,6 +359,26 @@ function MediaListItem({
           <ItemDescription>{item.description}</ItemDescription>
         </ItemContent>
         <ItemActions>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            onClick={onMoveUp}
+            disabled={!onMoveUp}
+            aria-label={`Move ${item.alt} up`}
+          >
+            <ArrowUp className="size-4" />
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            onClick={onMoveDown}
+            disabled={!onMoveDown}
+            aria-label={`Move ${item.alt} down`}
+          >
+            <ArrowDown className="size-4" />
+          </Button>
           <Button
             type="button"
             variant="outline"

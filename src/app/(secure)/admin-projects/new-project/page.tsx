@@ -1,4 +1,4 @@
-import NewProjectForm from "@/features/Projects/features/ProjectCreateForm/components/NewProjectForm"
+import ProjectForm from "@/features/Projects/features/ProjectCreateForm/components/ProjectForm"
 import { Button } from "@/ui/shadcn/button"
 import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
@@ -14,7 +14,7 @@ const NewProjectPage = () => {
         </Button>
       </div>
       <div className="w-full h-full">
-        <NewProjectForm />
+        <ProjectForm />
       </div>
     </PageLayoutWrapper>
   )

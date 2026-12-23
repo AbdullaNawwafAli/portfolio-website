@@ -2,13 +2,16 @@
 
 import { useAppForm } from "@/features/TanstackForm/hooks/hooks"
 import { createProjectSchema } from "@/features/Projects/features/ProjectCreateForm/schemas/createProjectSchema"
-import { createProjectApi } from "@/features/Projects/services/projects"
+import {
+  createProjectApi,
+  updateProjectApi,
+} from "@/features/Projects/services/projects"
 import { uploadFileToCloudinaryApi } from "@/services/cloudinary"
 import { convertToBase64 } from "@/utils/fileUtils"
 import {
   createProjectDataDto,
+  ProjectData,
   ProjectMediaDto,
-  ProjectMediaType,
 } from "@/features/Projects/types/projectData"
 import { Button } from "@/ui/shadcn/button"
 import {
@@ -31,92 +34,85 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import ProjectMediaField from "./ProjectMediaField"
+import { fromUtcDate, toUtcDate } from "@/utils/dateUtils"
+import ProjectMediaField, { ProjectMediaFormItem } from "./ProjectMediaField"
 import ProjectTagsField from "./ProjectTagsField"
 import { useState } from "react"
 
-const NewProjectForm = () => {
+interface ProjectFormProps {
+  /** The project to edit. Leave out to create a new one. */
+  data?: ProjectData
+}
+
+const ProjectForm = ({ data }: ProjectFormProps) => {
   const router = useRouter()
   const queryClient = useQueryClient()
   const [isFormSubmitting, setIsFormSubmitting] = useState(false)
+  const returnHref = data ? `/admin-projects/${data.id}` : "/admin-projects"
 
-  const { mutateAsync, isPending } = useMutation({
-    mutationFn: (value: createProjectDataDto) => createProjectApi(value),
+  const { mutateAsync: saveProject } = useMutation({
+    mutationFn: (value: createProjectDataDto) =>
+      data
+        ? updateProjectApi({ id: data.id, updatedData: value })
+        : createProjectApi(value),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["projects"] })
-      toast("Project created successfully")
-      setIsFormSubmitting(false)
-      router.push("/admin-projects")
-    },
-    onError: () => {
-      toast.error("Failed to create project")
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["projects"] }),
+        queryClient.invalidateQueries({ queryKey: ["project"] }),
+      ])
+      toast("Project saved")
+      router.push(returnHref)
     },
   })
 
+  const [defaultValues] = useState(() => ({
+    name: data?.name ?? "",
+    description: data?.description ?? "",
+    startDate: data ? fromUtcDate(data.startDate) : undefined,
+    finishDate: data?.finishDate ? fromUtcDate(data.finishDate) : undefined,
+    order: data?.order ?? 0,
+    featured: data?.featured ?? false,
+    media: (data?.media ?? []).map((item, index): ProjectMediaFormItem => ({
+      file: undefined,
+      cloudinaryId: item.cloudinaryId,
+      type: item.type,
+      description: item.description,
+      alt: item.alt,
+      order: index,
+    })),
+    tags: (data?.tags ?? []).map((tag) => tag.text),
+  }))
+
   const form = useAppForm({
-    defaultValues: {
-      name: "",
-      description: "",
-      startDate: undefined as Date | undefined,
-      finishDate: undefined as Date | undefined,
-      order: 0,
-      featured: false,
-      media: [] as {
-        file: File
-        type: "img" | "vid"
-        description: string
-        alt: string
-        order: number
-      }[],
-      tags: [] as string[],
-    },
+    defaultValues,
     validators: {
       onSubmit: createProjectSchema,
     },
     onSubmit: async ({ value }) => {
-      let media: ProjectMediaDto[] | undefined
-
-      const validMedia = value.media?.filter((item) => item.file.size > 0)
-
       setIsFormSubmitting(true)
-
-      if (validMedia?.length) {
-        media = await Promise.all(
-          validMedia.map(async (item) => {
-            const base64 = await convertToBase64(item.file)
-            const { publicId } = await uploadFileToCloudinaryApi(base64, {
-              folder: "nextjs_uploads",
-              resource_type: item.type === "vid" ? "video" : "image",
-            })
-
-            return {
-              cloudinaryId: publicId,
-              type: item.type as ProjectMediaType,
-              description: item.description,
-              alt: item.alt,
-              order: item.order,
-            }
-          })
-        )
+      try {
+        await saveProject({
+          name: value.name,
+          description: value.description,
+          startDate: toUtcDate(value.startDate as Date),
+          finishDate: value.finishDate ? toUtcDate(value.finishDate) : null,
+          order: value.order,
+          featured: value.featured,
+          media: await Promise.all(value.media.map(uploadMediaItem)),
+          tags: value.tags,
+        })
+      } catch {
+        toast.error("Failed to save project. Please try again.")
+      } finally {
+        setIsFormSubmitting(false)
       }
-
-      await mutateAsync({
-        name: value.name,
-        description: value.description,
-        startDate: value.startDate as Date,
-        finishDate: value.finishDate as Date,
-        order: value.order,
-        featured: value.featured,
-        media,
-        tags: value.tags?.filter((tag) => tag.trim().length > 0),
-      })
     },
   })
 
   return (
     <Card className="w-full max-w-none h-full max-h-none">
       <form
-        id="new-project-form"
+        id="project-form"
         onSubmit={(e) => {
           e.preventDefault()
           form.handleSubmit()
@@ -132,7 +128,12 @@ const NewProjectForm = () => {
             </form.AppField>
 
             <form.AppField name="description">
-              {(field) => <field.InputGroupTextArea label="Description" />}
+              {(field) => (
+                <field.InputGroupTextArea
+                  label="Description"
+                  maxLength={1024}
+                />
+              )}
             </form.AppField>
 
             <form.AppField name="startDate">
@@ -140,7 +141,13 @@ const NewProjectForm = () => {
             </form.AppField>
 
             <form.AppField name="finishDate">
-              {(field) => <field.DatePicker label="Finish Date" />}
+              {(field) => (
+                <field.DatePicker
+                  label="Finish Date"
+                  placeholder="Present"
+                  clearable
+                />
+              )}
             </form.AppField>
 
             <form.AppField name="order">
@@ -152,6 +159,9 @@ const NewProjectForm = () => {
                   <Field data-invalid={isInvalid}>
                     <FieldContent>
                       <FieldLabel htmlFor="order">Display Order</FieldLabel>
+                      <FieldDescription>
+                        Lower numbers appear first.
+                      </FieldDescription>
                     </FieldContent>
                     <Input
                       id="order"
@@ -206,7 +216,7 @@ const NewProjectForm = () => {
             <form.Field name="tags" mode="array">
               {(field) => (
                 <ProjectTagsField
-                  tags={field.state.value ?? []}
+                  tags={field.state.value}
                   onAdd={(tag) => field.pushValue(tag)}
                   onRemove={(index) => field.removeValue(index)}
                   fieldErrors={field.state.meta.errors}
@@ -217,13 +227,17 @@ const NewProjectForm = () => {
             <form.Field name="media" mode="array">
               {(field) => (
                 <ProjectMediaField
-                  items={field.state.value ?? []}
+                  items={field.state.value}
                   onAdd={(item) => field.pushValue(item)}
-                  onRemove={(index) => {
-                    const next = (field.state.value ?? [])
-                      .filter((_, i) => i !== index)
-                      .map((mediaItem, i) => ({ ...mediaItem, order: i }))
-                    field.setValue(next)
+                  onRemove={(index) =>
+                    field.setValue(
+                      withOrder(field.state.value.filter((_, i) => i !== index))
+                    )
+                  }
+                  onMove={(from, to) => {
+                    const next = [...field.state.value]
+                    next.splice(to, 0, ...next.splice(from, 1))
+                    field.setValue(withOrder(next))
                   }}
                   fieldErrors={field.state.meta.errors}
                 />
@@ -238,16 +252,19 @@ const NewProjectForm = () => {
             className="capitalize font-sans"
             asChild
           >
-            <Link href="/admin-projects">Cancel</Link>
+            <Link href={returnHref}>Cancel</Link>
           </Button>
 
           <Button
             type="submit"
-            id="new-project-form"
             className="capitalize font-sans"
             disabled={isFormSubmitting}
           >
-            {isFormSubmitting ? "Creating..." : "Create Project"}
+            {isFormSubmitting
+              ? "Saving..."
+              : data
+                ? "Save Changes"
+                : "Create Project"}
           </Button>
         </CardFooter>
       </form>
@@ -255,4 +272,21 @@ const NewProjectForm = () => {
   )
 }
 
-export default NewProjectForm
+const withOrder = (media: ProjectMediaFormItem[]) =>
+  media.map((item, index) => ({ ...item, order: index }))
+
+const uploadMediaItem = async ({
+  file,
+  cloudinaryId,
+  ...item
+}: ProjectMediaFormItem): Promise<ProjectMediaDto> => {
+  if (!file) return { ...item, cloudinaryId: cloudinaryId as string }
+
+  const { publicId } = await uploadFileToCloudinaryApi(
+    await convertToBase64(file),
+    { resource_type: item.type === "vid" ? "video" : "image" }
+  )
+  return { ...item, cloudinaryId: publicId }
+}
+
+export default ProjectForm

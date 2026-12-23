@@ -1,88 +1,104 @@
 "use client"
+import createSkillsQueryOptions from "../hooks/createSkillsQueryOptions"
 import { Button } from "@/ui/shadcn/button"
 import {
   Sheet,
   SheetClose,
   SheetContent,
+  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/ui/shadcn/sheet"
+import { Skeleton } from "@/ui/shadcn/skeleton"
 import { useQuery } from "@tanstack/react-query"
 import { ChevronRight } from "lucide-react"
-import { useState } from "react"
 import SkillGroupCard from "./SkillGroupCard"
-import createSkillsQueryOptions from "../hooks/createSkillsQueryOptions"
+import { useState } from "react"
 
-interface SkillSheetProps {
+interface SkillsSheetProps {
   displayMode?: boolean
 }
 
-const SkillSheet = ({ displayMode }: SkillSheetProps) => {
+const SkillsSheet = ({ displayMode }: SkillsSheetProps) => {
   const [addNewEntry, setAddNewEntry] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [isFormSubmitting, setIsFormSubmitting] = useState(false)
-  const { data, isPending } = useQuery(
+  const { data, isPending, isError } = useQuery(
     createSkillsQueryOptions({ staleTime: 1000 * 60 * 5 })
   )
-  const isDataThere = data ? data.length > 0 || addNewEntry : false
+  const isFormOpen = addNewEntry || editingId !== null
+
+  const closeForm = () => {
+    setAddNewEntry(false)
+    setEditingId(null)
+  }
 
   return (
-    <Sheet>
+    <Sheet onOpenChange={(open) => !open && closeForm()}>
       <SheetTrigger asChild>
-        <Button variant={"ghost"}>
+        <Button variant={"ghost"} className="hero-link">
           Skills <ChevronRight />
         </Button>
       </SheetTrigger>
-      <SheetContent
-        side={"right"}
-        className="data-[side=bottom]:max-h-[50vh] data-[side=top]:max-h-[50vh] w-1/3  sm:max-w-none"
-      >
+      <SheetContent side={"right"} className="sm:max-w-xl">
         <SheetHeader>
           <SheetTitle>Skills</SheetTitle>
+          <SheetDescription>Tools and technologies, by group.</SheetDescription>
         </SheetHeader>
-        <div className="no-scrollbar  p-4 flex flex-col gap-2 h-full overflow-hidden overflow-y-auto">
-          {isDataThere ? (
-            data?.map((education) => (
-              <SkillGroupCard
-                data={education}
-                key={education.skillGroupName}
-                deleteAllowed={!displayMode}
-              />
-            ))
-          ) : (
-            <div>You currently have no skills added</div>
+        <div className="hero-sheet-body">
+          {isPending && <Skeleton className="h-40 shrink-0" />}
+          {isError && (
+            <p>Skills could not be loaded. Please refresh the page.</p>
           )}
+          {data?.length === 0 && !addNewEntry && <p>No skills added yet.</p>}
+          {data?.map((skillGroup) => (
+            <SkillGroupCard
+              data={skillGroup}
+              // Remount when switching modes so the form starts from saved values
+              key={`${skillGroup.id}-${editingId === skillGroup.id}`}
+              formMode={editingId === skillGroup.id}
+              editAllowed={!displayMode && !isFormOpen}
+              onEdit={() => setEditingId(skillGroup.id)}
+              onFormClose={closeForm}
+              setIsFormSubmitting={setIsFormSubmitting}
+            />
+          ))}
           {addNewEntry && (
             <SkillGroupCard
               formMode={true}
-              isAddingNewEntry={setAddNewEntry}
+              onFormClose={closeForm}
               setIsFormSubmitting={setIsFormSubmitting}
             />
           )}
         </div>
         <SheetFooter>
-          {addNewEntry ? (
+          {isFormOpen ? (
             <>
               <Button
-                variant="outline"
                 type="submit"
                 form="skills-form"
                 disabled={isFormSubmitting}
               >
-                {isFormSubmitting ? "Saving..." : " Save"}
+                {isFormSubmitting ? "Saving..." : "Save"}
               </Button>
-              <Button variant="outline" onClick={() => setAddNewEntry(false)}>
+              <Button
+                variant="outline"
+                onClick={closeForm}
+                disabled={isFormSubmitting}
+              >
                 Cancel
               </Button>
             </>
           ) : (
             <>
               {!displayMode && (
-                <Button variant="outline" onClick={() => setAddNewEntry(true)}>
-                  New Entry
+                <Button onClick={() => setAddNewEntry(true)}>
+                  New Skill Group
                 </Button>
               )}
+
               <SheetClose asChild>
                 <Button variant="outline">Close</Button>
               </SheetClose>
@@ -94,4 +110,4 @@ const SkillSheet = ({ displayMode }: SkillSheetProps) => {
   )
 }
 
-export default SkillSheet
+export default SkillsSheet

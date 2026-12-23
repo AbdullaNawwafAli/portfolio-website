@@ -5,11 +5,13 @@ import {
   Sheet,
   SheetClose,
   SheetContent,
+  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/ui/shadcn/sheet"
+import { Skeleton } from "@/ui/shadcn/skeleton"
 import { useQuery } from "@tanstack/react-query"
 import { ChevronRight } from "lucide-react"
 import WorkCard from "./WorkCard"
@@ -21,67 +23,76 @@ interface WorkSheetProps {
 
 const WorkSheet = ({ displayMode }: WorkSheetProps) => {
   const [addNewEntry, setAddNewEntry] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [isFormSubmitting, setIsFormSubmitting] = useState(false)
-  const { data, isPending } = useQuery(
+  const { data, isPending, isError } = useQuery(
     createWorkQueryOptions({ staleTime: 1000 * 60 * 5 })
   )
-  const isDataThere = data ? data.length > 0 || addNewEntry : false
+  const isFormOpen = addNewEntry || editingId !== null
+
+  const closeForm = () => {
+    setAddNewEntry(false)
+    setEditingId(null)
+  }
 
   return (
-    <Sheet>
+    <Sheet onOpenChange={(open) => !open && closeForm()}>
       <SheetTrigger asChild>
-        <Button variant={"ghost"}>
+        <Button variant={"ghost"} className="hero-link">
           Work <ChevronRight />
         </Button>
       </SheetTrigger>
-      <SheetContent
-        side={"right"}
-        className="data-[side=bottom]:max-h-[50vh] data-[side=top]:max-h-[50vh] w-1/3  sm:max-w-none"
-      >
+      <SheetContent side={"right"} className="sm:max-w-xl">
         <SheetHeader>
           <SheetTitle>Work</SheetTitle>
+          <SheetDescription>Roles, most recent first.</SheetDescription>
         </SheetHeader>
-        <div className="no-scrollbar  p-4 flex flex-col gap-2 h-full overflow-hidden overflow-y-auto">
-          {isDataThere ? (
-            data?.map((work) => (
-              <WorkCard
-                data={work}
-                key={work.companyName}
-                deleteAllowed={!displayMode}
-              />
-            ))
-          ) : (
-            <div>You currently have no work experience added</div>
-          )}
+        <div className="hero-sheet-body">
+          {isPending && <Skeleton className="h-40 shrink-0" />}
+          {isError && <p>Work could not be loaded. Please refresh the page.</p>}
+          {data?.length === 0 && !addNewEntry && <p>No work added yet.</p>}
+          {data?.map((work) => (
+            <WorkCard
+              data={work}
+              // Remount when switching modes so the form starts from saved values
+              key={`${work.id}-${editingId === work.id}`}
+              formMode={editingId === work.id}
+              editAllowed={!displayMode && !isFormOpen}
+              onEdit={() => setEditingId(work.id)}
+              onFormClose={closeForm}
+              setIsFormSubmitting={setIsFormSubmitting}
+            />
+          ))}
           {addNewEntry && (
             <WorkCard
               formMode={true}
-              isAddingNewEntry={setAddNewEntry}
+              onFormClose={closeForm}
               setIsFormSubmitting={setIsFormSubmitting}
             />
           )}
         </div>
         <SheetFooter>
-          {addNewEntry ? (
+          {isFormOpen ? (
             <>
               <Button
-                variant="outline"
                 type="submit"
                 form="work-form"
                 disabled={isFormSubmitting}
               >
                 {isFormSubmitting ? "Saving..." : "Save"}
               </Button>
-              <Button variant="outline" onClick={() => setAddNewEntry(false)}>
+              <Button
+                variant="outline"
+                onClick={closeForm}
+                disabled={isFormSubmitting}
+              >
                 Cancel
               </Button>
             </>
           ) : (
             <>
               {!displayMode && (
-                <Button variant="outline" onClick={() => setAddNewEntry(true)}>
-                  New Entry
-                </Button>
+                <Button onClick={() => setAddNewEntry(true)}>New Entry</Button>
               )}
 
               <SheetClose asChild>

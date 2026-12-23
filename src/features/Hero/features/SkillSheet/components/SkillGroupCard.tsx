@@ -1,9 +1,7 @@
 import { useAppForm } from "@/features/TanstackForm/hooks/hooks"
 import {
   Card,
-  CardAction,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -19,88 +17,105 @@ import {
 import { toast } from "sonner"
 import { Button } from "@/ui/shadcn/button"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { Trash } from "lucide-react"
+import { SquarePen } from "lucide-react"
 import { createSkillsSchema } from "../schemas/createSkillsSchema"
 import { convertToBase64 } from "@/utils/fileUtils"
 import { uploadFileToCloudinaryApi } from "@/services/cloudinary"
-import { CldImage } from "next-cloudinary"
-import { createSkillsApi, deleteSkillsApi } from "../services/skills"
+import CloudinaryImage from "@/ui/CloudinaryImage"
+import ConfirmDeleteButton from "@/ui/ConfirmDeleteButton"
 import {
-  SkillGroupData,
-  createSkillGroupDataDto,
-  deleteSkillGroupDataDto,
-} from "../types/skills"
+  createSkillsApi,
+  deleteSkillsApi,
+  updateSkillsApi,
+} from "../services/skills"
+import { createSkillGroupDataDto, SkillGroupData } from "../types/skills"
+import { useState } from "react"
 
 interface SkillGroupCardProps {
   data?: SkillGroupData
   formMode?: boolean
-  isAddingNewEntry?: (addNewEntry: boolean) => void
+  onFormClose?: () => void
   setIsFormSubmitting?: (isFormSubmitting: boolean) => void
-  deleteAllowed?: boolean
+  editAllowed?: boolean
+  onEdit?: () => void
 }
+
+interface SkillFormItem {
+  key: string
+  skillName: string
+  skillLogo: File | undefined
+  skillLogoCloudinaryId: string | undefined
+}
+
 const SkillGroupCard = ({
   data,
   formMode,
-  deleteAllowed,
-  isAddingNewEntry,
+  onFormClose,
   setIsFormSubmitting,
+  editAllowed,
+  onEdit,
 }: SkillGroupCardProps) => {
   const queryClient = useQueryClient()
-  const { mutate: createSkillRecord } = useMutation({
-    mutationFn: (value: createSkillGroupDataDto) => createSkillsApi(value),
+  const { mutateAsync: saveSkillGroup } = useMutation({
+    mutationFn: (value: createSkillGroupDataDto) =>
+      data
+        ? updateSkillsApi({ id: data.id, updatedData: value })
+        : createSkillsApi(value),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["skills"] })
-      setIsFormSubmitting?.(false)
-      isAddingNewEntry?.(false)
-      toast("Skill entry created successfully")
+      onFormClose?.()
+      toast("Skill group saved")
     },
   })
 
-  const { mutate: deleteSkillRecord } = useMutation({
-    mutationFn: (id: string | undefined) =>
-      deleteSkillsApi({ id: id } as deleteSkillGroupDataDto),
+  const { mutate: deleteSkillGroup, isPending: isDeleting } = useMutation({
+    mutationFn: (id: string) => deleteSkillsApi({ id }),
     onSuccess: async () => {
-      queryClient.invalidateQueries({ queryKey: ["skills"] })
-      toast("Skills entry deleted successfully")
+      await queryClient.invalidateQueries({ queryKey: ["skills"] })
+      toast("Skill group deleted")
     },
     onError: () => {
-      toast.error("Failed to delete Skills entry")
+      toast.error("Failed to delete skill group. Please try again.")
     },
   })
 
+  const [defaultValues] = useState(() => ({
+    skillGroupName: data?.skillGroupName ?? "",
+    skills: (data?.skills ?? []).map((skill): SkillFormItem => ({
+      key: skill.id,
+      skillName: skill.skillName,
+      skillLogo: undefined,
+      skillLogoCloudinaryId: skill.skillLogoCloudinaryId,
+    })),
+  }))
+
   const form = useAppForm({
-    defaultValues: {
-      skillGroupName: "",
-      skills: [] as { skillName: string; skillLogo: File }[],
-    },
+    defaultValues,
     validators: {
       onSubmit: createSkillsSchema,
     },
     onSubmit: async ({ value }) => {
       setIsFormSubmitting?.(true)
-      if (value.skills) {
+      try {
         const skills = await Promise.all(
-          value.skills.map(async (skill) => {
-            const base64 = await convertToBase64(skill.skillLogo)
-            const { publicId: cloudinaryResponse } =
-              await uploadFileToCloudinaryApi(base64)
-
-            return {
-              skillName: skill.skillName,
-              skillLogoCloudinaryId: cloudinaryResponse,
-            }
-          })
+          value.skills.map(async (skill) => ({
+            skillName: skill.skillName,
+            skillLogoCloudinaryId: skill.skillLogo
+              ? await uploadLogo(skill.skillLogo)
+              : (skill.skillLogoCloudinaryId as string),
+          }))
         )
 
-        await createSkillRecord({
-          skillGroupName: value.skillGroupName,
-          skills,
-        } as createSkillGroupDataDto)
+        await saveSkillGroup({ skillGroupName: value.skillGroupName, skills })
+      } catch {
+        toast.error("Failed to save skill group. Please try again.")
+      } finally {
+        setIsFormSubmitting?.(false)
       }
     },
   })
 
-  //Form mode when creating a new work entry
+  //Form mode when creating or editing a skill group
   if (formMode) {
     return (
       <Card>
@@ -114,7 +129,12 @@ const SkillGroupCard = ({
           <CardContent>
             <FieldGroup>
               <form.AppField name="skillGroupName">
-                {(field) => <field.Input label="Skill Type" />}
+                {(field) => (
+                  <field.Input
+                    label="Skill Group"
+                    placeholder="e.g. Languages"
+                  />
+                )}
               </form.AppField>
 
               <form.Field name="skills" mode="array">
@@ -126,7 +146,7 @@ const SkillGroupCard = ({
                           Skills
                         </FieldLegend>
                         <FieldDescription>
-                          Add skills under this type.
+                          Add skills to this group.
                         </FieldDescription>
                         {field.state.meta.errors && (
                           <FieldError errors={field.state.meta.errors} />
@@ -138,8 +158,10 @@ const SkillGroupCard = ({
                         size="sm"
                         onClick={() =>
                           field.pushValue({
+                            key: crypto.randomUUID(),
                             skillName: "",
-                            skillLogo: new File([], ""),
+                            skillLogo: undefined,
+                            skillLogoCloudinaryId: undefined,
                           })
                         }
                       >
@@ -147,8 +169,8 @@ const SkillGroupCard = ({
                       </Button>
                     </div>
                     <FieldGroup>
-                      {(field.state.value ?? []).map((_, index) => (
-                        <FieldSet key={index}>
+                      {field.state.value.map((skill, index) => (
+                        <FieldSet key={skill.key}>
                           <form.AppField name={`skills[${index}].skillName`}>
                             {(innerField) => (
                               <innerField.Input label="Skill Name" />
@@ -156,9 +178,26 @@ const SkillGroupCard = ({
                           </form.AppField>
                           <form.AppField name={`skills[${index}].skillLogo`}>
                             {(innerField) => (
-                              <innerField.FileInput label="Skill Logo" />
+                              <innerField.FileInput
+                                label="Skill Logo"
+                                accept="image/*"
+                                description={
+                                  skill.skillLogoCloudinaryId
+                                    ? "Leave empty to keep the current logo."
+                                    : undefined
+                                }
+                              />
                             )}
                           </form.AppField>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="self-end"
+                            onClick={() => field.removeValue(index)}
+                          >
+                            Remove
+                          </Button>
                         </FieldSet>
                       ))}
                     </FieldGroup>
@@ -172,40 +211,57 @@ const SkillGroupCard = ({
     )
   }
 
-  //default work card
+  if (!data) return null
+
+  //default card
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{data?.skillGroupName}</CardTitle>
-        <CardAction></CardAction>
+        <CardTitle>{data.skillGroupName}</CardTitle>
       </CardHeader>
       <CardContent>
-        {data?.skills.map((skill) => (
-          <div key={skill.id} className="flex items-center gap-2">
-            <CldImage
-              src={skill.skillLogoCloudinaryId as string}
-              alt="Skill Logo"
-              width={25}
-              height={25}
-            />
-            <div className="font-sans text-md">{skill.skillName}</div>
-          </div>
-        ))}
+        <ul className="grid grid-cols-2 gap-3">
+          {data.skills.map((skill) => (
+            <li key={skill.id} className="flex items-center gap-2">
+              <CloudinaryImage
+                src={skill.skillLogoCloudinaryId}
+                alt=""
+                width={24}
+                height={24}
+                className="size-6 object-contain"
+              />
+              {skill.skillName}
+            </li>
+          ))}
+        </ul>
       </CardContent>
-      {deleteAllowed ? (
-        <CardFooter>
-          <div className="flex items-center justify-center w-full">
-            <Button
-              variant="destructive"
-              onClick={() => deleteSkillRecord(data?.id)}
-            >
-              <Trash />
-            </Button>
-          </div>
+      {editAllowed && (
+        <CardFooter className="gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onEdit}
+            aria-label={`Edit ${data.skillGroupName}`}
+          >
+            <SquarePen /> Edit
+          </Button>
+          <ConfirmDeleteButton
+            name={data.skillGroupName}
+            description="The group, its skills and their logos will be deleted. You can't undo this."
+            onConfirm={() => deleteSkillGroup(data.id)}
+            disabled={isDeleting}
+          />
         </CardFooter>
-      ) : null}
+      )}
     </Card>
   )
+}
+
+const uploadLogo = async (file: File): Promise<string> => {
+  const { publicId } = await uploadFileToCloudinaryApi(
+    await convertToBase64(file)
+  )
+  return publicId
 }
 
 export default SkillGroupCard

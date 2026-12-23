@@ -4,6 +4,7 @@ export interface FormControlProps {
   label: string
   description?: string
   type?: string
+  placeholder?: string
 }
 
 export interface FormBaseProps extends FormControlProps {

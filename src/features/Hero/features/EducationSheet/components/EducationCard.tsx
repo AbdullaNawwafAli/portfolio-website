@@ -1,7 +1,6 @@
 import { useAppForm } from "@/features/TanstackForm/hooks/hooks"
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -12,71 +11,88 @@ import { FieldGroup } from "@/ui/shadcn/field"
 import { toast } from "sonner"
 import { Button } from "@/ui/shadcn/button"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { format } from "date-fns"
-import { Trash } from "lucide-react"
+import { useState } from "react"
+import { formatDateRange, fromUtcDate, toUtcDate } from "@/utils/dateUtils"
+import ConfirmDeleteButton from "@/ui/ConfirmDeleteButton"
+import { SquarePen } from "lucide-react"
 import { createEducationSchema } from "../schemas/createEducationSchema"
-import { createEducationApi, deleteEducationApi } from "../services/education"
 import {
-  EducationData,
-  createEducationDataDto,
-  deleteEducationDataDto,
-} from "../types/educationData"
+  createEducationApi,
+  deleteEducationApi,
+  updateEducationApi,
+} from "../services/education"
+import { EducationData, createEducationDataDto } from "../types/educationData"
 
 interface EducationCardProps {
   data?: EducationData
   formMode?: boolean
-  isAddingNewEntry?: (addNewEntry: boolean) => void
+  onFormClose?: () => void
   setIsFormSubmitting?: (isFormSubmitting: boolean) => void
-  deleteAllowed?: boolean
+  editAllowed?: boolean
+  onEdit?: () => void
 }
 const EducationCard = ({
   data,
   formMode,
-  deleteAllowed,
-  isAddingNewEntry,
+  onFormClose,
   setIsFormSubmitting,
+  editAllowed,
+  onEdit,
 }: EducationCardProps) => {
   const queryClient = useQueryClient()
-  const { mutate: createEducationRecord } = useMutation({
-    mutationFn: (value: createEducationDataDto) => createEducationApi(value),
+  const { mutateAsync: saveEducationRecord } = useMutation({
+    mutationFn: (value: createEducationDataDto) =>
+      data
+        ? updateEducationApi({ id: data.id, updatedData: value })
+        : createEducationApi(value),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["education"] })
-      setIsFormSubmitting?.(false)
-      isAddingNewEntry?.(false)
-      toast("Education entry created successfully")
+      onFormClose?.()
+      toast("Education entry saved")
     },
   })
 
-  const { mutate: deleteEducationRecord } = useMutation({
-    mutationFn: (id: string | undefined) =>
-      deleteEducationApi({ id: id } as deleteEducationDataDto),
+  const { mutate: deleteEducationRecord, isPending: isDeleting } = useMutation({
+    mutationFn: (id: string) => deleteEducationApi({ id }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["education"] })
-      toast("Education entry deleted successfully")
+      toast("Education entry deleted")
     },
     onError: () => {
-      toast.error("Failed to delete education entry")
+      toast.error("Failed to delete education entry. Please try again.")
     },
   })
 
+  const [defaultValues] = useState(() => ({
+    institute: data?.institute ?? "",
+    study: data?.study ?? "",
+    country: data?.country ?? "",
+    startDate: data ? fromUtcDate(data.startDate) : undefined,
+    finishDate: data?.finishDate ? fromUtcDate(data.finishDate) : undefined,
+  }))
+
   const form = useAppForm({
-    defaultValues: {
-      institute: "",
-      study: "",
-      country: "",
-      startDate: undefined as Date | undefined,
-      finishDate: undefined as Date | undefined,
-    },
+    defaultValues,
     validators: {
       onSubmit: createEducationSchema,
     },
     onSubmit: async ({ value }) => {
       setIsFormSubmitting?.(true)
-      await createEducationRecord(value as createEducationDataDto)
+      try {
+        await saveEducationRecord({
+          ...value,
+          startDate: toUtcDate(value.startDate as Date),
+          finishDate: value.finishDate ? toUtcDate(value.finishDate) : null,
+        })
+      } catch {
+        toast.error("Failed to save education entry. Please try again.")
+      } finally {
+        setIsFormSubmitting?.(false)
+      }
     },
   })
 
-  //Form mode when creating a new work entry
+  //Form mode when creating or editing an entry
   if (formMode) {
     return (
       <Card>
@@ -102,7 +118,13 @@ const EducationCard = ({
                 {(field) => <field.DatePicker label="Start Date" />}
               </form.AppField>
               <form.AppField name="finishDate">
-                {(field) => <field.DatePicker label="Finish Date" />}
+                {(field) => (
+                  <field.DatePicker
+                    label="Finish Date"
+                    placeholder="Present"
+                    clearable
+                  />
+                )}
               </form.AppField>
             </FieldGroup>
           </CardContent>
@@ -111,35 +133,37 @@ const EducationCard = ({
     )
   }
 
-  //default work card
+  if (!data) return null
+
+  //default card
   return (
     <Card>
       <CardHeader>
-        <CardTitle> {data?.study}</CardTitle>
-        <CardDescription>{data?.institute}</CardDescription>
-        <CardAction>
-          {(data?.startDate
-            ? format(new Date(data.startDate), "MMM yyyy")
-            : undefined) +
-            " - " +
-            (data?.finishDate
-              ? format(new Date(data?.finishDate), "MMM yyyy")
-              : "present")}{" "}
-        </CardAction>
+        <CardTitle>{data.study}</CardTitle>
+        <CardDescription>
+          {data.institute}, {data.country}
+          <br />
+          {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
+        </CardDescription>
       </CardHeader>
-      <CardContent></CardContent>
-      {deleteAllowed ? (
-        <CardFooter>
-          <div className="flex items-center justify-center w-full">
-            <Button
-              variant="destructive"
-              onClick={() => deleteEducationRecord(data?.id)}
-            >
-              <Trash />
-            </Button>
-          </div>
+      {editAllowed && (
+        <CardFooter className="gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onEdit}
+            aria-label={`Edit ${data.study}`}
+          >
+            <SquarePen /> Edit
+          </Button>
+          <ConfirmDeleteButton
+            name={data.study}
+            description="This entry will be removed from your portfolio. You can't undo this."
+            onConfirm={() => deleteEducationRecord(data.id)}
+            disabled={isDeleting}
+          />
         </CardFooter>
-      ) : null}
+      )}
     </Card>
   )
 }

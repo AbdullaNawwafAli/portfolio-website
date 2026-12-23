@@ -19,14 +19,14 @@ const AdminProjectsPage = async () => {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <PageLayoutWrapper>
-        <div className="flex justify-between">
+        <div className="projects-header">
           <PageHeaderTypography>My Projects</PageHeaderTypography>
 
-          <Button asChild className="capitalize font-sans">
-            <Link href={"/admin-projects/new-project"}>New Project </Link>
+          <Button asChild>
+            <Link href={"/admin-projects/new-project"}>New Project</Link>
           </Button>
         </div>
-        <ProjectCards />
+        <ProjectCards admin />
       </PageLayoutWrapper>
     </HydrationBoundary>
   )
