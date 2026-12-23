@@ -2,6 +2,7 @@ import { bioData, createBioDataDto, updateBioDataDto } from "../types/bioData"
 
 export async function getBioApi(): Promise<bioData> {
   const res = await fetch("http://localhost:3000/api/bio")
+  if (!res.ok) throw new Error(`Failed to fetch bio: ${res.status}`)
   return res.json()
 }
 

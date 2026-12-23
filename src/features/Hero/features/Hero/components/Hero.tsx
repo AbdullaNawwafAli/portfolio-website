@@ -25,6 +25,14 @@ const Hero = () => {
     toast.success("Email copied to clipboard")
   }
 
+  if (!data) {
+    return (
+      <div className="hero-container">
+        <div className="flex justify-center">Profile not set up yet.</div>
+      </div>
+    )
+  }
+
   return (
     <div className="hero-container">
       <div className="hero-flex-wrapper">
