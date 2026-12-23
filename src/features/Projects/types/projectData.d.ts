@@ -15,7 +15,7 @@ export interface ProjectData {
   name: string
   description: string
   startDate: Date
-  finishDate: Date
+  finishDate: Date | null
   order: number
   featured: boolean
   tags?: ProjectTagData[]
@@ -39,11 +39,16 @@ export interface createProjectDataDto {
   name: string
   description: string
   startDate: Date
-  finishDate: Date
+  finishDate: Date | null
   order?: number
   featured: boolean
   media?: ProjectMediaDto[]
   tags?: string[]
+}
+
+export interface updateProjectDataDto {
+  id: string
+  updatedData: createProjectDataDto
 }
 
 export interface deleteProjectDataDto {

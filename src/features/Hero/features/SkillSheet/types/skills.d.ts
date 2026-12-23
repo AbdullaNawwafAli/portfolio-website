@@ -10,18 +10,20 @@ export interface Skill {
   skillLogoCloudinaryId: string
   skillName: string
 }
-export interface createSkillGroupDataDto {
-  skillGroupName: string
-  skills: Skill[]
+
+export interface createSkillDto {
+  skillName: string
+  skillLogoCloudinaryId: string
 }
 
-export interface updatedSkillGroupData {
+export interface createSkillGroupDataDto {
   skillGroupName: string
-  skills: Skill[]
+  skills: createSkillDto[]
 }
+
 export interface updateSkillGroupDataDto {
   id: string
-  updatedData: updatedSkillGroupData
+  updatedData: createSkillGroupDataDto
 }
 
 export interface deleteSkillGroupDataDto {

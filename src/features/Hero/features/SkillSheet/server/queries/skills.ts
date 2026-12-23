@@ -3,73 +3,99 @@ import {
   deleteSkillGroupDataDto,
   updateSkillGroupDataDto,
 } from "@/features/Hero/features/SkillSheet/types/skills"
+import { CloudinaryFile } from "@/server/cloudinary/deleteCloudinaryFiles"
 import { db } from "@/server/db/drizzle"
-import {
-  educationTable,
-  skillInfoTable,
-  skillTypeTable,
-} from "@/server/db/drizzle/schema"
-import { create } from "domain"
-import { eq } from "drizzle-orm"
+import { skillInfoTable, skillTypeTable } from "@/server/db/drizzle/schema"
+import { getRemovedFiles } from "@/utils/getRemovedFiles"
+import { asc, eq } from "drizzle-orm"
 
 export async function getSkillsDb() {
-  const skills = await db.query.skillTypeTable.findMany({
-    columns: { id: true, skillGroupName: true },
-    with: {
-      skills: {
-        columns: {
-          id: true,
-          skillGroupId: true,
-          skillName: true,
-          skillLogoCloudinaryId: true,
-        },
-      },
-    },
+  const skillGroups = await db.query.skillTypeTable.findMany({
+    orderBy: asc(skillTypeTable.skillGroupName),
+    with: { skills: true },
   })
-  return skills
+  return skillGroups
+}
+
+export async function createSkillsDb(
+  createSkillGroupData: createSkillGroupDataDto
+) {
+  return db.transaction(async (tx) => {
+    const [skillGroup] = await tx
+      .insert(skillTypeTable)
+      .values({ skillGroupName: createSkillGroupData.skillGroupName })
+      .returning({ id: skillTypeTable.id })
+
+    await tx.insert(skillInfoTable).values(
+      createSkillGroupData.skills.map((skill) => ({
+        skillName: skill.skillName,
+        skillLogoCloudinaryId: skill.skillLogoCloudinaryId,
+        skillGroupId: skillGroup.id,
+      }))
+    )
+
+    return skillGroup
+  })
 }
 
 export async function updateSkillsDb({
   id,
   updatedData,
 }: updateSkillGroupDataDto) {
-  //TODO: when implementing update functionality
-  //   const skills = await db
-  //     .update(educationTable)
-  //     .set({
-  //       institute: updatedData.institute,
-  //       startDate: updatedData.startDate,
-  //       finishDate: updatedData.finishDate,
-  //     })
-  //     .where(eq(educationTable.id, id))
-  //   return skills
-}
+  return db.transaction(async (tx) => {
+    const [skillGroup] = await tx
+      .update(skillTypeTable)
+      .set({ skillGroupName: updatedData.skillGroupName })
+      .where(eq(skillTypeTable.id, id))
+      .returning({ id: skillTypeTable.id })
 
-export async function createSkillsDb(
-  createSkillsData: createSkillGroupDataDto
-) {
-  const skills = await db
-    .insert(skillTypeTable)
-    .values({
-      skillGroupName: createSkillsData.skillGroupName,
-    })
-    .returning()
+    if (!skillGroup) return null
 
-  createSkillsData.skills.map(async (skill) => {
-    await db.insert(skillInfoTable).values({
-      skillName: skill.skillName,
-      skillLogoCloudinaryId: skill.skillLogoCloudinaryId,
-      skillGroupId: skills[0].id,
-    })
+    const previous = await tx
+      .delete(skillInfoTable)
+      .where(eq(skillInfoTable.skillGroupId, id))
+      .returning()
+
+    await tx.insert(skillInfoTable).values(
+      updatedData.skills.map((skill) => ({
+        skillName: skill.skillName,
+        skillLogoCloudinaryId: skill.skillLogoCloudinaryId,
+        skillGroupId: id,
+      }))
+    )
+
+    return {
+      id,
+      removedFiles: getRemovedFiles(
+        toCloudinaryFiles(previous),
+        toCloudinaryFiles(updatedData.skills)
+      ),
+    }
   })
-
-  return skills
 }
 
 export async function deleteSkillsDb({ id }: deleteSkillGroupDataDto) {
-  const skills = await db
-    .delete(skillTypeTable)
-    .where(eq(skillTypeTable.id, id))
+  return db.transaction(async (tx) => {
+    const skills = await tx.query.skillInfoTable.findMany({
+      where: eq(skillInfoTable.skillGroupId, id),
+    })
 
-  return skills
+    const [skillGroup] = await tx
+      .delete(skillTypeTable)
+      .where(eq(skillTypeTable.id, id))
+      .returning({ id: skillTypeTable.id })
+
+    if (!skillGroup) return null
+
+    return { id, removedFiles: toCloudinaryFiles(skills) }
+  })
+}
+
+function toCloudinaryFiles(
+  skills: { skillLogoCloudinaryId: string }[]
+): CloudinaryFile[] {
+  return skills.map((skill) => ({
+    cloudinaryId: skill.skillLogoCloudinaryId,
+    resourceType: "image",
+  }))
 }

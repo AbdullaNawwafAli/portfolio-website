@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm"
+import { desc, eq } from "drizzle-orm"
 import { db } from "@/server/db/drizzle"
 import { educationTable } from "@/server/db/drizzle/schema"
 import {
@@ -8,7 +8,9 @@ import {
 } from "@/features/Hero/features/EducationSheet/types/educationData"
 
 export async function getEducationDb() {
-  const education = await db.query.educationTable.findMany()
+  const education = await db.query.educationTable.findMany({
+    orderBy: desc(educationTable.startDate),
+  })
   return education
 }
 
@@ -26,6 +28,7 @@ export async function updateEducationDb({
       finishDate: updatedData.finishDate,
     })
     .where(eq(educationTable.id, id))
+    .returning({ id: educationTable.id })
 
   return education
 }
@@ -50,6 +53,7 @@ export async function deleteEducationDb({ id }: deleteEducationDataDto) {
   const education = await db
     .delete(educationTable)
     .where(eq(educationTable.id, id))
+    .returning({ id: educationTable.id })
 
   return education
 }

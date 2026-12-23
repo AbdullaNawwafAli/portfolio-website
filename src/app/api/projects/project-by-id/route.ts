@@ -1,19 +1,17 @@
 import { getProjectByIdDb } from "@/features/Projects/server/queries/projects"
 import { NextRequest, NextResponse } from "next/server"
+import z from "zod"
 
 export async function GET(request: NextRequest) {
-  try {
-    const searchParams = request.nextUrl.searchParams
-    const id = searchParams.get("id")
-    const projects = await getProjectByIdDb(id as string)
+  const id = z.uuid().safeParse(request.nextUrl.searchParams.get("id"))
+  if (!id.success) return NextResponse.json(null)
 
-    if (!projects) {
-      return NextResponse.json(null, { status: 200 })
-    }
-    return NextResponse.json(projects)
+  try {
+    const project = await getProjectByIdDb(id.data)
+    return NextResponse.json(project ?? null)
   } catch {
     return NextResponse.json(
-      { message: "Error fetching projects" },
+      { message: "Error fetching project" },
       { status: 500 }
     )
   }

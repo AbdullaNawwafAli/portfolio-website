@@ -1,58 +1,55 @@
-import { requireAdmin } from "@/server/api/requireAdmin"
+import {
+  createBioApiSchema,
+  updateBioApiSchema,
+} from "@/features/Hero/schemas/bioApiSchema"
 import {
   createBioDb,
   getBioDb,
   updateBioDb,
 } from "@/features/Hero/server/queries/bio"
-import { NextRequest, NextResponse } from "next/server"
+import { parseBody } from "@/server/api/parseBody"
+import { requireAdmin } from "@/server/api/requireAdmin"
+import { NextResponse } from "next/server"
 
 export async function GET() {
   try {
     const bio = await getBioDb()
-    if (!bio) {
-      return NextResponse.json(null, { status: 200 })
-    }
-    return NextResponse.json(bio)
+    return NextResponse.json(bio ?? null)
   } catch {
     return NextResponse.json({ message: "Error fetching bio" }, { status: 500 })
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(req: Request) {
   const unauthorized = await requireAdmin()
   if (unauthorized) return unauthorized
 
-  const body = await request.json()
+  const { data, invalid } = await parseBody(req, createBioApiSchema)
+  if (invalid) return invalid
 
   try {
-    const { createBioData } = body
-    await createBioDb(createBioData)
+    const created = await createBioDb(data.createBioData)
 
-    return NextResponse.json({ message: "Bio created successfully" })
+    return NextResponse.json(created, { status: 201 })
   } catch {
     return NextResponse.json({ message: "Error creating bio" }, { status: 500 })
   }
 }
 
-export async function PUT(request: NextRequest) {
+export async function PUT(req: Request) {
   const unauthorized = await requireAdmin()
   if (unauthorized) return unauthorized
 
+  const { data, invalid } = await parseBody(req, updateBioApiSchema)
+  if (invalid) return invalid
+
   try {
-    const body = await request.json()
-    const { id, updatedData } = body
-    if (!id || !updatedData) {
-      return NextResponse.json({
-        message: "Missing id or updatedData in request",
-      })
+    const updated = await updateBioDb(data)
+    if (!updated.length) {
+      return NextResponse.json({ message: "Not found" }, { status: 404 })
     }
 
-    const updateItem = await updateBioDb({ id, updatedData })
-
-    return NextResponse.json({
-      message: "Bio updated successfully",
-      item: updateItem,
-    })
+    return NextResponse.json({ message: "Updated bio successfully" })
   } catch {
     return NextResponse.json({ message: "Error updating bio" }, { status: 500 })
   }

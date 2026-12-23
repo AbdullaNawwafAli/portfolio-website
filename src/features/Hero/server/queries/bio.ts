@@ -24,6 +24,7 @@ export async function updateBioDb({ id, updatedData }: updateBioDataDto) {
       githubUrl: updatedData.githubUrl,
     })
     .where(eq(bioTable.id, id))
+    .returning({ id: bioTable.id })
 
   return bio
 }

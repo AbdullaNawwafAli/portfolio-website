@@ -7,7 +7,5 @@ export const createEducationSchema = z.object({
   startDate: z
     .union([z.date(), z.undefined()])
     .refine((v) => v !== undefined, { message: "Start date is required" }),
-  finishDate: z
-    .union([z.date(), z.undefined()])
-    .refine((v) => v !== undefined, { message: "Finish date is required" }),
+  finishDate: z.union([z.date(), z.undefined()]),
 })

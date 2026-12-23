@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm"
+import { desc, eq } from "drizzle-orm"
 import {
   createWorkDataDto,
   deleteWorkDataDto,
@@ -8,7 +8,9 @@ import { db } from "@/server/db/drizzle"
 import { workTable } from "@/server/db/drizzle/schema"
 
 export async function getWorkDb() {
-  const work = await db.query.workTable.findMany()
+  const work = await db.query.workTable.findMany({
+    orderBy: desc(workTable.startDate),
+  })
   return work
 }
 
@@ -18,11 +20,14 @@ export async function updateWorkDb({ id, updatedData }: updateWorkDataDto) {
     .set({
       companyName: updatedData.companyName,
       jobTitle: updatedData.jobTitle,
+      country: updatedData.country,
+      city: updatedData.city,
       startDate: updatedData.startDate,
       finishDate: updatedData.finishDate,
       responsibilities: updatedData.responsibilities,
     })
     .where(eq(workTable.id, id))
+    .returning({ id: workTable.id })
 
   return work
 }
@@ -44,7 +49,10 @@ export async function createWorkDb(createWorkData: createWorkDataDto) {
 }
 
 export async function deleteWorkDb({ id }: deleteWorkDataDto) {
-  const work = await db.delete(workTable).where(eq(workTable.id, id))
+  const work = await db
+    .delete(workTable)
+    .where(eq(workTable.id, id))
+    .returning({ id: workTable.id })
 
   return work
 }

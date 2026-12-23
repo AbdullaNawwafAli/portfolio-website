@@ -2,6 +2,7 @@ import { apiUrl } from "@/lib/apiUrl"
 import {
   createWorkDataDto,
   deleteWorkDataDto,
+  updateWorkDataDto,
   WorkData,
 } from "@/features/Hero/features/WorkSheet/types/workData"
 
@@ -23,6 +24,20 @@ export async function createWorkApi(value: createWorkDataDto) {
 
   if (!res.ok) {
     throw new Error("Failed to create work")
+  }
+
+  return res.json()
+}
+
+export async function updateWorkApi(value: updateWorkDataDto) {
+  const res = await fetch(apiUrl("/api/work"), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(value),
+  })
+
+  if (!res.ok) {
+    throw new Error("Failed to update work")
   }
 
   return res.json()

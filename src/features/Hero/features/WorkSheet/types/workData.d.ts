@@ -5,7 +5,7 @@ export interface WorkData {
   country: string
   city: string
   startDate: Date
-  finishDate?: Date
+  finishDate: Date | null
   responsibilities: string[]
 }
 export interface createWorkDataDto {
@@ -14,22 +14,13 @@ export interface createWorkDataDto {
   country: string
   city: string
   startDate: Date
-  finishDate?: Date
+  finishDate: Date | null
   responsibilities?: string[]
 }
 
-export interface updatedWorkData {
-  companyName: string
-  jobTitle: string
-  country: string
-  city: string
-  startDate: Date
-  finishDate: Date
-  responsibilities: string[]
-}
 export interface updateWorkDataDto {
   id: string
-  updatedData: updatedWorkData
+  updatedData: createWorkDataDto
 }
 
 export interface deleteWorkDataDto {

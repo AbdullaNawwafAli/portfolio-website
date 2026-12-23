@@ -31,9 +31,7 @@ export const createProjectSchema = z.object({
   startDate: z
     .union([z.date(), z.undefined()])
     .refine((v) => v !== undefined, { message: "Start date is required" }),
-  finishDate: z
-    .union([z.date(), z.undefined()])
-    .refine((v) => v !== undefined, { message: "Finish date is required" }),
+  finishDate: z.union([z.date(), z.undefined()]),
   order: z.number().min(0, "Order must be 0 or greater"),
   featured: z.boolean(),
   media: z

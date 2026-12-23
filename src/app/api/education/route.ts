@@ -1,18 +1,21 @@
-import { requireAdmin } from "@/server/api/requireAdmin"
+import {
+  createEducationApiSchema,
+  updateEducationApiSchema,
+} from "@/features/Hero/features/EducationSheet/schemas/educationApiSchema"
 import {
   createEducationDb,
   deleteEducationDb,
   getEducationDb,
+  updateEducationDb,
 } from "@/features/Hero/features/EducationSheet/server/queries/education"
+import { deleteByIdSchema } from "@/schemas/apiSchemas"
+import { parseBody } from "@/server/api/parseBody"
+import { requireAdmin } from "@/server/api/requireAdmin"
 import { NextResponse } from "next/server"
 
 export async function GET() {
   try {
-    const education = await getEducationDb()
-    if (!education) {
-      return NextResponse.json(null, { status: 200 })
-    }
-    return NextResponse.json(education)
+    return NextResponse.json(await getEducationDb())
   } catch {
     return NextResponse.json(
       { message: "Error fetching education" },
@@ -25,21 +28,40 @@ export async function POST(req: Request) {
   const unauthorized = await requireAdmin()
   if (unauthorized) return unauthorized
 
-  try {
-    const body = await req.json()
+  const { data, invalid } = await parseBody(req, createEducationApiSchema)
+  if (invalid) return invalid
 
-    const created = await createEducationDb({
-      institute: body.institute,
-      study: body.study,
-      country: body.country,
-      startDate: new Date(body.startDate),
-      finishDate: new Date(body.finishDate),
-    })
+  try {
+    const created = await createEducationDb(data)
 
     return NextResponse.json(created, { status: 201 })
   } catch {
     return NextResponse.json(
-      { message: "Error creating education" },
+      { message: "Error creating education entry" },
+      { status: 500 }
+    )
+  }
+}
+
+export async function PUT(req: Request) {
+  const unauthorized = await requireAdmin()
+  if (unauthorized) return unauthorized
+
+  const { data, invalid } = await parseBody(req, updateEducationApiSchema)
+  if (invalid) return invalid
+
+  try {
+    const updated = await updateEducationDb(data)
+    if (!updated.length) {
+      return NextResponse.json({ message: "Not found" }, { status: 404 })
+    }
+
+    return NextResponse.json({
+      message: "Updated education entry successfully",
+    })
+  } catch {
+    return NextResponse.json(
+      { message: "Error updating education entry" },
       { status: 500 }
     )
   }
@@ -49,25 +71,21 @@ export async function DELETE(req: Request) {
   const unauthorized = await requireAdmin()
   if (unauthorized) return unauthorized
 
-  try {
-    const body = await req.json()
+  const { data, invalid } = await parseBody(req, deleteByIdSchema)
+  if (invalid) return invalid
 
-    const { id } = body
-    if (!id) {
-      return NextResponse.json({
-        message: "Missing id in request",
-      })
+  try {
+    const deleted = await deleteEducationDb(data)
+    if (!deleted.length) {
+      return NextResponse.json({ message: "Not found" }, { status: 404 })
     }
 
-    const deleted = await deleteEducationDb({ id })
-
     return NextResponse.json({
-      message: "Education entry deleted successfully",
-      item: deleted,
+      message: "Deleted education entry successfully",
     })
   } catch {
     return NextResponse.json(
-      { message: "Error deleting education" },
+      { message: "Error deleting education entry" },
       { status: 500 }
     )
   }

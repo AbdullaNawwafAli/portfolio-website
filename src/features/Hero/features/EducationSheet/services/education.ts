@@ -3,6 +3,7 @@ import {
   EducationData,
   createEducationDataDto,
   deleteEducationDataDto,
+  updateEducationDataDto,
 } from "../types/educationData"
 
 export async function getEducationApi(): Promise<EducationData[]> {
@@ -23,6 +24,20 @@ export async function createEducationApi(value: createEducationDataDto) {
 
   if (!res.ok) {
     throw new Error("Failed to create education")
+  }
+
+  return res.json()
+}
+
+export async function updateEducationApi(value: updateEducationDataDto) {
+  const res = await fetch(apiUrl("/api/education"), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(value),
+  })
+
+  if (!res.ok) {
+    throw new Error("Failed to update education")
   }
 
   return res.json()

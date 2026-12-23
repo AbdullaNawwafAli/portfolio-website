@@ -4,26 +4,19 @@ export interface EducationData {
   study: string
   country: string
   startDate: Date
-  finishDate: Date
+  finishDate: Date | null
 }
 export interface createEducationDataDto {
   institute: string
   study: string
   country: string
   startDate: Date
-  finishDate: Date
+  finishDate: Date | null
 }
 
-export interface updatedEducationData {
-  institute: string
-  study: string
-  country: string
-  startDate: Date
-  finishDate: Date
-}
 export interface updateEducationDataDto {
   id: string
-  updatedData: updatedEducationData
+  updatedData: createEducationDataDto
 }
 
 export interface deleteEducationDataDto {

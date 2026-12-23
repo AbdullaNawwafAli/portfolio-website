@@ -7,12 +7,12 @@ interface params {
 }
 
 export default function createProjectByIdQueryOption<
-  TData = ProjectData,
+  TData = ProjectData | null,
   TError = Error,
 >(
   params?: params,
   options?: Omit<
-    UseQueryOptions<ProjectData, TError, TData>,
+    UseQueryOptions<ProjectData | null, TError, TData>,
     "queryKey" | "queryFn"
   >
 ) {
