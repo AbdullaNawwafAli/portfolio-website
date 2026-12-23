@@ -1,3 +1,4 @@
+import { apiUrl } from "@/lib/apiUrl"
 import {
   createWorkDataDto,
   deleteWorkDataDto,
@@ -5,12 +6,16 @@ import {
 } from "@/features/Hero/features/WorkSheet/types/workData"
 
 export async function getWorkApi(): Promise<WorkData[]> {
-  const res = await fetch("http://localhost:3000/api/work")
+  const res = await fetch(apiUrl("/api/work"))
+  if (!res.ok) {
+    throw new Error("Failed to get work")
+  }
+
   return res.json()
 }
 
 export async function createWorkApi(value: createWorkDataDto) {
-  const res = await fetch("http://localhost:3000/api/work", {
+  const res = await fetch(apiUrl("/api/work"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(value),
@@ -24,7 +29,7 @@ export async function createWorkApi(value: createWorkDataDto) {
 }
 
 export async function deleteWorkApi(value: deleteWorkDataDto) {
-  const res = await fetch("http://localhost:3000/api/work", {
+  const res = await fetch(apiUrl("/api/work"), {
     method: "DELETE",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(value),

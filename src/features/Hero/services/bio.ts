@@ -1,31 +1,38 @@
+import { apiUrl } from "@/lib/apiUrl"
 import { bioData, createBioDataDto, updateBioDataDto } from "../types/bioData"
 
 export async function getBioApi(): Promise<bioData> {
-  const res = await fetch("http://localhost:3000/api/bio")
+  const res = await fetch(apiUrl("/api/bio"))
   if (!res.ok) throw new Error(`Failed to fetch bio: ${res.status}`)
   return res.json()
 }
 
 export async function createBioApi(createBioData: createBioDataDto) {
-  const res = await fetch("http://localhost:3000/api/bio", {
+  const res = await fetch(apiUrl("/api/bio"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ createBioData }),
   })
-  const data = await res.json()
-  return data
+  if (!res.ok) {
+    throw new Error("Failed to create bio")
+  }
+
+  return res.json()
 }
 
 export async function updateBioApi({ id, updatedData }: updateBioDataDto) {
-  const res = await fetch("http://localhost:3000/api/bio", {
+  const res = await fetch(apiUrl("/api/bio"), {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ id, updatedData }),
   })
-  const data = await res.json()
-  return data
+  if (!res.ok) {
+    throw new Error("Failed to update bio")
+  }
+
+  return res.json()
 }

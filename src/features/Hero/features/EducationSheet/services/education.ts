@@ -1,3 +1,4 @@
+import { apiUrl } from "@/lib/apiUrl"
 import {
   EducationData,
   createEducationDataDto,
@@ -5,12 +6,16 @@ import {
 } from "../types/educationData"
 
 export async function getEducationApi(): Promise<EducationData[]> {
-  const res = await fetch("http://localhost:3000/api/education")
+  const res = await fetch(apiUrl("/api/education"))
+  if (!res.ok) {
+    throw new Error("Failed to get education")
+  }
+
   return res.json()
 }
 
 export async function createEducationApi(value: createEducationDataDto) {
-  const res = await fetch("http://localhost:3000/api/education", {
+  const res = await fetch(apiUrl("/api/education"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(value),
@@ -24,7 +29,7 @@ export async function createEducationApi(value: createEducationDataDto) {
 }
 
 export async function deleteEducationApi(value: deleteEducationDataDto) {
-  const res = await fetch("http://localhost:3000/api/education", {
+  const res = await fetch(apiUrl("/api/education"), {
     method: "DELETE",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(value),

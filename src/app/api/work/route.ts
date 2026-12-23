@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/server/api/requireAdmin"
 import {
   getWorkDb,
   createWorkDb,
@@ -21,6 +22,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const unauthorized = await requireAdmin()
+  if (unauthorized) return unauthorized
+
   try {
     const body = await req.json()
 
@@ -44,6 +48,9 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const unauthorized = await requireAdmin()
+  if (unauthorized) return unauthorized
+
   try {
     const body = await req.json()
 

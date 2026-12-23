@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/server/api/requireAdmin"
 import {
   createSkillsDb,
   deleteSkillsDb,
@@ -21,6 +22,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const unauthorized = await requireAdmin()
+  if (unauthorized) return unauthorized
+
   try {
     const body = await req.json()
 
@@ -39,6 +43,9 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const unauthorized = await requireAdmin()
+  if (unauthorized) return unauthorized
+
   try {
     const body = await req.json()
 

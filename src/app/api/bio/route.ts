@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/server/api/requireAdmin"
 import {
   createBioDb,
   getBioDb,
@@ -18,6 +19,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const unauthorized = await requireAdmin()
+  if (unauthorized) return unauthorized
+
   const body = await request.json()
 
   try {
@@ -31,6 +35,9 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: NextRequest) {
+  const unauthorized = await requireAdmin()
+  if (unauthorized) return unauthorized
+
   try {
     const body = await request.json()
     const { id, updatedData } = body

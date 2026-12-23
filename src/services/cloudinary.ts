@@ -1,10 +1,11 @@
+import { apiUrl } from "@/lib/apiUrl"
 import { OverWriteFileToCloudinaryApiType } from "@/types/cloudinaryData"
 
 export async function uploadFileToCloudinaryApi(
   base64File: string,
   params: { folder?: string; resource_type?: "image" | "video" } = {}
 ) {
-  const res = await fetch("http://localhost:3000/api/cloudinary/file-upload", {
+  const res = await fetch(apiUrl("/api/cloudinary/file-upload"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -18,8 +19,11 @@ export async function uploadFileToCloudinaryApi(
       },
     }),
   })
-  const data = await res.json()
-  return data
+  if (!res.ok) {
+    throw new Error("Failed to upload file to Cloudinary")
+  }
+
+  return res.json()
 }
 
 export async function OverWriteFileToCloudinaryApi({
@@ -30,7 +34,7 @@ export async function OverWriteFileToCloudinaryApi({
   const public_id = bio_picture_cloudinary_id
     ? bio_picture_cloudinary_id
     : resume_pdf_cloudinary_id
-  const res = await fetch("http://localhost:3000/api/cloudinary/file-upload", {
+  const res = await fetch(apiUrl("/api/cloudinary/file-upload"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -44,6 +48,9 @@ export async function OverWriteFileToCloudinaryApi({
       },
     }),
   })
-  const data = await res.json()
-  return data
+  if (!res.ok) {
+    throw new Error("Failed to replace file on Cloudinary")
+  }
+
+  return res.json()
 }
