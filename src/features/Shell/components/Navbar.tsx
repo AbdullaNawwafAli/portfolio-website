@@ -1,74 +1,60 @@
-import Image from "next/image"
+"use client"
+import GithubLogoutButton from "@/features/AdminLogin/components/GithubLogoutButton"
+import ThemeToggle from "@/features/Theme/components/ThemeToggle"
 import { Button } from "@/ui/shadcn/button"
-import { ReactNode } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { ReactNode } from "react"
 
 interface NavBarProps {
   children: ReactNode
   admin?: boolean
 }
 
+const navBarButtons = [
+  { label: "Home", route: "/", adminRoute: "/admin-home" },
+  { label: "Projects", route: "/projects", adminRoute: "/admin-projects" },
+]
+
 const Navbar = ({ children, admin = false }: NavBarProps) => {
-  const navBarButtons = [
-    { label: "Projects", route: "/projects", adminRoute: "/admin-projects" },
-    { label: "Home", route: "/", adminRoute: "/admin-home" },
-  ]
+  const pathname = usePathname()
 
   return (
     <>
-      <div className="navbar-container">
-        {/* Logo in invisible column*/}
-        <div className="logo-container">
-          <Image
-            src={"/navBarSVG.svg"}
-            alt={"Website logo/text"}
-            loading="eager"
-            priority
-            width={175}
-            height={100}
-            style={{ width: "100%", height: "auto" }}
-          />
-        </div>
+      <header className="navbar-container">
+        <Link
+          href={admin ? "/admin-home" : "/"}
+          className="navbar-logo"
+          aria-label="De me omnia by Ryfaem, home"
+        >
+          <span className="navbar-logo-image" />
+        </Link>
 
-        {/*Invisible columns to pad so that it makes sure Navbar UI elements stay in line with columns in background*/}
-        {[...Array(7).keys()].map((key) => (
-          <div className="navbar-button-container" key={key}></div>
-        ))}
-
-        {/*Buttons in invisible columns*/}
-        {navBarButtons.map((button) => (
-          <div className="navbar-button-container" key={button.label}>
-            <Button
-              variant={"ghost"}
-              className="px-0 font-nav font-semibold hover:bg-transparent"
-              asChild
-            >
-              <Link href={!admin ? button.route : button.adminRoute}>
-                {button.label}
-              </Link>
-            </Button>
-          </div>
-        ))}
-      </div>
+        <nav className="navbar-links">
+          {navBarButtons.map((button) => {
+            const href = admin ? button.adminRoute : button.route
+            return (
+              <Button
+                variant={"ghost"}
+                className="navbar-link"
+                key={button.label}
+                asChild
+              >
+                <Link
+                  href={href}
+                  aria-current={pathname === href ? "page" : undefined}
+                >
+                  {button.label}
+                </Link>
+              </Button>
+            )
+          })}
+          {admin && <GithubLogoutButton />}
+          <ThemeToggle />
+        </nav>
+      </header>
 
       {children}
-
-      {/* Mobile Navbar */}
-      <div className="navbar-container">
-        {navBarButtons.map((button) => (
-          <div className="mobile-navbar-button-container" key={button.label}>
-            <Button
-              variant={"ghost"}
-              className="px-0 font-nav font-semibold"
-              asChild
-            >
-              <Link href={!admin ? button.route : button.adminRoute}>
-                {button.label}
-              </Link>
-            </Button>
-          </div>
-        ))}
-      </div>
     </>
   )
 }

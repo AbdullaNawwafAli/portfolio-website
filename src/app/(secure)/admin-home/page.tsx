@@ -31,7 +31,7 @@ const AdminHomePage = async () => {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <PageLayoutWrapper className="justify-between gap-2">
+      <PageLayoutWrapper className="gap-0 py-0 md:py-0">
         <AdminHero />
       </PageLayoutWrapper>
     </HydrationBoundary>

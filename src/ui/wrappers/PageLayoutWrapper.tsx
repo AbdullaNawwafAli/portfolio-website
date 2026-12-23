@@ -10,14 +10,14 @@ const PageLayoutWrapper = ({
   className = "",
 }: PageLayoutWrapperProps) => {
   return (
-    <div
+    <main
       className={cn(
-        "flex flex-col gap-6 flex-1 h-full py-10 w-full",
+        "flex flex-col gap-10 flex-1 h-full py-10 md:py-16 w-full",
         className
       )}
     >
       {children}
-    </div>
+    </main>
   )
 }
 

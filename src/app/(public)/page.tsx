@@ -3,7 +3,8 @@ import Hero from "@/features/Hero/features/Hero/components/Hero"
 import createSkillsQueryOptions from "@/features/Hero/features/SkillSheet/hooks/createSkillsQueryOptions"
 import createWorkQueryOptions from "@/features/Hero/features/WorkSheet/hooks/createWorkQueryOptions"
 import createBioQueryOptions from "@/features/Hero/hooks/createBioQueryOptions"
-import ProjectCards from "@/features/Projects/components/ProjectCards"
+import FeaturedProjects from "@/features/Projects/components/FeaturedProjects"
+import createProjectsQueryOptions from "@/features/Projects/hooks/createProjectsQueryOptions"
 import { getQueryClient } from "@/features/TanStackQuery/lib/getQueryClient"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
@@ -14,9 +15,14 @@ export const dynamic = "force-dynamic"
 export default async function Home() {
   const queryClient = getQueryClient()
 
-  await queryClient.prefetchQuery(
-    createBioQueryOptions({ staleTime: 1000 * 60 * 5 })
-  )
+  await Promise.all([
+    queryClient.prefetchQuery(
+      createBioQueryOptions({ staleTime: 1000 * 60 * 5 })
+    ),
+    queryClient.prefetchQuery(
+      createProjectsQueryOptions({ staleTime: 1000 * 60 * 5 })
+    ),
+  ])
 
   queryClient.prefetchQuery(
     createEducationQueryOptions({ staleTime: 1000 * 60 * 5 })
@@ -32,9 +38,9 @@ export default async function Home() {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <PageLayoutWrapper className="gap-2 justify-between">
+      <PageLayoutWrapper className="gap-0 py-0 md:py-0">
         <Hero />
-        <ProjectCards />
+        <FeaturedProjects />
       </PageLayoutWrapper>
     </HydrationBoundary>
   )

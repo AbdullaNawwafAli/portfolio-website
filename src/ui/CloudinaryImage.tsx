@@ -8,6 +8,8 @@ export interface CloudinaryImageProps {
   height: number
   className?: string
   version?: number
+  sizes?: string
+  preload?: boolean
 }
 
 const CloudinaryImage = ({
@@ -17,6 +19,8 @@ const CloudinaryImage = ({
   height,
   className,
   version,
+  sizes,
+  preload,
 }: CloudinaryImageProps) => {
   return (
     <CldImage
@@ -26,6 +30,8 @@ const CloudinaryImage = ({
       height={height}
       className={className}
       version={version}
+      sizes={sizes}
+      preload={preload}
     />
   )
 }

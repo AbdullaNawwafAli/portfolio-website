@@ -16,7 +16,9 @@ import { toast } from "sonner"
 import { updateBioApi } from "@/features/Hero/services/bio"
 import { BioData, updateBioDataDto } from "@/features/Hero/types/bioData"
 import { editHeroFormSchema } from "../schemas/editHeroSchema"
-import { useMutation } from "@tanstack/react-query"
+import { useState } from "react"
+import createBioQueryOptions from "@/features/Hero/hooks/createBioQueryOptions"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAppForm } from "@/features/TanstackForm/hooks/hooks"
 
 interface EditHeroSheetProps {
@@ -24,11 +26,21 @@ interface EditHeroSheetProps {
 }
 
 export function EditHeroSheet({ data }: EditHeroSheetProps) {
+  const [open, setOpen] = useState(false)
+  const queryClient = useQueryClient()
+
   const { mutate, isPending } = useMutation({
     mutationFn: ({ id, updatedData }: updateBioDataDto) =>
       updateBioApi({ id, updatedData }),
-    onSuccess: () => {
-      toast("Hero Set up Successfully")
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: createBioQueryOptions().queryKey,
+      })
+      toast("Bio updated successfully")
+      setOpen(false)
+    },
+    onError: () => {
+      toast.error("Failed to update bio. Please try again.")
     },
   })
 
@@ -51,7 +63,7 @@ export function EditHeroSheet({ data }: EditHeroSheetProps) {
   })
   return (
     <div className="flex flex-wrap gap-2">
-      <Sheet>
+      <Sheet open={open} onOpenChange={setOpen}>
         <form
           id="bio-form"
           onSubmit={(e) => {
@@ -60,14 +72,11 @@ export function EditHeroSheet({ data }: EditHeroSheetProps) {
           }}
         >
           <SheetTrigger asChild>
-            <Button variant="ghost" className="capitalize font-sans">
-              EDIT <SquarePen />
+            <Button variant="outline">
+              Edit Bio <SquarePen />
             </Button>
           </SheetTrigger>
-          <SheetContent
-            side={"right"}
-            className="data-[side=bottom]:max-h-[50vh] data-[side=top]:max-h-[50vh]"
-          >
+          <SheetContent side={"right"}>
             <SheetHeader>
               <SheetTitle>Edit Bio</SheetTitle>
               <SheetDescription>
@@ -88,7 +97,10 @@ export function EditHeroSheet({ data }: EditHeroSheetProps) {
 
                 <form.AppField name="heroDescription">
                   {(field) => (
-                    <field.InputGroupTextArea label="Hero Description" />
+                    <field.InputGroupTextArea
+                      label="Hero Description"
+                      maxLength={200}
+                    />
                   )}
                 </form.AppField>
                 <form.AppField name="email">

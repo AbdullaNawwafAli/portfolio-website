@@ -1,69 +1,47 @@
-/* Hero.module.css */
-
 .hero-container {
-  @apply relative py-32.5 w-full;
+  @apply column-grid w-full gap-y-6 pt-10 pb-20 md:pt-20 md:pb-28;
 }
 
-.hero-flex-wrapper {
-  @apply flex gap-2.5;
-}
-
-.hero-inner {
-  @apply flex flex-col md:flex-row gap-2.5 z-0 w-full h-auto;
+.hero-empty {
+  @apply col-span-full flex flex-col items-start gap-4 py-16 text-lg;
 }
 
 .hero-image-container {
-  @apply flex-[1.940] flex rounded-md overflow-hidden;
+  @apply relative col-span-3 aspect-4/5 overflow-hidden rounded-md bg-muted;
 }
 
 .hero-image {
-  @apply w-full h-auto object-cover;
-}
-
-.hero-description-container {
-  @apply flex-[8];
+  @apply size-full object-cover;
 }
 
 .hero-content {
-  @apply flex flex-col;
-}
-
-.hero-name-row {
-  @apply flex flex-col;
+  @apply col-span-full flex flex-col gap-6 md:col-span-7 md:justify-between;
 }
 
 .hero-name {
-  @apply font-heading text-3xl font-semibold text-primary flex items-center gap-2;
-}
-
-.hero-social-row {
-  @apply flex gap-2.5 justify-start items-center;
+  @apply font-heading text-[clamp(2.75rem,8.5vw,6rem)] leading-[0.95] font-bold tracking-tight wrap-anywhere text-primary;
 }
 
 .hero-name-subtext {
-  @apply flex-1 hidden md:flex font-sans text-lg;
-}
-
-.hero-social-button {
-  @apply flex-1 hidden md:flex justify-center items-center;
-}
-
-.hero-spacer {
-  @apply flex-[1];
-}
-
-.hero-body-container {
-  @apply flex flex-col gap-1;
+  @apply mt-3 text-xl font-medium text-muted-foreground md:text-2xl;
 }
 
 .hero-description-text {
-  @apply font-sans text-lg;
+  @apply max-w-[60ch] text-lg leading-relaxed text-pretty md:text-xl md:leading-relaxed;
 }
 
-.hero-bottom-row {
-  @apply flex gap-2.5;
+.hero-links {
+  @apply -mx-3 flex flex-wrap items-center gap-x-1 gap-y-1;
 }
 
-.hero-nav-button {
-  @apply flex-[1] hidden md:flex justify-center items-center;
+.hero-link {
+  @apply h-11 px-3 text-base font-semibold hover:bg-accent;
+}
+
+.hero-social-button {
+  @apply size-11 hover:bg-accent [&_svg]:size-5;
+}
+
+.hero-sheet-body {
+  @apply no-scrollbar flex h-full flex-col gap-4 overflow-y-auto p-4;
 }

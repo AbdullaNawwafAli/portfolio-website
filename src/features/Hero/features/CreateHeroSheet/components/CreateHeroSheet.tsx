@@ -24,7 +24,6 @@ import { createHeroSchema } from "../schemas/createHeroSchema"
 import { createBioApi } from "@/features/Hero/services/bio"
 
 export function CreateHeroSheet() {
-  //TODO: fix the drawer closing suddenly instead of sliding  when the successfully created
   const [preview, setPreview] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
 
@@ -33,15 +32,19 @@ export function CreateHeroSheet() {
   const { mutate, isPending } = useMutation({
     mutationFn: (formValues: formValues) => heroCreate(formValues),
     onSuccess: () => {
-      setOpen(false)
-
       toast("Hero Set up Successfully")
       if (preview) URL.revokeObjectURL(preview)
       setPreview(null)
       setOpen(false)
-      queryClient.invalidateQueries({
-        queryKey: createBioQueryOptions().queryKey,
-      })
+      // Refetching replaces this sheet with the hero, so let it slide out first
+      setTimeout(() => {
+        queryClient.invalidateQueries({
+          queryKey: createBioQueryOptions().queryKey,
+        })
+      }, 300)
+    },
+    onError: () => {
+      toast.error("Failed to set up hero. Please try again.")
     },
   })
 
@@ -69,7 +72,7 @@ export function CreateHeroSheet() {
     return () => {
       if (preview) URL.revokeObjectURL(preview)
     }
-  })
+  }, [preview])
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -84,10 +87,7 @@ export function CreateHeroSheet() {
           <SheetTrigger asChild>
             <Button className="capitalize font-sans">Set Up Hero</Button>
           </SheetTrigger>
-          <SheetContent
-            side={"right"}
-            className="data-[side=bottom]:max-h-[50vh] data-[side=top]:max-h-[50vh]"
-          >
+          <SheetContent side={"right"}>
             <SheetHeader>
               <SheetTitle>Create Hero</SheetTitle>
               <SheetDescription>
@@ -122,7 +122,9 @@ export function CreateHeroSheet() {
                     },
                   }}
                 >
-                  {(field) => <field.FileInput label="Hero Photo" />}
+                  {(field) => (
+                    <field.FileInput label="Hero Photo" accept="image/*" />
+                  )}
                 </form.AppField>
                 <form.AppField name="name">
                   {(field) => <field.Input label="Name" />}
@@ -134,7 +136,10 @@ export function CreateHeroSheet() {
 
                 <form.AppField name="heroDescription">
                   {(field) => (
-                    <field.InputGroupTextArea label="Hero Description" />
+                    <field.InputGroupTextArea
+                      label="Hero Description"
+                      maxLength={200}
+                    />
                   )}
                 </form.AppField>
                 <form.AppField name="email">
@@ -154,7 +159,12 @@ export function CreateHeroSheet() {
                 </form.AppField>
 
                 <form.AppField name="resumePdf">
-                  {(field) => <field.FileInput label="Resume PDF" />}
+                  {(field) => (
+                    <field.FileInput
+                      label="Resume PDF"
+                      accept="application/pdf"
+                    />
+                  )}
                 </form.AppField>
               </FieldGroup>
             </div>

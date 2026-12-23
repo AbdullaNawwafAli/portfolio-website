@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "../features/Shell/styles/Shell.css";
 @import "../features/Hero/styles/Hero.css";
+@import "../features/Projects/styles/Projects.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -10,21 +11,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-raleway);
   --font-heading: var(--font-cinzel);
-  --font-nav: var(--font-raleway-nav);
-  --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
+  --font-nav: var(--font-raleway);
+  --color-grid-line: var(--grid-line);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -51,72 +39,50 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.9848 0.0085 188.12);
-  --foreground: oklch(0.13 0.028 261.692);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.13 0.028 261.692);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.13 0.028 261.692);
+  color-scheme: light;
+  --radius: 0.5rem;
+  --background: oklch(0.985 0.0085 188);
+  --foreground: oklch(0.27 0.035 238);
+  --card: oklch(0.995 0.004 188);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.995 0.004 188);
+  --popover-foreground: var(--foreground);
   --primary: oklch(0.3438 0.0411 238.78);
-  --primary-foreground: oklch(0.985 0.002 247.839);
-  --secondary: oklch(0.967 0.003 264.542);
-  --secondary-foreground: oklch(0.21 0.034 264.665);
-  --muted: oklch(0.967 0.003 264.542);
-  --muted-foreground: oklch(0.551 0.027 264.364);
-  --accent: oklch(0.967 0.003 264.542);
-  --accent-foreground: oklch(0.21 0.034 264.665);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.928 0.006 264.531);
-  --input: oklch(0.928 0.006 264.531);
-  --ring: oklch(0.707 0.022 261.325);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0.002 247.839);
-  --sidebar-foreground: oklch(0.13 0.028 261.692);
-  --sidebar-primary: oklch(0.21 0.034 264.665);
-  --sidebar-primary-foreground: oklch(0.985 0.002 247.839);
-  --sidebar-accent: oklch(0.967 0.003 264.542);
-  --sidebar-accent-foreground: oklch(0.21 0.034 264.665);
-  --sidebar-border: oklch(0.928 0.006 264.531);
-  --sidebar-ring: oklch(0.707 0.022 261.325);
+  --primary-foreground: oklch(0.985 0.0085 188);
+  --secondary: oklch(0.945 0.016 200);
+  --secondary-foreground: var(--primary);
+  --muted: oklch(0.945 0.016 200);
+  --muted-foreground: oklch(0.49 0.035 230);
+  --accent: oklch(0.93 0.022 195);
+  --accent-foreground: var(--primary);
+  --destructive: oklch(0.55 0.2 27);
+  --border: oklch(0.86 0.02 210);
+  --input: oklch(0.8 0.025 215);
+  --ring: oklch(0.55 0.06 220);
+  --grid-line: oklch(0.78 0.02 205 / 65%);
 }
 
 .dark {
-  --background: oklch(0.13 0.028 261.692);
-  --foreground: oklch(0.985 0.002 247.839);
-  --card: oklch(0.21 0.034 264.665);
-  --card-foreground: oklch(0.985 0.002 247.839);
-  --popover: oklch(0.21 0.034 264.665);
-  --popover-foreground: oklch(0.985 0.002 247.839);
-  --primary: oklch(0.928 0.006 264.531);
-  --primary-foreground: oklch(0.21 0.034 264.665);
-  --secondary: oklch(0.278 0.033 256.848);
-  --secondary-foreground: oklch(0.985 0.002 247.839);
-  --muted: oklch(0.278 0.033 256.848);
-  --muted-foreground: oklch(0.707 0.022 261.325);
-  --accent: oklch(0.278 0.033 256.848);
-  --accent-foreground: oklch(0.985 0.002 247.839);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.21 0.034 264.665);
-  --sidebar-foreground: oklch(0.985 0.002 247.839);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0.002 247.839);
-  --sidebar-accent: oklch(0.278 0.033 256.848);
-  --sidebar-accent-foreground: oklch(0.985 0.002 247.839);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  color-scheme: dark;
+  --background: oklch(0.21 0.027 238);
+  --foreground: oklch(0.92 0.015 195);
+  --card: oklch(0.25 0.03 238);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.25 0.03 238);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.9 0.035 190);
+  --primary-foreground: oklch(0.21 0.027 238);
+  --secondary: oklch(0.31 0.033 235);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.29 0.032 236);
+  --muted-foreground: oklch(0.74 0.025 205);
+  --accent: oklch(0.33 0.036 230);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.7 0.17 23);
+  --border: oklch(0.37 0.033 232);
+  --input: oklch(0.45 0.035 230);
+  --ring: oklch(0.72 0.06 200);
+  --grid-line: oklch(0.45 0.03 225 / 60%);
 }
 
 @layer base {
@@ -125,71 +91,78 @@
   }
 
   body {
-    @apply text-foreground;
+    @apply bg-background font-sans text-foreground;
     margin: 0;
-    padding: 0;
     min-height: 100vh;
-    background: #f4fcfb;
     position: relative;
+    accent-color: var(--primary);
+    caret-color: var(--primary);
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  html {
+    scrollbar-color: var(--input) transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    /* Cinzel Decorative overlaps letter pairs such as "OO" */
+    font-variant-ligatures: none;
   }
 }
 
+/* The page is built on these columns: 10 on desktop, 4 on mobile. Content uses
+   .column-grid to line up with the ones drawn in the background. */
 .background-columns {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100vh;
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  padding: 0px 30px;
-  gap: 10px;
-  pointer-events: none;
-  z-index: 0;
+  @apply pointer-events-none fixed inset-0 z-0 grid grid-cols-4 gap-2.5 px-5 md:grid-cols-10 md:px-7.5;
+}
+
+@utility column-grid {
+  @apply grid grid-cols-4 gap-x-2.5 md:grid-cols-10;
 }
 
 .column {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  padding: 10px;
-  gap: 10px;
-  width: 129px;
-  height: 100%;
-  flex: auto;
-  align-self: stretch;
-  flex-grow: 1;
-
-  background-image:
-    linear-gradient(to bottom, rgba(172, 188, 191, 0.75) 50%, transparent 50%),
-    linear-gradient(to bottom, rgba(172, 188, 191, 0.75) 50%, transparent 50%);
+  @apply h-full;
+  --dash: linear-gradient(to bottom, var(--grid-line) 50%, transparent 50%);
+  background-image: var(--dash), var(--dash);
   background-position:
     left top,
     right top;
-  background-size:
-    1px 12.5px,
-    1px 12.5px;
+  background-size: 1px 12.5px;
   background-repeat: repeat-y;
-  opacity: 75%;
 }
 
-.content {
-  position: relative;
-  padding: 10px 30px;
-  z-index: 1;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .column:nth-child(n + 5) {
     display: none;
   }
+}
+
+/* On first load the grid is drawn in from left to right */
+@media (prefers-reduced-motion: no-preference) {
+  .column {
+    animation: draw-column 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--column-index) * 45ms);
+  }
+
+  @keyframes draw-column {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+
+.content {
+  @apply relative z-1 flex min-h-screen flex-col px-5 py-4 md:px-7.5;
 }
 
 @utility no-scrollbar {

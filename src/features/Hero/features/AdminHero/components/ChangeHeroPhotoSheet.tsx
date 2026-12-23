@@ -36,7 +36,7 @@ const ChangeHeroPhotoSheet = ({
     return () => {
       if (preview) URL.revokeObjectURL(preview)
     }
-  })
+  }, [preview])
 
   const { mutate, isPending } = useMutation({
     mutationFn: ({
@@ -54,6 +54,9 @@ const ChangeHeroPhotoSheet = ({
       setPreview(null)
       onUploadSuccess()
       setOpen(false)
+    },
+    onError: () => {
+      toast.error("Failed to change photo. Please try again.")
     },
   })
 
@@ -91,17 +94,11 @@ const ChangeHeroPhotoSheet = ({
           }}
         >
           <SheetTrigger asChild>
-            <Button
-              variant="ghost"
-              className="capitalize font-sans hover:bg-transparent"
-            >
-              Edit <SquarePen />
+            <Button variant="secondary" size="sm">
+              Change Photo <SquarePen />
             </Button>
           </SheetTrigger>
-          <SheetContent
-            side={"right"}
-            className="data-[side=bottom]:max-h-[50vh] data-[side=top]:max-h-[50vh]"
-          >
+          <SheetContent side={"right"}>
             <SheetHeader>
               <SheetTitle>Change Hero Photo</SheetTitle>
             </SheetHeader>
@@ -131,7 +128,9 @@ const ChangeHeroPhotoSheet = ({
                     },
                   }}
                 >
-                  {(field) => <field.FileInput label="Hero Photo" />}
+                  {(field) => (
+                    <field.FileInput label="Hero Photo" accept="image/*" />
+                  )}
                 </form.AppField>
               </FieldGroup>
             </div>

@@ -1,17 +1,25 @@
-/* Navbar.module.css */
-
-.navbar-button-container {
-  @apply hidden md:flex box-border justify-center items-start gap-2.5 w-[129px] h-full flex-auto self-stretch grow;
-}
-
 .navbar-container {
-  @apply top-0 left-0 w-full flex flex-row justify-start items-center gap-2.5;
+  @apply column-grid items-center;
 }
 
-.logo-container {
-  @apply box-border flex flex-row justify-start items-center md:w-[129px] h-full flex-auto grow;
+.navbar-logo {
+  @apply col-span-2 rounded-sm md:col-span-3 lg:col-span-2;
 }
 
-.mobile-navbar-button-container {
-  @apply flex md:hidden box-border justify-end items-start gap-2.5 w-[129px] h-full flex-auto self-stretch grow;
+/* Used as a mask so the logo follows the theme's colour */
+.navbar-logo-image {
+  @apply block aspect-[271/44] w-full max-w-50 bg-primary;
+  mask: url("/navBarSVG.svg") left center / contain no-repeat;
+}
+
+.navbar-links {
+  @apply col-span-2 flex items-center justify-end md:col-span-7 lg:col-span-8;
+}
+
+.navbar-link {
+  @apply px-2 font-nav font-semibold text-foreground decoration-2 underline-offset-8 hover:bg-transparent hover:underline aria-[current=page]:underline sm:px-4 dark:hover:bg-transparent;
+}
+
+.footer-container {
+  @apply flex justify-between pt-16 font-nav text-sm text-muted-foreground;
 }

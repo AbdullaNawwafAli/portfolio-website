@@ -1,46 +1,67 @@
 import { ProjectData } from "@/features/Projects/types/projectData"
 import CloudinaryImage from "@/ui/CloudinaryImage"
-import { Button } from "@/ui/shadcn/button"
-import { Card, CardFooter, CardHeader, CardTitle } from "@/ui/shadcn/card"
+import { getVideoPosterUrl } from "@/utils/cloudinaryUrls"
+import { formatDateRange } from "@/utils/dateUtils"
+import Image from "next/image"
 import Link from "next/link"
 
 interface ProjectCardProps {
   data: ProjectData
+  admin?: boolean
 }
 
-const ProjectCard = ({ data }: ProjectCardProps) => {
+const coverSizes = "(min-width: 768px) 60vw, 100vw"
+
+const ProjectCard = ({ data, admin }: ProjectCardProps) => {
+  const cover = data.media?.[0]
+
   return (
-    <Card className="w-full bg-transparent border-0 gap-0 shadow-none group">
-      <CardHeader className="flex justify-between px-1 py-0">
-        <CardTitle className="font-sans font-semibold text-md text-center items-end">
-          0
-        </CardTitle>
-        <CardTitle className="font-sans font-semibold text-md text-center">
-          {data.name}
-        </CardTitle>
-      </CardHeader>
-      <div className="rounded-t-sm overflow-hidden aspect-4/3 w-full">
-        <CloudinaryImage
-          alt={data?.media?.[0].alt as string}
-          src={data?.media?.[0].cloudinaryId as string}
-          width={400}
-          height={400}
-          className="w-full h-full object-cover"
-        />
+    <article className="project-card group">
+      <div className="project-card-cover">
+        {cover?.type === "img" && (
+          <CloudinaryImage
+            alt={cover.alt}
+            src={cover.cloudinaryId}
+            width={1200}
+            height={800}
+            sizes={coverSizes}
+            className="project-card-image"
+          />
+        )}
+        {cover?.type === "vid" && (
+          <Image
+            alt={cover.alt}
+            src={getVideoPosterUrl(cover.cloudinaryId)}
+            width={1200}
+            height={800}
+            sizes={coverSizes}
+            className="project-card-image"
+          />
+        )}
       </div>
-      <div className="h-10">
-        <CardFooter className="flex overflow-hidden rounded-b-sm h-full max-h-0 bg-primary group-hover:max-h-16 opacity-0 group-hover:opacity-100 transition-all duration-500 ease-in-out justify-between items-center px-1 py-0">
-          <span className="font-sans text-background">21 April 2025</span>
-          <Button
-            asChild
-            variant={"ghost"}
-            className="px-0 font-sans hover:bg-transparent hover:text-background text-background"
+      <div className="flex flex-col gap-1">
+        <h3 className="project-card-title">
+          {/* The after element makes the whole card clickable */}
+          <Link
+            href={`${admin ? "/admin-projects" : "/projects"}/${data.id}`}
+            className="after:absolute after:inset-0"
           >
-            <Link href={`/admin-projects/${data.id}`}>View</Link>
-          </Button>
-        </CardFooter>
+            {data.name}
+          </Link>
+        </h3>
+        <div className="project-card-meta">
+          <span>
+            {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
+          </span>
+          {admin && (
+            <span>
+              Order {data.order}
+              {data.featured && ", featured"}
+            </span>
+          )}
+        </div>
       </div>
-    </Card>
+    </article>
   )
 }
 

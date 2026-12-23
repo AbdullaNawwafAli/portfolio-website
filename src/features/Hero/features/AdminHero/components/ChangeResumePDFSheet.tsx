@@ -44,6 +44,9 @@ const ChangeResumePDFSheet = ({
       setPdfVersion(Date.now())
       setOpen(false)
     },
+    onError: () => {
+      toast.error("Failed to change resume. Please try again.")
+    },
   })
 
   const form = useAppForm({
@@ -71,21 +74,23 @@ const ChangeResumePDFSheet = ({
           }}
         >
           <SheetTrigger asChild>
-            <Button variant="ghost">
+            <Button variant="ghost" className="hero-link">
               Resume <SquarePen />
             </Button>
           </SheetTrigger>
-          <SheetContent
-            side={"right"}
-            className="data-[side=bottom]:max-h-[50vh] data-[side=top]:max-h-[50vh]"
-          >
+          <SheetContent side={"right"}>
             <SheetHeader>
               <SheetTitle>Change Resume PDF</SheetTitle>
             </SheetHeader>
             <div className="no-scrollbar overflow-y-auto p-4 flex flex-col gap-2 ">
               <FieldGroup>
                 <form.AppField name="resumePdf">
-                  {(field) => <field.FileInput label="Resume PDF" />}
+                  {(field) => (
+                    <field.FileInput
+                      label="Resume PDF"
+                      accept="application/pdf"
+                    />
+                  )}
                 </form.AppField>
               </FieldGroup>
               <Button asChild className="w-full" variant={"outline"}>
