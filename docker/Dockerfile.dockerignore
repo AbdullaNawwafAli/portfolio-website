@@ -37,9 +37,7 @@ coverage
 .idea
 
 # Docker
-Dockerfile
-docker-compose.yml
-.dockerignore
+docker
 
 # Documentation
 README.md
