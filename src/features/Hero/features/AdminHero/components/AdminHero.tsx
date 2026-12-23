@@ -11,7 +11,7 @@ import ChangeHeroPhotoSheet from "./ChangeHeroPhotoSheet"
 import { useState } from "react"
 import ChangeResumePDFSheet from "./ChangeResumePDFSheet"
 import WorkSheet from "@/features/Hero/features/WorkSheet/components/WorkSheet"
-import EducationSheet from "../../EducationSheet/components/EducationSheet"
+import EducationSheet from "@/features/Hero/features/EducationSheet/components/EducationSheet"
 import SkillSheet from "@/features/Hero/features/SkillSheet/components/SkillsSheet"
 import { useQuery } from "@tanstack/react-query"
 import createBioQueryOptions from "@/features/Hero/hooks/createBioQueryOptions"
@@ -40,7 +40,7 @@ const AdminHero = () => {
           <div className="hero-image-container">
             <div className="w-full h-full relative  group">
               <CloudinaryImage
-                src={data.bio_picture_cloudinary_id}
+                src={data.bioPictureCloudinaryId}
                 alt="Hero Image"
                 width={500}
                 height={500}
@@ -49,7 +49,7 @@ const AdminHero = () => {
               />
               <div className=" flex gap-2 duration-300 opacity-0 absolute top-1/2 left-1/2  group-hover:opacity-100 transition-all color-bg  text-center -translate-x-1/2 -translate-y-1/2">
                 <ChangeHeroPhotoSheet
-                  bio_picture_cloudinary_id={data.bio_picture_cloudinary_id}
+                  bioPictureCloudinaryId={data.bioPictureCloudinaryId}
                   onUploadSuccess={() => {
                     setImgVersion(Date.now())
                   }}
@@ -68,7 +68,7 @@ const AdminHero = () => {
                   <EditHeroSheet data={data} />
                 </div>
                 <div className="hero-social-row">
-                  <div className="hero-name-subtext">{data.name_subtext}</div>
+                  <div className="hero-name-subtext">{data.nameSubtext}</div>
 
                   {[...Array(3).keys()].map((key) => (
                     <div key={key} className="hero-spacer" />
@@ -100,7 +100,7 @@ const AdminHero = () => {
               {/* Description */}
               <div className="hero-body-container">
                 <div className="hero-description-text">
-                  {data.hero_description}
+                  {data.heroDescription}
                 </div>
 
                 {/* Bottom Buttons Row */}
@@ -116,7 +116,7 @@ const AdminHero = () => {
                   </div>
                   <div className="hero-nav-button">
                     <ChangeResumePDFSheet
-                      resume_pdf_cloudinary_id={data.resume_pdf_cloudinary_id}
+                      resumePdfCloudinaryId={data.resumePdfCloudinaryId}
                     />
                   </div>
                   {[...Array(4).keys()].map((key) => (

@@ -46,7 +46,7 @@ const WorkSheet = ({ displayMode }: WorkSheetProps) => {
             data?.map((work) => (
               <WorkCard
                 data={work}
-                key={work.company_name}
+                key={work.companyName}
                 deleteAllowed={!displayMode}
               />
             ))

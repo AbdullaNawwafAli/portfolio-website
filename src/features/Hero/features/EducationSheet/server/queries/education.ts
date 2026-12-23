@@ -1,11 +1,11 @@
 import { eq } from "drizzle-orm"
-import { db } from "../../../../../../server/db/drizzle"
-import { educationTable } from "../../../../../../server/db/drizzle/schema"
+import { db } from "@/server/db/drizzle"
+import { educationTable } from "@/server/db/drizzle/schema"
 import {
   createEducationDataDto,
   deleteEducationDataDto,
   updateEducationDataDto,
-} from "../../types/educationData"
+} from "@/features/Hero/features/EducationSheet/types/educationData"
 
 export async function getEducationDb() {
   const education = await db.query.educationTable.findMany()

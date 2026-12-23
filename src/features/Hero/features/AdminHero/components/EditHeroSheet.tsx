@@ -13,14 +13,14 @@ import {
 } from "@/ui/shadcn/sheet"
 import { SquarePen } from "lucide-react"
 import { toast } from "sonner"
-import { updateBioApi } from "../../../services/bio"
-import { bioData, updateBioDataDto } from "@/features/Hero/types/bioData"
+import { updateBioApi } from "@/features/Hero/services/bio"
+import { BioData, updateBioDataDto } from "@/features/Hero/types/bioData"
 import { editHeroFormSchema } from "../schemas/editHeroSchema"
 import { useMutation } from "@tanstack/react-query"
 import { useAppForm } from "@/features/TanstackForm/hooks/hooks"
 
 interface EditHeroSheetProps {
-  data: bioData
+  data: BioData
 }
 
 export function EditHeroSheet({ data }: EditHeroSheetProps) {
@@ -35,12 +35,12 @@ export function EditHeroSheet({ data }: EditHeroSheetProps) {
   const form = useAppForm({
     defaultValues: {
       name: data.name,
-      name_subtext: data.name_subtext,
-      hero_description: data.hero_description,
+      nameSubtext: data.nameSubtext,
+      heroDescription: data.heroDescription,
       email: data.email,
-      instagram_url: data.instagram_url,
-      linked_in_url: data.linked_in_url,
-      github_url: data.github_url,
+      instagramUrl: data.instagramUrl,
+      linkedInUrl: data.linkedInUrl,
+      githubUrl: data.githubUrl,
     },
     validators: {
       onChange: editHeroFormSchema,
@@ -82,11 +82,11 @@ export function EditHeroSheet({ data }: EditHeroSheetProps) {
                   {(field) => <field.Input label="Name" />}
                 </form.AppField>
 
-                <form.AppField name="name_subtext">
+                <form.AppField name="nameSubtext">
                   {(field) => <field.Input label="Sub Text" />}
                 </form.AppField>
 
-                <form.AppField name="hero_description">
+                <form.AppField name="heroDescription">
                   {(field) => (
                     <field.InputGroupTextArea label="Hero Description" />
                   )}
@@ -95,15 +95,15 @@ export function EditHeroSheet({ data }: EditHeroSheetProps) {
                   {(field) => <field.Input label="Email" />}
                 </form.AppField>
 
-                <form.AppField name="github_url">
+                <form.AppField name="githubUrl">
                   {(field) => <field.Input label="GitHub URL" />}
                 </form.AppField>
 
-                <form.AppField name="linked_in_url">
+                <form.AppField name="linkedInUrl">
                   {(field) => <field.Input label="LinkedIn URL" />}
                 </form.AppField>
 
-                <form.AppField name="instagram_url">
+                <form.AppField name="instagramUrl">
                   {(field) => <field.Input label="Instagram URL" />}
                 </form.AppField>
               </FieldGroup>

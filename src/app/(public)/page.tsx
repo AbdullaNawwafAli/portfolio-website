@@ -3,7 +3,7 @@ import Hero from "@/features/Hero/features/Hero/components/Hero"
 import createSkillsQueryOptions from "@/features/Hero/features/SkillSheet/hooks/createSkillsQueryOptions"
 import createWorkQueryOptions from "@/features/Hero/features/WorkSheet/hooks/createWorkQueryOptions"
 import createBioQueryOptions from "@/features/Hero/hooks/createBioQueryOptions"
-import AdminPageCards from "@/features/Projects/components/AdminPageCards"
+import ProjectCards from "@/features/Projects/components/ProjectCards"
 import { getQueryClient } from "@/features/TanStackQuery/lib/getQueryClient"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
@@ -34,7 +34,7 @@ export default async function Home() {
     <HydrationBoundary state={dehydrate(queryClient)}>
       <PageLayoutWrapper className="gap-2 justify-between">
         <Hero />
-        <AdminPageCards />
+        <ProjectCards />
       </PageLayoutWrapper>
     </HydrationBoundary>
   )

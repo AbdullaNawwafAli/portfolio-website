@@ -1,7 +1,7 @@
 import { apiUrl } from "@/lib/apiUrl"
-import { bioData, createBioDataDto, updateBioDataDto } from "../types/bioData"
+import { BioData, createBioDataDto, updateBioDataDto } from "../types/bioData"
 
-export async function getBioApi(): Promise<bioData> {
+export async function getBioApi(): Promise<BioData> {
   const res = await fetch(apiUrl("/api/bio"))
   if (!res.ok) throw new Error(`Failed to fetch bio: ${res.status}`)
   return res.json()

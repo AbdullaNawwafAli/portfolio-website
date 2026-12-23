@@ -13,7 +13,7 @@ export async function GET() {
       return NextResponse.json(null, { status: 200 })
     }
     return NextResponse.json(bio)
-  } catch (error) {
+  } catch {
     return NextResponse.json({ message: "Error fetching bio" }, { status: 500 })
   }
 }
@@ -26,10 +26,10 @@ export async function POST(request: Request) {
 
   try {
     const { createBioData } = body
-    const result = await createBioDb(createBioData)
+    await createBioDb(createBioData)
 
     return NextResponse.json({ message: "Bio created successfully" })
-  } catch (error) {
+  } catch {
     return NextResponse.json({ message: "Error creating bio" }, { status: 500 })
   }
 }
@@ -53,7 +53,7 @@ export async function PUT(request: NextRequest) {
       message: "Bio updated successfully",
       item: updateItem,
     })
-  } catch (error) {
+  } catch {
     return NextResponse.json({ message: "Error updating bio" }, { status: 500 })
   }
 }

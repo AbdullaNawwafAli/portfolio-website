@@ -16,8 +16,8 @@ export async function updateWorkDb({ id, updatedData }: updateWorkDataDto) {
   const work = await db
     .update(workTable)
     .set({
-      company_name: updatedData.company_name,
-      job_title: updatedData.job_title,
+      companyName: updatedData.companyName,
+      jobTitle: updatedData.jobTitle,
       startDate: updatedData.startDate,
       finishDate: updatedData.finishDate,
       responsibilities: updatedData.responsibilities,
@@ -31,8 +31,8 @@ export async function createWorkDb(createWorkData: createWorkDataDto) {
   const work = await db
     .insert(workTable)
     .values({
-      company_name: createWorkData.company_name,
-      job_title: createWorkData.job_title,
+      companyName: createWorkData.companyName,
+      jobTitle: createWorkData.jobTitle,
       country: createWorkData.country,
       city: createWorkData.city,
       startDate: createWorkData.startDate,

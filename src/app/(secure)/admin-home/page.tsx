@@ -1,8 +1,5 @@
 import AdminHero from "@/features/Hero/features/AdminHero/components/AdminHero"
 import { getQueryClient } from "@/features/TanStackQuery/lib/getQueryClient"
-import { getEducationApi } from "@/features/Hero/features/EducationSheet/services/education"
-import { getSkillsApi } from "../../../features/Hero/features/SkillSheet/services/skills"
-import { getWorkApi } from "../../../features/Hero/features/WorkSheet/services/work"
 import createBioQueryOptions from "@/features/Hero/hooks/createBioQueryOptions"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 import createEducationQueryOptions from "@/features/Hero/features/EducationSheet/hooks/createEducationQueryOptions"

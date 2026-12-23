@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm"
-import { db } from "../../../../server/db/drizzle"
-import { bioTable } from "../../../../server/db/drizzle/schema"
+import { db } from "@/server/db/drizzle"
+import { bioTable } from "@/server/db/drizzle/schema"
 import {
   createBioDataDto,
   updateBioDataDto,
@@ -16,12 +16,12 @@ export async function updateBioDb({ id, updatedData }: updateBioDataDto) {
     .update(bioTable)
     .set({
       name: updatedData.name,
-      name_subtext: updatedData.name_subtext,
-      hero_description: updatedData.hero_description,
+      nameSubtext: updatedData.nameSubtext,
+      heroDescription: updatedData.heroDescription,
       email: updatedData.email,
-      instagram_url: updatedData.instagram_url,
-      linked_in_url: updatedData.linked_in_url,
-      github_url: updatedData.github_url,
+      instagramUrl: updatedData.instagramUrl,
+      linkedInUrl: updatedData.linkedInUrl,
+      githubUrl: updatedData.githubUrl,
     })
     .where(eq(bioTable.id, id))
 
@@ -32,15 +32,15 @@ export async function createBioDb(createBioData: createBioDataDto) {
   const bio = await db
     .insert(bioTable)
     .values({
-      bio_picture_cloudinary_id: createBioData.bio_picture_cloudinary_id,
+      bioPictureCloudinaryId: createBioData.bioPictureCloudinaryId,
       name: createBioData.name,
-      name_subtext: createBioData.name_subtext,
-      hero_description: createBioData.hero_description,
+      nameSubtext: createBioData.nameSubtext,
+      heroDescription: createBioData.heroDescription,
       email: createBioData.email,
-      resume_pdf_cloudinary_id: createBioData.resume_pdf_cloudinary_id,
-      instagram_url: createBioData.instagram_url,
-      linked_in_url: createBioData.linked_in_url,
-      github_url: createBioData.github_url,
+      resumePdfCloudinaryId: createBioData.resumePdfCloudinaryId,
+      instagramUrl: createBioData.instagramUrl,
+      linkedInUrl: createBioData.linkedInUrl,
+      githubUrl: createBioData.githubUrl,
     })
     .returning({ id: bioTable.id })
   return bio

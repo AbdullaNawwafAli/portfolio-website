@@ -2,7 +2,7 @@ import { requireAdmin } from "@/server/api/requireAdmin"
 import {
   createProjectDb,
   getProjectsDb,
-} from "@/features/Projects/queries/projects"
+} from "@/features/Projects/server/queries/projects"
 import { NextResponse } from "next/server"
 
 export async function GET() {
@@ -12,7 +12,7 @@ export async function GET() {
       return NextResponse.json(null, { status: 200 })
     }
     return NextResponse.json(projects)
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { message: "Error fetching projects" },
       { status: 500 }
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     })
 
     return NextResponse.json(created, { status: 201 })
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { message: "Error creating project" },
       { status: 500 }

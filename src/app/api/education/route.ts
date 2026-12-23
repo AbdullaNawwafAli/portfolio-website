@@ -13,7 +13,7 @@ export async function GET() {
       return NextResponse.json(null, { status: 200 })
     }
     return NextResponse.json(education)
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { message: "Error fetching education" },
       { status: 500 }
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     })
 
     return NextResponse.json(created, { status: 201 })
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { message: "Error creating education" },
       { status: 500 }
@@ -65,7 +65,7 @@ export async function DELETE(req: Request) {
       message: "Education entry deleted successfully",
       item: deleted,
     })
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { message: "Error deleting education" },
       { status: 500 }

@@ -1,13 +1,13 @@
 import { queryOptions, UseQueryOptions } from "@tanstack/react-query"
 import { getSkillsApi } from "../services/skills"
-import { SkillsData } from "@/features/Hero/features/SkillSheet/types/skills"
+import { SkillGroupData } from "@/features/Hero/features/SkillSheet/types/skills"
 
 export default function createSkillsQueryOptions<
-  TData = SkillsData[],
+  TData = SkillGroupData[],
   TError = Error,
 >(
   options?: Omit<
-    UseQueryOptions<SkillsData[], TError, TData>,
+    UseQueryOptions<SkillGroupData[], TError, TData>,
     "queryKey" | "queryFn"
   >
 ) {

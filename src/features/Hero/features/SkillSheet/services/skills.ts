@@ -1,11 +1,11 @@
 import { apiUrl } from "@/lib/apiUrl"
 import {
-  createSkillsDataDto,
-  deleteSkillsDataDto,
-  SkillsData,
+  createSkillGroupDataDto,
+  deleteSkillGroupDataDto,
+  SkillGroupData,
 } from "@/features/Hero/features/SkillSheet/types/skills"
 
-export async function getSkillsApi(): Promise<SkillsData[]> {
+export async function getSkillsApi(): Promise<SkillGroupData[]> {
   const res = await fetch(apiUrl("/api/skills"))
   if (!res.ok) {
     throw new Error("Failed to get skills")
@@ -14,7 +14,7 @@ export async function getSkillsApi(): Promise<SkillsData[]> {
   return res.json()
 }
 
-export async function createSkillsApi(value: createSkillsDataDto) {
+export async function createSkillsApi(value: createSkillGroupDataDto) {
   const res = await fetch(apiUrl("/api/skills"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -28,7 +28,7 @@ export async function createSkillsApi(value: createSkillsDataDto) {
   return res.json()
 }
 
-export async function deleteSkillsApi(value: deleteSkillsDataDto) {
+export async function deleteSkillsApi(value: deleteSkillGroupDataDto) {
   const res = await fetch(apiUrl("/api/skills"), {
     method: "DELETE",
     headers: { "Content-Type": "application/json" },

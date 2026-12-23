@@ -12,7 +12,7 @@ import {
 import { useQuery } from "@tanstack/react-query"
 import { ChevronRight } from "lucide-react"
 import { useState } from "react"
-import SkillsCard from "./SkillsCard"
+import SkillGroupCard from "./SkillGroupCard"
 import createSkillsQueryOptions from "../hooks/createSkillsQueryOptions"
 
 interface SkillSheetProps {
@@ -44,9 +44,9 @@ const SkillSheet = ({ displayMode }: SkillSheetProps) => {
         <div className="no-scrollbar  p-4 flex flex-col gap-2 h-full overflow-hidden overflow-y-auto">
           {isDataThere ? (
             data?.map((education) => (
-              <SkillsCard
+              <SkillGroupCard
                 data={education}
-                key={education.skill_type_name}
+                key={education.skillGroupName}
                 deleteAllowed={!displayMode}
               />
             ))
@@ -54,7 +54,7 @@ const SkillSheet = ({ displayMode }: SkillSheetProps) => {
             <div>You currently have no skills added</div>
           )}
           {addNewEntry && (
-            <SkillsCard
+            <SkillGroupCard
               formMode={true}
               isAddingNewEntry={setAddNewEntry}
               setIsFormSubmitting={setIsFormSubmitting}

@@ -1,4 +1,4 @@
-import { getProjectByIdDb } from "@/features/Projects/queries/projects"
+import { getProjectByIdDb } from "@/features/Projects/server/queries/projects"
 import { NextRequest, NextResponse } from "next/server"
 
 export async function GET(request: NextRequest) {
@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(null, { status: 200 })
     }
     return NextResponse.json(projects)
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { message: "Error fetching projects" },
       { status: 500 }

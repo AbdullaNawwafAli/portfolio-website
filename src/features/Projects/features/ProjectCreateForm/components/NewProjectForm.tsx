@@ -2,8 +2,8 @@
 
 import { useAppForm } from "@/features/TanstackForm/hooks/hooks"
 import { createProjectSchema } from "@/features/Projects/features/ProjectCreateForm/schemas/createProjectSchema"
-import { createProjectApi } from "../../../services/projects"
-import { uploadFileToCloudinaryApi } from "../../../../../services/cloudinary"
+import { createProjectApi } from "@/features/Projects/services/projects"
+import { uploadFileToCloudinaryApi } from "@/services/cloudinary"
 import { convertToBase64 } from "@/utils/fileUtils"
 import {
   createProjectDataDto,

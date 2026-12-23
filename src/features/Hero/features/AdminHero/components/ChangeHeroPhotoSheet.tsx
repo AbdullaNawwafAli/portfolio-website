@@ -17,16 +17,16 @@ import { changeHeroPhotoSchema } from "../schemas/changeHeroPhotoSchema"
 import { useAppForm } from "@/features/TanstackForm/hooks/hooks"
 import { toast } from "sonner"
 import { convertToBase64 } from "@/utils/fileUtils"
-import { OverWriteFileToCloudinaryApi } from "@/services/cloudinary"
-import { OverWriteFileToCloudinaryApiType } from "@/types/cloudinaryData"
+import { overwriteFileToCloudinaryApi } from "@/services/cloudinary"
+import { overwriteFileToCloudinaryDto } from "@/types/cloudinaryData"
 
 interface ChangeHeroPhotoSheetProps {
-  bio_picture_cloudinary_id: string
+  bioPictureCloudinaryId: string
   onUploadSuccess: () => void
 }
 
 const ChangeHeroPhotoSheet = ({
-  bio_picture_cloudinary_id,
+  bioPictureCloudinaryId,
   onUploadSuccess,
 }: ChangeHeroPhotoSheetProps) => {
   const [preview, setPreview] = useState<string | null>(null)
@@ -40,11 +40,11 @@ const ChangeHeroPhotoSheet = ({
 
   const { mutate, isPending } = useMutation({
     mutationFn: ({
-      bio_picture_cloudinary_id,
+      bioPictureCloudinaryId,
       base64File,
-    }: OverWriteFileToCloudinaryApiType) =>
-      OverWriteFileToCloudinaryApi({
-        bio_picture_cloudinary_id,
+    }: overwriteFileToCloudinaryDto) =>
+      overwriteFileToCloudinaryApi({
+        bioPictureCloudinaryId,
         base64File,
       }),
     onSuccess: () => {
@@ -59,15 +59,15 @@ const ChangeHeroPhotoSheet = ({
 
   const form = useAppForm({
     defaultValues: {
-      hero_photo: undefined as File | undefined,
+      heroPhoto: undefined as File | undefined,
     },
     validators: {
       onChange: changeHeroPhotoSchema,
     },
     onSubmit: async ({ value }) => {
-      if (value.hero_photo) {
-        const heroPicBase64 = await convertToBase64(value.hero_photo)
-        await mutate({ bio_picture_cloudinary_id, base64File: heroPicBase64 })
+      if (value.heroPhoto) {
+        const heroPicBase64 = await convertToBase64(value.heroPhoto)
+        await mutate({ bioPictureCloudinaryId, base64File: heroPicBase64 })
       }
     },
   })
@@ -117,7 +117,7 @@ const ChangeHeroPhotoSheet = ({
                 )}
 
                 <form.AppField
-                  name="hero_photo"
+                  name="heroPhoto"
                   validators={{
                     onChange: ({ value }) => {
                       if (value) {

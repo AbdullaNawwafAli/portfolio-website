@@ -1,4 +1,3 @@
-// app/get-query-client.ts
 import {
   isServer,
   QueryClient,
@@ -6,7 +5,6 @@ import {
 } from "@tanstack/react-query"
 
 function makeQueryClient() {
-  //TODO: code copied from tanstack website, remove comments later
   return new QueryClient({
     defaultOptions: {
       queries: {
@@ -17,7 +15,7 @@ function makeQueryClient() {
         shouldDehydrateQuery: (query) =>
           defaultShouldDehydrateQuery(query) ||
           query.state.status === "pending",
-        shouldRedactErrors: (error) => {
+        shouldRedactErrors: () => {
           // We should not catch Next.js server errors
           // as that's how Next.js detects dynamic pages
           // so we cannot redact them.

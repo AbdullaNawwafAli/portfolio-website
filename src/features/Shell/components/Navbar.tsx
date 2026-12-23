@@ -1,5 +1,5 @@
 import Image from "next/image"
-import { Button } from "../../../ui/shadcn/button"
+import { Button } from "@/ui/shadcn/button"
 import { ReactNode } from "react"
 import Link from "next/link"
 

@@ -1,39 +1,39 @@
-export interface bioData {
+export interface BioData {
   id: string
   name: string
-  name_subtext: string
-  hero_description: string
+  nameSubtext: string
+  heroDescription: string
   email: string
-  bio_picture_cloudinary_id: string
-  resume_pdf_cloudinary_id: string
-  instagram_url: string
-  linked_in_url: string
-  github_url: string
+  bioPictureCloudinaryId: string
+  resumePdfCloudinaryId: string
+  instagramUrl: string
+  linkedInUrl: string
+  githubUrl: string
 }
 
-export interface updatedBioData {
+export interface updatedBioDataDto {
   name: string
-  name_subtext: string
-  hero_description: string
+  nameSubtext: string
+  heroDescription: string
   email: string
-  instagram_url: string
-  linked_in_url: string
-  github_url: string
+  instagramUrl: string
+  linkedInUrl: string
+  githubUrl: string
 }
 
 export interface createBioDataDto {
   name: string
-  name_subtext: string
-  hero_description: string
+  nameSubtext: string
+  heroDescription: string
   email: string
-  bio_picture_cloudinary_id: string
-  resume_pdf_cloudinary_id: string
-  instagram_url: string
-  linked_in_url: string
-  github_url: string
+  bioPictureCloudinaryId: string
+  resumePdfCloudinaryId: string
+  instagramUrl: string
+  linkedInUrl: string
+  githubUrl: string
 }
 
 export interface updateBioDataDto {
   id: string
-  updatedData: updatedBioData
+  updatedData: updatedBioDataDto
 }

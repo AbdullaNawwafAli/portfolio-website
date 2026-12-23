@@ -1,5 +1,5 @@
 "use client"
-import { Button } from "../../../ui/shadcn/button"
+import { Button } from "@/ui/shadcn/button"
 import { login } from "@/features/AdminLogin/server/actions/auth"
 
 const GithubLoginButton = () => {

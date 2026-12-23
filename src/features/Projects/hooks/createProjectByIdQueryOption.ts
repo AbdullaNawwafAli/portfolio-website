@@ -1,6 +1,6 @@
 import { ProjectData } from "@/features/Projects/types/projectData"
 import { queryOptions, UseQueryOptions } from "@tanstack/react-query"
-import { getProjectByIdApi } from "../../Projects/services/projects"
+import { getProjectByIdApi } from "@/features/Projects/services/projects"
 
 interface params {
   projectId: string

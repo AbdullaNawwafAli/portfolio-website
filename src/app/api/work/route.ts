@@ -13,7 +13,7 @@ export async function GET() {
       return NextResponse.json(null, { status: 200 })
     }
     return NextResponse.json(work)
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { message: "Error fetching work" },
       { status: 500 }
@@ -29,8 +29,8 @@ export async function POST(req: Request) {
     const body = await req.json()
 
     const created = await createWorkDb({
-      company_name: body.company_name,
-      job_title: body.job_title,
+      companyName: body.companyName,
+      jobTitle: body.jobTitle,
       country: body.country,
       city: body.city,
       startDate: new Date(body.startDate),
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     })
 
     return NextResponse.json(created, { status: 201 })
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { message: "Error creating work" },
       { status: 500 }
@@ -67,7 +67,7 @@ export async function DELETE(req: Request) {
       message: "Work entry deleted successfully",
       item: deleted,
     })
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { message: "Error deleting work" },
       { status: 500 }

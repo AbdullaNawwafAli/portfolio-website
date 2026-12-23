@@ -14,9 +14,9 @@ import {
 import { toast } from "sonner"
 import Image from "next/image"
 import { useEffect, useState } from "react"
-import { useAppForm } from "../../../../TanstackForm/hooks/hooks"
+import { useAppForm } from "@/features/TanstackForm/hooks/hooks"
 import { convertToBase64 } from "@/utils/fileUtils"
-import { uploadFileToCloudinaryApi } from "../../../../../services/cloudinary"
+import { uploadFileToCloudinaryApi } from "@/services/cloudinary"
 import { createBioDataDto } from "@/features/Hero/types/bioData"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import createBioQueryOptions from "@/features/Hero/hooks/createBioQueryOptions"
@@ -47,15 +47,15 @@ export function CreateHeroSheet() {
 
   const form = useAppForm({
     defaultValues: {
-      hero_photo: undefined as File | undefined,
+      heroPhoto: undefined as File | undefined,
       name: "",
-      name_subtext: "",
-      hero_description: "",
+      nameSubtext: "",
+      heroDescription: "",
       email: "",
-      instagram_url: "",
-      linked_in_url: "",
-      github_url: "",
-      resume_pdf: undefined as File | undefined,
+      instagramUrl: "",
+      linkedInUrl: "",
+      githubUrl: "",
+      resumePdf: undefined as File | undefined,
     },
     validators: {
       onChange: createHeroSchema,
@@ -108,7 +108,7 @@ export function CreateHeroSheet() {
                 )}
 
                 <form.AppField
-                  name="hero_photo"
+                  name="heroPhoto"
                   validators={{
                     onChange: ({ value }) => {
                       if (value) {
@@ -128,11 +128,11 @@ export function CreateHeroSheet() {
                   {(field) => <field.Input label="Name" />}
                 </form.AppField>
 
-                <form.AppField name="name_subtext">
+                <form.AppField name="nameSubtext">
                   {(field) => <field.Input label="Sub Text" />}
                 </form.AppField>
 
-                <form.AppField name="hero_description">
+                <form.AppField name="heroDescription">
                   {(field) => (
                     <field.InputGroupTextArea label="Hero Description" />
                   )}
@@ -141,19 +141,19 @@ export function CreateHeroSheet() {
                   {(field) => <field.Input label="Email" />}
                 </form.AppField>
 
-                <form.AppField name="github_url">
+                <form.AppField name="githubUrl">
                   {(field) => <field.Input label="GitHub URL" />}
                 </form.AppField>
 
-                <form.AppField name="linked_in_url">
+                <form.AppField name="linkedInUrl">
                   {(field) => <field.Input label="LinkedIn URL" />}
                 </form.AppField>
 
-                <form.AppField name="instagram_url">
+                <form.AppField name="instagramUrl">
                   {(field) => <field.Input label="Instagram URL" />}
                 </form.AppField>
 
-                <form.AppField name="resume_pdf">
+                <form.AppField name="resumePdf">
                   {(field) => <field.FileInput label="Resume PDF" />}
                 </form.AppField>
               </FieldGroup>
@@ -198,21 +198,21 @@ export function CreateHeroSheet() {
 }
 
 interface formValues {
-  hero_photo: File
+  heroPhoto: File
   name: string
-  name_subtext: string
-  hero_description: string
+  nameSubtext: string
+  heroDescription: string
   email: string
-  instagram_url: string
-  linked_in_url: string
-  github_url: string
-  resume_pdf: File
+  instagramUrl: string
+  linkedInUrl: string
+  githubUrl: string
+  resumePdf: File
 }
 
 const heroCreate = async (value: formValues) => {
-  if (value.hero_photo && value.resume_pdf) {
-    const heroPicBase64 = await convertToBase64(value.hero_photo)
-    const resumePdfBase64 = await convertToBase64(value.resume_pdf)
+  if (value.heroPhoto && value.resumePdf) {
+    const heroPicBase64 = await convertToBase64(value.heroPhoto)
+    const resumePdfBase64 = await convertToBase64(value.resumePdf)
 
     const [{ publicId: heroPicPublicId }, { publicId: resumePdfPublicId }] =
       await Promise.all([
@@ -222,14 +222,14 @@ const heroCreate = async (value: formValues) => {
 
     const createBioData: createBioDataDto = {
       name: value.name,
-      name_subtext: value.name_subtext,
-      hero_description: value.hero_description,
+      nameSubtext: value.nameSubtext,
+      heroDescription: value.heroDescription,
       email: value.email,
-      bio_picture_cloudinary_id: heroPicPublicId,
-      resume_pdf_cloudinary_id: resumePdfPublicId,
-      instagram_url: value.instagram_url,
-      linked_in_url: value.linked_in_url,
-      github_url: value.github_url,
+      bioPictureCloudinaryId: heroPicPublicId,
+      resumePdfCloudinaryId: resumePdfPublicId,
+      instagramUrl: value.instagramUrl,
+      linkedInUrl: value.linkedInUrl,
+      githubUrl: value.githubUrl,
     }
 
     const result = await createBioApi(createBioData)

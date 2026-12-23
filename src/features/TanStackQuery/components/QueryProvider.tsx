@@ -1,6 +1,6 @@
 "use client"
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { QueryClientProvider } from "@tanstack/react-query"
 import React, { useState } from "react"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { getQueryClient } from "../lib/getQueryClient"
@@ -10,12 +10,12 @@ interface QueryProviderProps {
 }
 
 const QueryProvider = ({ children }: QueryProviderProps) => {
-  //TODO: Remove react query dev tools
-  const [queryClient] = useState(getQueryClient())
+  const [queryClient] = useState(getQueryClient)
 
   return (
     <QueryClientProvider client={queryClient}>
       {children}
+      {/* Left out of production builds automatically */}
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   )

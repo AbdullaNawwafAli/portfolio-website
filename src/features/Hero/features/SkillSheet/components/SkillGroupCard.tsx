@@ -26,28 +26,28 @@ import { uploadFileToCloudinaryApi } from "@/services/cloudinary"
 import { CldImage } from "next-cloudinary"
 import { createSkillsApi, deleteSkillsApi } from "../services/skills"
 import {
-  SkillsData,
-  createSkillsDataDto,
-  deleteSkillsDataDto,
+  SkillGroupData,
+  createSkillGroupDataDto,
+  deleteSkillGroupDataDto,
 } from "../types/skills"
 
-interface SkillsCardProps {
-  data?: SkillsData
+interface SkillGroupCardProps {
+  data?: SkillGroupData
   formMode?: boolean
   isAddingNewEntry?: (addNewEntry: boolean) => void
   setIsFormSubmitting?: (isFormSubmitting: boolean) => void
   deleteAllowed?: boolean
 }
-const SkillsCard = ({
+const SkillGroupCard = ({
   data,
   formMode,
   deleteAllowed,
   isAddingNewEntry,
   setIsFormSubmitting,
-}: SkillsCardProps) => {
+}: SkillGroupCardProps) => {
   const queryClient = useQueryClient()
   const { mutate: createSkillRecord } = useMutation({
-    mutationFn: (value: createSkillsDataDto) => createSkillsApi(value),
+    mutationFn: (value: createSkillGroupDataDto) => createSkillsApi(value),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["skills"] })
       setIsFormSubmitting?.(false)
@@ -58,7 +58,7 @@ const SkillsCard = ({
 
   const { mutate: deleteSkillRecord } = useMutation({
     mutationFn: (id: string | undefined) =>
-      deleteSkillsApi({ id: id } as deleteSkillsDataDto),
+      deleteSkillsApi({ id: id } as deleteSkillGroupDataDto),
     onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ["skills"] })
       toast("Skills entry deleted successfully")
@@ -70,8 +70,8 @@ const SkillsCard = ({
 
   const form = useAppForm({
     defaultValues: {
-      skill_type_name: "",
-      skills: [] as { skill_name: string; skill_logo: File }[],
+      skillGroupName: "",
+      skills: [] as { skillName: string; skillLogo: File }[],
     },
     validators: {
       onSubmit: createSkillsSchema,
@@ -81,21 +81,21 @@ const SkillsCard = ({
       if (value.skills) {
         const skills = await Promise.all(
           value.skills.map(async (skill) => {
-            const base64 = await convertToBase64(skill.skill_logo)
+            const base64 = await convertToBase64(skill.skillLogo)
             const { publicId: cloudinaryResponse } =
               await uploadFileToCloudinaryApi(base64)
 
             return {
-              skill_name: skill.skill_name,
-              skill_logo_cloudinary_id: cloudinaryResponse,
+              skillName: skill.skillName,
+              skillLogoCloudinaryId: cloudinaryResponse,
             }
           })
         )
 
         await createSkillRecord({
-          skill_type_name: value.skill_type_name,
+          skillGroupName: value.skillGroupName,
           skills,
-        } as createSkillsDataDto)
+        } as createSkillGroupDataDto)
       }
     },
   })
@@ -113,7 +113,7 @@ const SkillsCard = ({
         >
           <CardContent>
             <FieldGroup>
-              <form.AppField name="skill_type_name">
+              <form.AppField name="skillGroupName">
                 {(field) => <field.Input label="Skill Type" />}
               </form.AppField>
 
@@ -138,8 +138,8 @@ const SkillsCard = ({
                         size="sm"
                         onClick={() =>
                           field.pushValue({
-                            skill_name: "",
-                            skill_logo: new File([], ""),
+                            skillName: "",
+                            skillLogo: new File([], ""),
                           })
                         }
                       >
@@ -149,12 +149,12 @@ const SkillsCard = ({
                     <FieldGroup>
                       {(field.state.value ?? []).map((_, index) => (
                         <FieldSet key={index}>
-                          <form.AppField name={`skills[${index}].skill_name`}>
+                          <form.AppField name={`skills[${index}].skillName`}>
                             {(innerField) => (
                               <innerField.Input label="Skill Name" />
                             )}
                           </form.AppField>
-                          <form.AppField name={`skills[${index}].skill_logo`}>
+                          <form.AppField name={`skills[${index}].skillLogo`}>
                             {(innerField) => (
                               <innerField.FileInput label="Skill Logo" />
                             )}
@@ -176,19 +176,19 @@ const SkillsCard = ({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{data?.skill_type_name}</CardTitle>
+        <CardTitle>{data?.skillGroupName}</CardTitle>
         <CardAction></CardAction>
       </CardHeader>
       <CardContent>
-        {data?.skill_info.map((skill) => (
+        {data?.skills.map((skill) => (
           <div key={skill.id} className="flex items-center gap-2">
             <CldImage
-              src={skill.skill_logo_cloudinary_id as string}
+              src={skill.skillLogoCloudinaryId as string}
               alt="Skill Logo"
               width={25}
               height={25}
             />
-            <div className="font-sans text-md">{skill.skill_name}</div>
+            <div className="font-sans text-md">{skill.skillName}</div>
           </div>
         ))}
       </CardContent>
@@ -208,4 +208,4 @@ const SkillsCard = ({
   )
 }
 
-export default SkillsCard
+export default SkillGroupCard

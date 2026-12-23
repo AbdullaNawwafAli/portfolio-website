@@ -68,8 +68,8 @@ const WorkCard = ({
 
   const form = useAppForm({
     defaultValues: {
-      company_name: "",
-      job_title: "",
+      companyName: "",
+      jobTitle: "",
       country: "",
       city: "",
       startDate: undefined as Date | undefined,
@@ -98,10 +98,10 @@ const WorkCard = ({
         >
           <CardContent>
             <FieldGroup>
-              <form.AppField name="company_name">
+              <form.AppField name="companyName">
                 {(field) => <field.Input label="Company Name" />}
               </form.AppField>
-              <form.AppField name="job_title">
+              <form.AppField name="jobTitle">
                 {(field) => <field.Input label="Job Title" />}
               </form.AppField>
               <form.AppField name="country">
@@ -170,7 +170,7 @@ const WorkCard = ({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{data?.company_name}</CardTitle>
+        <CardTitle>{data?.companyName}</CardTitle>
         <CardDescription>
           {data?.city ? data.city + ", " : ""} {data?.country + " | "}
           {(data?.startDate
@@ -181,7 +181,7 @@ const WorkCard = ({
               ? format(new Date(data?.finishDate), "dd MMM yyyy")
               : "present")}
         </CardDescription>
-        <CardAction>{data?.job_title}</CardAction>
+        <CardAction>{data?.jobTitle}</CardAction>
       </CardHeader>
       <CardContent>
         <ul className="list-disc list-inside space-y-1">

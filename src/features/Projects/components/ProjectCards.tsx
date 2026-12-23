@@ -1,6 +1,6 @@
 "use client"
 import { useQuery } from "@tanstack/react-query"
-import { Button } from "../../../ui/shadcn/button"
+import { Button } from "@/ui/shadcn/button"
 import createProjectsQueryOptions from "../hooks/createProjectsQueryOptions"
 import {
   Empty,
@@ -13,7 +13,7 @@ import {
 import { Folder } from "lucide-react"
 import ProjectCard from "../features/ProjectCard/ProjectCard"
 
-const AdminPageCards = () => {
+const ProjectCards = () => {
   const { data, isPending } = useQuery(
     createProjectsQueryOptions({ staleTime: 1000 * 60 * 5 })
   )
@@ -44,4 +44,4 @@ const AdminPageCards = () => {
   )
 }
 
-export default AdminPageCards
+export default ProjectCards

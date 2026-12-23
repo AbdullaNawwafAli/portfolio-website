@@ -1,29 +1,29 @@
-export interface SkillsData {
+export interface SkillGroupData {
   id: string
-  skill_type_name: string
-  skill_info: Skill[]
+  skillGroupName: string
+  skills: Skill[]
 }
 
 export interface Skill {
   id: string
-  skill_type_id: string
-  skill_logo_cloudinary_id: string
-  skill_name: string
+  skillGroupId: string
+  skillLogoCloudinaryId: string
+  skillName: string
 }
-export interface createSkillsDataDto {
-  skill_type_name: string
+export interface createSkillGroupDataDto {
+  skillGroupName: string
   skills: Skill[]
 }
 
-export interface updatedSkillsData {
-  skill_type_name: string
+export interface updatedSkillGroupData {
+  skillGroupName: string
   skills: Skill[]
 }
-export interface updateSkillsDataDto {
+export interface updateSkillGroupDataDto {
   id: string
-  updatedData: updatedSkillsData
+  updatedData: updatedSkillGroupData
 }
 
-export interface deleteSkillsDataDto {
+export interface deleteSkillGroupDataDto {
   id: string
 }

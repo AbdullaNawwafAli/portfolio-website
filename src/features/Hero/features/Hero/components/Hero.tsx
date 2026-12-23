@@ -7,9 +7,9 @@ import CloudinaryImage from "@/ui/CloudinaryImage"
 import { Button } from "@/ui/shadcn/button"
 import { toast } from "sonner"
 import Link from "next/link"
-import EducationSheet from "../../EducationSheet/components/EducationSheet"
-import SkillSheet from "../../SkillSheet/components/SkillsSheet"
-import WorkSheet from "../../WorkSheet/components/WorkSheet"
+import EducationSheet from "@/features/Hero/features/EducationSheet/components/EducationSheet"
+import SkillSheet from "@/features/Hero/features/SkillSheet/components/SkillsSheet"
+import WorkSheet from "@/features/Hero/features/WorkSheet/components/WorkSheet"
 import createBioQueryOptions from "@/features/Hero/hooks/createBioQueryOptions"
 import { useSuspenseQuery } from "@tanstack/react-query"
 
@@ -37,7 +37,7 @@ const Hero = () => {
           {/*Hero Image*/}
           <div className="hero-image-container">
             <CloudinaryImage
-              src={data.bio_picture_cloudinary_id as string}
+              src={data.bioPictureCloudinaryId as string}
               alt="Hero Image"
               width={500}
               height={500}
@@ -52,7 +52,7 @@ const Hero = () => {
               <div className="hero-name-row">
                 <div className="hero-name">{data?.name}</div>
                 <div className="hero-social-row">
-                  <div className="hero-name-subtext">{data?.name_subtext}</div>
+                  <div className="hero-name-subtext">{data?.nameSubtext}</div>
 
                   {[...Array(3).keys()].map((key) => (
                     <div key={key} className="hero-spacer" />
@@ -69,21 +69,21 @@ const Hero = () => {
                   </div>
                   <div className="hero-social-button">
                     <Button asChild variant={"ghost"}>
-                      <Link href={data.github_url} target="_blank">
+                      <Link href={data.githubUrl} target="_blank">
                         <GithubIcon />
                       </Link>
                     </Button>
                   </div>
                   <div className="hero-social-button">
                     <Button asChild variant={"ghost"}>
-                      <Link href={data.linked_in_url} target="_blank">
+                      <Link href={data.linkedInUrl} target="_blank">
                         <LinkedinIcon />
                       </Link>
                     </Button>
                   </div>
                   <div className="hero-social-button">
                     <Button asChild variant={"ghost"}>
-                      <Link href={data.instagram_url} target="_blank">
+                      <Link href={data.instagramUrl} target="_blank">
                         <InstagramIcon />
                       </Link>
                     </Button>
@@ -94,7 +94,7 @@ const Hero = () => {
               {/* Description */}
               <div className="hero-body-container">
                 <div className="hero-description-text">
-                  {data.hero_description}
+                  {data.heroDescription}
                 </div>
 
                 {/* Bottom Buttons Row */}
@@ -112,7 +112,7 @@ const Hero = () => {
                     <Button
                       variant={"ghost"}
                       onClick={() => {
-                        window.location.href = `/api/cloudinary/pdf-download?publicId=${data.resume_pdf_cloudinary_id}`
+                        window.location.href = `/api/cloudinary/pdf-download?publicId=${data.resumePdfCloudinaryId}`
                       }}
                     >
                       Resume <ArrowDownToLine />

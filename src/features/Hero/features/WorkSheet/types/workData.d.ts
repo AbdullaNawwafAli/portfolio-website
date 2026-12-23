@@ -1,7 +1,7 @@
 export interface WorkData {
   id: string
-  company_name: string
-  job_title: string
+  companyName: string
+  jobTitle: string
   country: string
   city: string
   startDate: Date
@@ -9,8 +9,8 @@ export interface WorkData {
   responsibilities: string[]
 }
 export interface createWorkDataDto {
-  company_name: string
-  job_title: string
+  companyName: string
+  jobTitle: string
   country: string
   city: string
   startDate: Date
@@ -19,8 +19,8 @@ export interface createWorkDataDto {
 }
 
 export interface updatedWorkData {
-  company_name: string
-  job_title: string
+  companyName: string
+  jobTitle: string
   country: string
   city: string
   startDate: Date

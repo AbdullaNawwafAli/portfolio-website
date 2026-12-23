@@ -1,5 +1,5 @@
 import { apiUrl } from "@/lib/apiUrl"
-import { OverWriteFileToCloudinaryApiType } from "@/types/cloudinaryData"
+import { overwriteFileToCloudinaryDto } from "@/types/cloudinaryData"
 
 export async function uploadFileToCloudinaryApi(
   base64File: string,
@@ -26,14 +26,14 @@ export async function uploadFileToCloudinaryApi(
   return res.json()
 }
 
-export async function OverWriteFileToCloudinaryApi({
+export async function overwriteFileToCloudinaryApi({
   base64File,
-  bio_picture_cloudinary_id,
-  resume_pdf_cloudinary_id,
-}: OverWriteFileToCloudinaryApiType) {
-  const public_id = bio_picture_cloudinary_id
-    ? bio_picture_cloudinary_id
-    : resume_pdf_cloudinary_id
+  bioPictureCloudinaryId,
+  resumePdfCloudinaryId,
+}: overwriteFileToCloudinaryDto) {
+  const public_id = bioPictureCloudinaryId
+    ? bioPictureCloudinaryId
+    : resumePdfCloudinaryId
   const res = await fetch(apiUrl("/api/cloudinary/file-upload"), {
     method: "POST",
     headers: {

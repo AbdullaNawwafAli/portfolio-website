@@ -16,27 +16,27 @@ import { changeResumePdfSchema } from "../schemas/changeResumePdfSchema"
 import { useAppForm } from "@/features/TanstackForm/hooks/hooks"
 import { toast } from "sonner"
 import { convertToBase64 } from "@/utils/fileUtils"
-import { OverWriteFileToCloudinaryApi } from "@/services/cloudinary"
-import { OverWriteFileToCloudinaryApiType } from "@/types/cloudinaryData"
+import { overwriteFileToCloudinaryApi } from "@/services/cloudinary"
+import { overwriteFileToCloudinaryDto } from "@/types/cloudinaryData"
 import Link from "next/link"
 
 interface ChangeResumePDFSheetProps {
-  resume_pdf_cloudinary_id: string
+  resumePdfCloudinaryId: string
 }
 
 const ChangeResumePDFSheet = ({
-  resume_pdf_cloudinary_id,
+  resumePdfCloudinaryId,
 }: ChangeResumePDFSheetProps) => {
   const [open, setOpen] = useState(false)
   const [pdfVersion, setPdfVersion] = useState(() => Date.now())
 
   const { mutate, isPending } = useMutation({
     mutationFn: ({
-      resume_pdf_cloudinary_id,
+      resumePdfCloudinaryId,
       base64File,
-    }: OverWriteFileToCloudinaryApiType) =>
-      OverWriteFileToCloudinaryApi({
-        resume_pdf_cloudinary_id,
+    }: overwriteFileToCloudinaryDto) =>
+      overwriteFileToCloudinaryApi({
+        resumePdfCloudinaryId,
         base64File,
       }),
     onSuccess: () => {
@@ -48,15 +48,15 @@ const ChangeResumePDFSheet = ({
 
   const form = useAppForm({
     defaultValues: {
-      resume_pdf: undefined as File | undefined,
+      resumePdf: undefined as File | undefined,
     },
     validators: {
       onChange: changeResumePdfSchema,
     },
     onSubmit: async ({ value }) => {
-      if (value.resume_pdf) {
-        const ResumePDFBase64 = await convertToBase64(value.resume_pdf)
-        await mutate({ resume_pdf_cloudinary_id, base64File: ResumePDFBase64 })
+      if (value.resumePdf) {
+        const ResumePDFBase64 = await convertToBase64(value.resumePdf)
+        await mutate({ resumePdfCloudinaryId, base64File: ResumePDFBase64 })
       }
     },
   })
@@ -84,13 +84,13 @@ const ChangeResumePDFSheet = ({
             </SheetHeader>
             <div className="no-scrollbar overflow-y-auto p-4 flex flex-col gap-2 ">
               <FieldGroup>
-                <form.AppField name="resume_pdf">
+                <form.AppField name="resumePdf">
                   {(field) => <field.FileInput label="Resume PDF" />}
                 </form.AppField>
               </FieldGroup>
               <Button asChild className="w-full" variant={"outline"}>
                 <Link
-                  href={`https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/${resume_pdf_cloudinary_id}.pdf?v=${pdfVersion}`}
+                  href={`https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/${resumePdfCloudinaryId}.pdf?v=${pdfVersion}`}
                   target="_blank"
                 >
                   View Current PDF
