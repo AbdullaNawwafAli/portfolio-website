@@ -15,7 +15,9 @@ export async function updateBioDb({ id, updatedData }: updateBioDataDto) {
   const bio = await db
     .update(bioTable)
     .set({
+      greeting: updatedData.greeting,
       name: updatedData.name,
+      roleIntro: updatedData.roleIntro,
       nameSubtext: updatedData.nameSubtext,
       heroDescription: updatedData.heroDescription,
       email: updatedData.email,
@@ -34,7 +36,9 @@ export async function createBioDb(createBioData: createBioDataDto) {
     .insert(bioTable)
     .values({
       bioPictureCloudinaryId: createBioData.bioPictureCloudinaryId,
+      greeting: createBioData.greeting,
       name: createBioData.name,
+      roleIntro: createBioData.roleIntro,
       nameSubtext: createBioData.nameSubtext,
       heroDescription: createBioData.heroDescription,
       email: createBioData.email,

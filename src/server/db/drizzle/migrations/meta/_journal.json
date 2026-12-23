@@ -29,6 +29,13 @@
       "when": 1797999976863,
       "tag": "0003_optional_finish_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798011231958,
+      "tag": "0004_hero_greeting",
+      "breakpoints": true
     }
   ]
 }

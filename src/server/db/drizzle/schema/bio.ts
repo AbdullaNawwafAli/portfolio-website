@@ -1,11 +1,21 @@
 import { pgTable, text, uuid, varchar } from "drizzle-orm/pg-core"
+import {
+  DEFAULT_GREETING,
+  DEFAULT_ROLE_INTRO,
+} from "../../../../features/Hero/constants/greeting"
 
 export const bioTable = pgTable("bio", {
   id: uuid("id").primaryKey().defaultRandom(),
   bioPictureCloudinaryId: varchar("bio_picture_cloudinary_id", {
     length: 255,
   }).notNull(),
+  greeting: varchar("greeting", { length: 60 })
+    .notNull()
+    .default(DEFAULT_GREETING),
   name: varchar("name", { length: 100 }).notNull(),
+  roleIntro: varchar("role_intro", { length: 60 })
+    .notNull()
+    .default(DEFAULT_ROLE_INTRO),
   nameSubtext: varchar("name_subtext", { length: 100 }).notNull(),
   heroDescription: text("hero_description").notNull(),
   email: varchar("email", {

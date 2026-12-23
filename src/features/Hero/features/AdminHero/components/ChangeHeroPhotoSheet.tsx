@@ -9,8 +9,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/ui/shadcn/sheet"
-import { SquarePen } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useState, type ReactElement } from "react"
 import Image from "next/image"
 import { useMutation } from "@tanstack/react-query"
 import { changeHeroPhotoSchema } from "../schemas/changeHeroPhotoSchema"
@@ -23,11 +22,14 @@ import { overwriteFileToCloudinaryDto } from "@/types/cloudinaryData"
 interface ChangeHeroPhotoSheetProps {
   bioPictureCloudinaryId: string
   onUploadSuccess: () => void
+  /** The hero element that opens the sheet */
+  children: ReactElement
 }
 
 const ChangeHeroPhotoSheet = ({
   bioPictureCloudinaryId,
   onUploadSuccess,
+  children,
 }: ChangeHeroPhotoSheetProps) => {
   const [preview, setPreview] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
@@ -75,101 +77,91 @@ const ChangeHeroPhotoSheet = ({
     },
   })
   return (
-    <div className="flex flex-wrap gap-2">
-      <Sheet
-        open={open}
-        onOpenChange={(val) => {
-          if (!val && preview) {
-            URL.revokeObjectURL(preview)
-            setPreview(null)
-          }
-          setOpen(val)
-        }}
-      >
+    <Sheet
+      open={open}
+      onOpenChange={(val) => {
+        if (!val && preview) {
+          URL.revokeObjectURL(preview)
+          setPreview(null)
+        }
+        setOpen(val)
+      }}
+    >
+      <SheetTrigger asChild>{children}</SheetTrigger>
+      <SheetContent side={"right"}>
         <form
           id="hero-photo-form"
+          className="contents"
           onSubmit={(e) => {
             e.preventDefault()
             form.handleSubmit()
           }}
         >
-          <SheetTrigger asChild>
-            <Button
-              variant="secondary"
-              size="icon"
-              aria-label="Change photo"
-              title="Change photo"
-            >
-              <SquarePen />
-            </Button>
-          </SheetTrigger>
-          <SheetContent side={"right"}>
-            <SheetHeader>
-              <SheetTitle>Change Hero Photo</SheetTitle>
-            </SheetHeader>
-            <div className="no-scrollbar overflow-y-auto p-4">
-              <FieldGroup>
-                {preview && (
-                  <Image
-                    src={preview}
-                    alt="Hero photo preview"
-                    width={400}
-                    height={400}
-                  />
+          <SheetHeader>
+            <SheetTitle>Change Hero Photo</SheetTitle>
+          </SheetHeader>
+          <div className="no-scrollbar overflow-y-auto p-4">
+            <FieldGroup>
+              {preview && (
+                <Image
+                  src={preview}
+                  alt="Hero photo preview"
+                  width={400}
+                  height={400}
+                />
+              )}
+
+              <form.AppField
+                name="heroPhoto"
+                validators={{
+                  onChange: ({ value }) => {
+                    if (value) {
+                      if (preview) URL.revokeObjectURL(preview)
+                      const objectUrl = URL.createObjectURL(value)
+                      setPreview(objectUrl)
+                    } else {
+                      if (preview) URL.revokeObjectURL(preview)
+                      setPreview(null)
+                    }
+                  },
+                }}
+              >
+                {(field) => (
+                  <field.FileInput label="Hero Photo" accept="image/*" />
                 )}
-
-                <form.AppField
-                  name="heroPhoto"
-                  validators={{
-                    onChange: ({ value }) => {
-                      if (value) {
-                        if (preview) URL.revokeObjectURL(preview)
-                        const objectUrl = URL.createObjectURL(value)
-                        setPreview(objectUrl)
-                      } else {
-                        if (preview) URL.revokeObjectURL(preview)
-                        setPreview(null)
-                      }
-                    },
-                  }}
-                >
-                  {(field) => (
-                    <field.FileInput label="Hero Photo" accept="image/*" />
-                  )}
-                </form.AppField>
-              </FieldGroup>
-            </div>
-            <SheetFooter>
-              <div className="flex justify-between gap-2">
-                <div className="w-full">
-                  <Button
-                    variant="outline"
-                    type="submit"
-                    form="hero-photo-form"
-                    className="w-full"
-                    disabled={isPending}
-                  >
-                    {isPending ? "Submitting..." : "Submit"}
-                  </Button>
-                </div>
-              </div>
-
-              <SheetClose asChild>
+              </form.AppField>
+            </FieldGroup>
+          </div>
+          <SheetFooter>
+            <div className="flex justify-between gap-2">
+              <div className="w-full">
                 <Button
                   variant="outline"
-                  onClick={() => {
-                    if (preview) URL.revokeObjectURL(preview)
-                    setPreview(null)
-                  }}
+                  type="submit"
+                  form="hero-photo-form"
+                  className="w-full"
+                  disabled={isPending}
                 >
-                  Cancel
+                  {isPending ? "Submitting..." : "Submit"}
                 </Button>
-              </SheetClose>
-            </SheetFooter>
-          </SheetContent>
+              </div>
+            </div>
+
+            <SheetClose asChild>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  if (preview) URL.revokeObjectURL(preview)
+                  setPreview(null)
+                }}
+              >
+                Cancel
+              </Button>
+            </SheetClose>
+          </SheetFooter>
         </form>
-      </Sheet>
-    </div>
+      </SheetContent>
+    </Sheet>
   )
 }
 

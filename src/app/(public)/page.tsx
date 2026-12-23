@@ -22,11 +22,11 @@ export default async function Home() {
     queryClient.prefetchQuery(
       createProjectsQueryOptions({ staleTime: 1000 * 60 * 5 })
     ),
-    // The hero shows the current role from this
-    queryClient.prefetchQuery(
-      createWorkQueryOptions({ staleTime: 1000 * 60 * 5 })
-    ),
   ])
+
+  queryClient.prefetchQuery(
+    createWorkQueryOptions({ staleTime: 1000 * 60 * 5 })
+  )
 
   queryClient.prefetchQuery(
     createEducationQueryOptions({ staleTime: 1000 * 60 * 5 })

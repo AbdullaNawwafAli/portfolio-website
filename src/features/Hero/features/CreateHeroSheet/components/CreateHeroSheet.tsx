@@ -21,6 +21,10 @@ import { createBioDataDto } from "@/features/Hero/types/bioData"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import createBioQueryOptions from "@/features/Hero/hooks/createBioQueryOptions"
 import { createHeroSchema } from "../schemas/createHeroSchema"
+import {
+  DEFAULT_GREETING,
+  DEFAULT_ROLE_INTRO,
+} from "@/features/Hero/constants/greeting"
 import { createBioApi } from "@/features/Hero/services/bio"
 
 export function CreateHeroSheet() {
@@ -51,7 +55,9 @@ export function CreateHeroSheet() {
   const form = useAppForm({
     defaultValues: {
       heroPhoto: undefined as File | undefined,
+      greeting: DEFAULT_GREETING,
       name: "",
+      roleIntro: DEFAULT_ROLE_INTRO,
       nameSubtext: "",
       heroDescription: "",
       email: "",
@@ -126,20 +132,24 @@ export function CreateHeroSheet() {
                     <field.FileInput label="Hero Photo" accept="image/*" />
                   )}
                 </form.AppField>
+                <form.AppField name="greeting">
+                  {(field) => <field.Input label="Greeting" />}
+                </form.AppField>
                 <form.AppField name="name">
                   {(field) => <field.Input label="Name" />}
                 </form.AppField>
 
+                <form.AppField name="roleIntro">
+                  {(field) => <field.Input label="Text Before Role" />}
+                </form.AppField>
+
                 <form.AppField name="nameSubtext">
-                  {(field) => <field.Input label="Sub Text" />}
+                  {(field) => <field.Input label="Role" />}
                 </form.AppField>
 
                 <form.AppField name="heroDescription">
                   {(field) => (
-                    <field.InputGroupTextArea
-                      label="Hero Description"
-                      maxLength={200}
-                    />
+                    <field.InputGroupTextArea label="Hero Description" />
                   )}
                 </form.AppField>
                 <form.AppField name="email">
@@ -209,7 +219,9 @@ export function CreateHeroSheet() {
 
 interface formValues {
   heroPhoto: File
+  greeting: string
   name: string
+  roleIntro: string
   nameSubtext: string
   heroDescription: string
   email: string
@@ -231,7 +243,9 @@ const heroCreate = async (value: formValues) => {
       ])
 
     const createBioData: createBioDataDto = {
+      greeting: value.greeting,
       name: value.name,
+      roleIntro: value.roleIntro,
       nameSubtext: value.nameSubtext,
       heroDescription: value.heroDescription,
       email: value.email,

@@ -1,0 +1,44 @@
+import { describe, expect, test } from "bun:test"
+import { updateBioApiSchema } from "@/features/Hero/schemas/bioApiSchema"
+import {
+  getBioFieldError,
+  mergeBioField,
+} from "@/features/Hero/utils/bioFields"
+
+const bio = {
+  id: crypto.randomUUID(),
+  greeting: "Hello, my name is",
+  name: "Ada Lovelace",
+  roleIntro: "and I am a",
+  nameSubtext: "Mathematician",
+  heroDescription: "I write programs for engines that do not exist yet.",
+  email: "ada@example.com",
+  bioPictureCloudinaryId: "photo",
+  resumePdfCloudinaryId: "resume",
+  instagramUrl: "https://instagram.com/ada",
+  linkedInUrl: "https://linkedin.com/in/ada",
+  githubUrl: "https://github.com/ada",
+}
+
+describe("editing one bio field", () => {
+  test("changes that field and keeps the others", () => {
+    const { id, updatedData } = mergeBioField(bio, "greeting", "Hi, I'm")
+    expect(id).toBe(bio.id)
+    expect({ ...bio, ...updatedData }).toEqual({ ...bio, greeting: "Hi, I'm" })
+  })
+
+  test("sends a body the API accepts, without the photo or resume", () => {
+    const body = mergeBioField(bio, "email", "new@example.com")
+    expect(updateBioApiSchema.parse(body)).toEqual(body)
+    expect(body.updatedData).not.toHaveProperty("bioPictureCloudinaryId")
+  })
+
+  test("validates only the field being edited", () => {
+    expect(getBioFieldError("name", "Ada Lovelace")).toBeNull()
+    expect(getBioFieldError("name", "Ada")).toContain("at least 5")
+    expect(getBioFieldError("greeting", "")).toContain("required")
+    expect(getBioFieldError("roleIntro", "a".repeat(61))).toContain("60")
+    expect(getBioFieldError("heroDescription", "a".repeat(2000))).toBeNull()
+    expect(getBioFieldError("email", "nope")).not.toBeNull()
+  })
+})

@@ -1,16 +1,30 @@
 "use client"
 import CloudinaryImage from "@/ui/CloudinaryImage"
+import GithubIcon from "@/ui/icons/GithubIcon"
+import InstagramIcon from "@/ui/icons/InstagramIcon"
+import LinkedinIcon from "@/ui/icons/LinkedinIcon"
+import { Button } from "@/ui/shadcn/button"
 import { Skeleton } from "@/ui/shadcn/skeleton"
-import { EditHeroSheet } from "./EditHeroSheet"
 import { CreateHeroSheet } from "@/features/Hero/features/CreateHeroSheet/components/CreateHeroSheet"
+import HeroLayout from "@/features/Hero/components/HeroLayout"
 import ChangeHeroPhotoSheet from "./ChangeHeroPhotoSheet"
-import { useState, type CSSProperties } from "react"
-import ChangeResumePDFSheet from "./ChangeResumePDFSheet"
+import ChangeResumePopover from "./ChangeResumePopover"
+import EditableLink from "./EditableLink"
+import EditablePencil from "./EditablePencil"
+import EditableText from "./EditableText"
+import { ArrowDownToLine, Mail } from "lucide-react"
+import { useState } from "react"
 import WorkSheet from "@/features/Hero/features/WorkSheet/components/WorkSheet"
 import EducationSheet from "@/features/Hero/features/EducationSheet/components/EducationSheet"
 import SkillsSheet from "@/features/Hero/features/SkillSheet/components/SkillsSheet"
 import { useQuery } from "@tanstack/react-query"
 import createBioQueryOptions from "@/features/Hero/hooks/createBioQueryOptions"
+
+const socialLinks = [
+  { field: "githubUrl", name: "GitHub", Icon: GithubIcon },
+  { field: "linkedInUrl", name: "LinkedIn", Icon: LinkedinIcon },
+  { field: "instagramUrl", name: "Instagram", Icon: InstagramIcon },
+] as const
 
 const AdminHero = () => {
   const { data, isPending, isError } = useQuery(
@@ -26,7 +40,7 @@ const AdminHero = () => {
 
   if (!data) {
     return (
-      <section className="hero-container">
+      <section className="intro-container">
         <div className="hero-empty">
           <p>Set up your hero to publish the portfolio.</p>
           <CreateHeroSheet />
@@ -36,50 +50,114 @@ const AdminHero = () => {
   }
 
   return (
-    <section
-      className="hero-container"
-      style={{ "--name-length": data.name.length } as CSSProperties}
-    >
-      <div className="hero-image-container">
-        <CloudinaryImage
-          src={data.bioPictureCloudinaryId}
-          alt={data.name}
-          width={800}
-          height={1000}
-          sizes="(min-width: 768px) 20vw, 50vw"
-          preload
-          className="hero-image"
-          version={imgVersion}
-        />
-        <div className="absolute right-2 bottom-2">
+    <div className="relative w-full">
+      <p className="editable-hint">Tap anything to edit</p>
+      <HeroLayout
+        greeting={
+          <EditableText
+            field="greeting"
+            label="Greeting"
+            value={data.greeting}
+          />
+        }
+        name={<EditableText field="name" label="Name" value={data.name} />}
+        roleIntro={
+          <EditableText
+            field="roleIntro"
+            label="Text before role"
+            value={data.roleIntro}
+          />
+        }
+        role={
+          <EditableText
+            field="nameSubtext"
+            label="Role"
+            value={data.nameSubtext}
+          />
+        }
+        socialLinks={socialLinks.map(({ field, name, Icon }) => (
+          <EditableLink
+            key={field}
+            field={field}
+            label={`${name} URL`}
+            value={data[field]}
+          >
+            <Button
+              variant="ghost"
+              size="icon"
+              className="intro-link editable"
+              aria-label={`Edit ${name} URL`}
+            >
+              <Icon />
+              <EditablePencil />
+            </Button>
+          </EditableLink>
+        ))}
+        photo={
           <ChangeHeroPhotoSheet
             bioPictureCloudinaryId={data.bioPictureCloudinaryId}
-            onUploadSuccess={() => {
-              setImgVersion(Date.now())
-            }}
+            onUploadSuccess={() => setImgVersion(Date.now())}
+          >
+            <button
+              type="button"
+              className="editable editable-photo"
+              aria-label="Change photo"
+            >
+              <CloudinaryImage
+                src={data.bioPictureCloudinaryId}
+                alt={data.name}
+                width={640}
+                height={640}
+                sizes="(min-width: 768px) 285px, 208px"
+                preload
+                className="hero-image"
+                version={imgVersion}
+              />
+              <EditablePencil />
+            </button>
+          </ChangeHeroPhotoSheet>
+        }
+        description={
+          <EditableText
+            field="heroDescription"
+            label="Description"
+            value={data.heroDescription}
           />
-        </div>
-      </div>
-
-      <div className="hero-intro">
-        <h1 className="hero-name">{data.name}</h1>
-        <p className="hero-name-subtext">{data.nameSubtext}</p>
-      </div>
-
-      <div className="hero-body">
-        <p className="hero-description-text">{data.heroDescription}</p>
-        <EditHeroSheet data={data} />
-
-        <div className="hero-links">
-          <WorkSheet />
-          <SkillsSheet />
-          <EducationSheet />
-          <ChangeResumePDFSheet
-            resumePdfCloudinaryId={data.resumePdfCloudinaryId}
-          />
-        </div>
-      </div>
-    </section>
+        }
+        background={
+          <>
+            <WorkSheet />
+            <SkillsSheet />
+            <EducationSheet />
+          </>
+        }
+        contact={
+          <>
+            <EditableLink field="email" label="Email" value={data.email}>
+              <Button
+                variant="outline"
+                className="bio-action editable"
+                aria-label="Edit email"
+              >
+                Email <Mail />
+                <EditablePencil />
+              </Button>
+            </EditableLink>
+            <ChangeResumePopover
+              resumePdfCloudinaryId={data.resumePdfCloudinaryId}
+            >
+              <Button
+                className="bio-action intro-resume editable"
+                aria-label="Change resume"
+              >
+                Resume <ArrowDownToLine />
+                <EditablePencil />
+              </Button>
+            </ChangeResumePopover>
+          </>
+        }
+      />
+    </div>
   )
 }
 

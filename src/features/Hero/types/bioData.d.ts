@@ -1,6 +1,8 @@
 export interface BioData {
   id: string
+  greeting: string
   name: string
+  roleIntro: string
   nameSubtext: string
   heroDescription: string
   email: string
@@ -12,7 +14,9 @@ export interface BioData {
 }
 
 export interface updatedBioDataDto {
+  greeting: string
   name: string
+  roleIntro: string
   nameSubtext: string
   heroDescription: string
   email: string
@@ -22,7 +26,9 @@ export interface updatedBioDataDto {
 }
 
 export interface createBioDataDto {
+  greeting: string
   name: string
+  roleIntro: string
   nameSubtext: string
   heroDescription: string
   email: string

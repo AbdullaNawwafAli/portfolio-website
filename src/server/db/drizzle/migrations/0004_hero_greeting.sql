@@ -1,0 +1,2 @@
+ALTER TABLE "bio" ADD COLUMN "greeting" varchar(60) DEFAULT 'Hello goodman, my name is' NOT NULL;--> statement-breakpoint
+ALTER TABLE "bio" ADD COLUMN "role_intro" varchar(60) DEFAULT 'and I am a' NOT NULL;
