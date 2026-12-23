@@ -4,7 +4,7 @@ import { Skeleton } from "@/ui/shadcn/skeleton"
 import { EditHeroSheet } from "./EditHeroSheet"
 import { CreateHeroSheet } from "@/features/Hero/features/CreateHeroSheet/components/CreateHeroSheet"
 import ChangeHeroPhotoSheet from "./ChangeHeroPhotoSheet"
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import ChangeResumePDFSheet from "./ChangeResumePDFSheet"
 import WorkSheet from "@/features/Hero/features/WorkSheet/components/WorkSheet"
 import EducationSheet from "@/features/Hero/features/EducationSheet/components/EducationSheet"
@@ -36,14 +36,17 @@ const AdminHero = () => {
   }
 
   return (
-    <section className="hero-container">
+    <section
+      className="hero-container"
+      style={{ "--name-length": data.name.length } as CSSProperties}
+    >
       <div className="hero-image-container">
         <CloudinaryImage
           src={data.bioPictureCloudinaryId}
           alt={data.name}
           width={800}
           height={1000}
-          sizes="(min-width: 768px) 30vw, 75vw"
+          sizes="(min-width: 768px) 20vw, 50vw"
           preload
           className="hero-image"
           version={imgVersion}
@@ -58,24 +61,22 @@ const AdminHero = () => {
         </div>
       </div>
 
-      <div className="hero-content">
-        <div>
-          <h1 className="hero-name">{data.name}</h1>
-          <p className="hero-name-subtext">{data.nameSubtext}</p>
-        </div>
+      <div className="hero-intro">
+        <h1 className="hero-name">{data.name}</h1>
+        <p className="hero-name-subtext">{data.nameSubtext}</p>
+      </div>
 
-        <div className="flex flex-col gap-6">
-          <p className="hero-description-text">{data.heroDescription}</p>
-          <EditHeroSheet data={data} />
+      <div className="hero-body">
+        <p className="hero-description-text">{data.heroDescription}</p>
+        <EditHeroSheet data={data} />
 
-          <div className="hero-links">
-            <WorkSheet />
-            <SkillsSheet />
-            <EducationSheet />
-            <ChangeResumePDFSheet
-              resumePdfCloudinaryId={data.resumePdfCloudinaryId}
-            />
-          </div>
+        <div className="hero-links">
+          <WorkSheet />
+          <SkillsSheet />
+          <EducationSheet />
+          <ChangeResumePDFSheet
+            resumePdfCloudinaryId={data.resumePdfCloudinaryId}
+          />
         </div>
       </div>
     </section>

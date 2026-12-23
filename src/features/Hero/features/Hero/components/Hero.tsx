@@ -10,13 +10,22 @@ import Link from "next/link"
 import EducationSheet from "@/features/Hero/features/EducationSheet/components/EducationSheet"
 import SkillsSheet from "@/features/Hero/features/SkillSheet/components/SkillsSheet"
 import WorkSheet from "@/features/Hero/features/WorkSheet/components/WorkSheet"
+import createWorkQueryOptions from "@/features/Hero/features/WorkSheet/hooks/createWorkQueryOptions"
 import createBioQueryOptions from "@/features/Hero/hooks/createBioQueryOptions"
-import { useSuspenseQuery } from "@tanstack/react-query"
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 
 const Hero = () => {
   const { data } = useSuspenseQuery(
     createBioQueryOptions({ staleTime: 1000 * 60 * 5 })
   )
+
+  const { data: currentWork } = useQuery(
+    createWorkQueryOptions({
+      staleTime: 1000 * 60 * 5,
+      select: (work) => work.find((entry) => entry.finishDate === null),
+    })
+  )
+
   const handleEmailCopyClick = async (email: string) => {
     try {
       await navigator.clipboard.writeText(email)
@@ -28,75 +37,31 @@ const Hero = () => {
 
   if (!data) {
     return (
-      <section className="hero-container">
+      <section className="intro-container">
         <p className="hero-empty">This portfolio is being set up.</p>
       </section>
     )
   }
 
   return (
-    <section className="hero-container">
-      <div className="hero-image-container">
-        <CloudinaryImage
-          src={data.bioPictureCloudinaryId}
-          alt={data.name}
-          width={800}
-          height={1000}
-          sizes="(min-width: 768px) 30vw, 75vw"
-          preload
-          className="hero-image"
-        />
-      </div>
+    <section className="intro-container">
+      <div className="intro-main">
+        <div className="intro-text">
+          <h1>
+            <span className="intro-greeting">Hello, My name is</span>{" "}
+            <span className="intro-name">{data.name}</span>
+          </h1>
+          <p className="intro-subtext">
+            and I am a <span className="intro-role">{data.nameSubtext}</span>
+          </p>
 
-      <div className="hero-content">
-        <div>
-          <h1 className="hero-name">{data.name}</h1>
-          <p className="hero-name-subtext">{data.nameSubtext}</p>
-        </div>
-
-        <div className="flex flex-col gap-6">
-          <p className="hero-description-text">{data.heroDescription}</p>
-
-          <div className="hero-links">
-            <WorkSheet displayMode />
-            <SkillsSheet displayMode />
-            <EducationSheet displayMode />
-            <Button asChild variant={"ghost"} className="hero-link">
-              <a
-                href={`/api/cloudinary/pdf-download?publicId=${encodeURIComponent(data.resumePdfCloudinaryId)}`}
-                download
-              >
-                Resume <ArrowDownToLine />
-              </a>
-            </Button>
-          </div>
-
-          <div className="hero-links">
-            <Button
-              variant={"ghost"}
-              size="icon"
-              className="hero-social-button"
-              onClick={() => handleEmailCopyClick(data.email)}
-              aria-label="Copy email address"
-            >
-              <Mail />
-            </Button>
-            <Button
-              asChild
-              variant={"ghost"}
-              size="icon"
-              className="hero-social-button"
-            >
+          <div className="intro-links">
+            <Button asChild variant="ghost" size="icon" className="intro-link">
               <Link href={data.githubUrl} target="_blank" aria-label="GitHub">
                 <GithubIcon />
               </Link>
             </Button>
-            <Button
-              asChild
-              variant={"ghost"}
-              size="icon"
-              className="hero-social-button"
-            >
+            <Button asChild variant="ghost" size="icon" className="intro-link">
               <Link
                 href={data.linkedInUrl}
                 target="_blank"
@@ -105,12 +70,7 @@ const Hero = () => {
                 <LinkedinIcon />
               </Link>
             </Button>
-            <Button
-              asChild
-              variant={"ghost"}
-              size="icon"
-              className="hero-social-button"
-            >
+            <Button asChild variant="ghost" size="icon" className="intro-link">
               <Link
                 href={data.instagramUrl}
                 target="_blank"
@@ -118,6 +78,53 @@ const Hero = () => {
               >
                 <InstagramIcon />
               </Link>
+            </Button>
+          </div>
+        </div>
+
+        <div className="intro-photo">
+          <CloudinaryImage
+            src={data.bioPictureCloudinaryId}
+            alt={data.name}
+            width={800}
+            height={800}
+            sizes="(min-width: 768px) 400px, 280px"
+            preload
+            className="hero-image"
+          />
+        </div>
+      </div>
+
+      <div className="intro-details">
+        {currentWork && (
+          <p className="intro-current-role">
+            Currently {currentWork.jobTitle} at {currentWork.companyName}
+          </p>
+        )}
+        <p className="intro-description">{data.heroDescription}</p>
+        <div className="intro-actions">
+          <div className="hero-links">
+            <WorkSheet displayMode />
+            <SkillsSheet displayMode />
+            <EducationSheet displayMode />
+          </div>
+          <div className="intro-contact">
+            <Button
+              variant="outline"
+              className="bio-action"
+              aria-label="Copy email"
+              title="Copy email"
+              onClick={() => handleEmailCopyClick(data.email)}
+            >
+              Email <Mail />
+            </Button>
+            <Button asChild className="bio-action intro-resume">
+              <a
+                href={`/api/cloudinary/pdf-download?publicId=${encodeURIComponent(data.resumePdfCloudinaryId)}`}
+                download
+              >
+                Resume <ArrowDownToLine />
+              </a>
             </Button>
           </div>
         </div>

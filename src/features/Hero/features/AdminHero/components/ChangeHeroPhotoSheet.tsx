@@ -94,8 +94,13 @@ const ChangeHeroPhotoSheet = ({
           }}
         >
           <SheetTrigger asChild>
-            <Button variant="secondary" size="sm">
-              Change Photo <SquarePen />
+            <Button
+              variant="secondary"
+              size="icon"
+              aria-label="Change photo"
+              title="Change photo"
+            >
+              <SquarePen />
             </Button>
           </SheetTrigger>
           <SheetContent side={"right"}>

@@ -5,7 +5,7 @@ interface PageHeaderTypographyProps {
 }
 const PageHeaderTypography = ({ children }: PageHeaderTypographyProps) => {
   return (
-    <h1 className="font-heading text-4xl leading-none font-bold text-primary wrap-anywhere md:text-6xl">
+    <h1 className="font-heading text-4xl leading-none font-bold text-brand wrap-anywhere md:text-6xl">
       {children}
     </h1>
   )

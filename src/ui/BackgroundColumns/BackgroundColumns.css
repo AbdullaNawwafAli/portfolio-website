@@ -1,0 +1,54 @@
+/* Draws the columns that .column-grid in globals.css lays content out on:
+   10 on desktop, 4 on mobile. Keep the gaps and padding the same as there. */
+.background-columns {
+  --grid-line: var(--border);
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.625rem;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .background-columns {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    padding-inline: 1.875rem;
+  }
+}
+
+.column {
+  height: 100%;
+  --dash: linear-gradient(to bottom, var(--grid-line) 50%, transparent 50%);
+  background-image: var(--dash), var(--dash);
+  background-position:
+    left top,
+    right top;
+  background-size: 1px 12.5px;
+  background-repeat: repeat-y;
+}
+
+@media (max-width: 767px) {
+  .column:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+/* On first load the grid is drawn in from left to right */
+@media (prefers-reduced-motion: no-preference) {
+  .column {
+    animation: draw-column 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--column-index) * 45ms);
+  }
+
+  @keyframes draw-column {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}

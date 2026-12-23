@@ -21,7 +21,7 @@ The Admin's personal details: name, description, photo, contact links and resume
 _Avoid_: Profile, about
 
 **Hero**:
-The section at the top of the home page that presents the Bio.
+The section at the top of the home page that presents the Bio, with the ways into Work Entries, Education Entries and Skill Groups.
 _Avoid_: Banner, header
 
 **Work Entry**:

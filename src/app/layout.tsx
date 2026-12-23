@@ -1,9 +1,7 @@
 import type { Metadata } from "next"
-import { CSSProperties } from "react"
 import "./globals.css"
-import { cinzel, raleway } from "@/lib/fonts"
+import { cinzel, alegreyaSans } from "@/lib/fonts"
 import QueryProvider from "@/features/TanStackQuery/components/QueryProvider"
-import ThemeProvider from "@/features/Theme/components/ThemeProvider"
 import { Toaster } from "@/ui/shadcn/sonner"
 
 export const metadata: Metadata = {
@@ -23,27 +21,14 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${cinzel.variable} ${raleway.variable}`}
+      className={`dark ${cinzel.variable} ${alegreyaSans.variable}`}
     >
       <body suppressHydrationWarning>
-        <ThemeProvider>
-          <QueryProvider>
-            {/* Background columns */}
-            <div className="background-columns" aria-hidden="true">
-              {[...Array(10).keys()].map((key) => (
-                <div
-                  className="column"
-                  style={{ "--column-index": key } as CSSProperties}
-                  key={key}
-                ></div>
-              ))}
-            </div>
-
-            {/*Content */}
-            <Toaster />
-            <div className="content">{children}</div>
-          </QueryProvider>
-        </ThemeProvider>
+        <QueryProvider>
+          {/*Content */}
+          <Toaster />
+          <div className="content">{children}</div>
+        </QueryProvider>
       </body>
     </html>
   )

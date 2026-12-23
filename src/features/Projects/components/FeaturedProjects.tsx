@@ -20,7 +20,7 @@ const FeaturedProjects = () => {
   return (
     <section className="flex flex-col gap-8">
       <div className="projects-header">
-        <h2 className="font-heading text-3xl font-bold text-primary md:text-5xl">
+        <h2 className="font-heading text-3xl font-bold text-brand md:text-5xl">
           Featured projects
         </h2>
         <Button

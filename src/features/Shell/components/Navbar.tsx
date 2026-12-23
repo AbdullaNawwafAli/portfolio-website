@@ -1,6 +1,5 @@
 "use client"
 import GithubLogoutButton from "@/features/AdminLogin/components/GithubLogoutButton"
-import ThemeToggle from "@/features/Theme/components/ThemeToggle"
 import { Button } from "@/ui/shadcn/button"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -50,7 +49,6 @@ const Navbar = ({ children, admin = false }: NavBarProps) => {
             )
           })}
           {admin && <GithubLogoutButton />}
-          <ThemeToggle />
         </nav>
       </header>
 

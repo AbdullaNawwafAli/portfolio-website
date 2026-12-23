@@ -6,9 +6,9 @@
   @apply col-span-2 rounded-sm md:col-span-3 lg:col-span-2;
 }
 
-/* Used as a mask so the logo follows the theme's colour */
+/* Used as a mask so the logo takes the brand colour */
 .navbar-logo-image {
-  @apply block aspect-[271/44] w-full max-w-50 bg-primary;
+  @apply block aspect-[271/44] w-full max-w-50 bg-brand;
   mask: url("/navBarSVG.svg") left center / contain no-repeat;
 }
 
