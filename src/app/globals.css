@@ -58,9 +58,9 @@
   --foreground: var(--ice);
   --card: var(--navy);
   --card-foreground: var(--ice);
-  --popover: var(--navy);
+  --popover: var(--midnight);
   --popover-foreground: var(--ice);
-  /* Fills only, and the same navy as cards and sheets, so give it a link-coloured
+  /* Fills only, and the same navy as cards, so give it a link-coloured
      edge to stand out there. Use brand or link for text. */
   --primary: var(--navy);
   --primary-foreground: var(--ice);
