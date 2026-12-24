@@ -1,5 +1,6 @@
 import {
   DEFAULT_GREETING,
+  DEFAULT_NICKNAME_INTRO,
   DEFAULT_ROLE_INTRO,
 } from "@/features/Hero/constants/greeting"
 import type {
@@ -9,7 +10,7 @@ import type {
 import type { BioField } from "@/features/Hero/utils/bioFields"
 import { createHeroSchema } from "../schemas/createHeroSchema"
 
-/** A part of the hero that has to be filled in before it can be published */
+/** A part of the hero that can be filled in */
 export type HeroPart = BioField | "heroPhoto" | "resumePdf"
 
 /** A Bio that has not been created yet, so its files are still local */
@@ -25,6 +26,8 @@ export const EMPTY_HERO_DRAFT: HeroDraft = {
     name: "",
     roleIntro: DEFAULT_ROLE_INTRO,
     nameSubtext: "",
+    nicknameIntro: DEFAULT_NICKNAME_INTRO,
+    nickname: "",
     heroDescription: "",
     email: "",
     instagramUrl: "",
@@ -33,12 +36,13 @@ export const EMPTY_HERO_DRAFT: HeroDraft = {
   },
 }
 
-/** Every part, in the order the hero shows them */
+/** Every required part, in the order the hero shows them */
 export const HERO_PARTS: readonly { part: HeroPart; label: string }[] = [
   { part: "greeting", label: "Greeting" },
   { part: "name", label: "Name" },
   { part: "roleIntro", label: "Text before role" },
   { part: "nameSubtext", label: "Role" },
+  { part: "nicknameIntro", label: "Text before nickname" },
   { part: "githubUrl", label: "GitHub" },
   { part: "linkedInUrl", label: "LinkedIn" },
   { part: "instagramUrl", label: "Instagram" },

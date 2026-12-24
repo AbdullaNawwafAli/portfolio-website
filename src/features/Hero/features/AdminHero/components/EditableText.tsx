@@ -6,7 +6,14 @@ import { useId, useRef, useState, type KeyboardEvent } from "react"
 import EditablePencil from "./EditablePencil"
 
 interface EditableTextProps {
-  field: "greeting" | "name" | "roleIntro" | "nameSubtext" | "heroDescription"
+  field:
+    | "greeting"
+    | "name"
+    | "roleIntro"
+    | "nameSubtext"
+    | "nicknameIntro"
+    | "nickname"
+    | "heroDescription"
   label: string
   value: string
   /** Shown while there is no value */

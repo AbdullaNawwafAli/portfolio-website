@@ -18,6 +18,8 @@ const fullDraft: HeroDraft = {
     name: "Ada Lovelace",
     roleIntro: "and I am a",
     nameSubtext: "Mathematician",
+    nicknameIntro: "You can call me",
+    nickname: "Ada",
     heroDescription: "I write programs for engines that do not exist yet.",
     email: "ada@example.com",
     instagramUrl: "https://instagram.com/ada",
@@ -34,7 +36,7 @@ const missingParts = (draft: HeroDraft) =>
 describe("setting up the hero", () => {
   test("starts with only the default texts filled in, listed in order", () => {
     const expected = HERO_PARTS.map(({ part }) => part).filter(
-      (part) => part !== "greeting" && part !== "roleIntro"
+      (part) => !["greeting", "roleIntro", "nicknameIntro"].includes(part)
     )
     expect(missingParts(EMPTY_HERO_DRAFT)).toEqual(expected)
   })
@@ -44,6 +46,11 @@ describe("setting up the hero", () => {
     expect(missingParts({ ...fullDraft, resumePdf: undefined })).toEqual([
       "resumePdf",
     ])
+  })
+
+  test("can be published without a nickname", () => {
+    const fields = { ...fullDraft.fields, nickname: "" }
+    expect(missingParts({ ...fullDraft, fields })).toEqual([])
   })
 
   test("becomes a Bio the API accepts, with each file in its place", async () => {

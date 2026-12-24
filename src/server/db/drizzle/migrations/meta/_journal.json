@@ -36,6 +36,13 @@
       "when": 1798011231958,
       "tag": "0004_hero_greeting",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798081231132,
+      "tag": "0005_hero_nickname",
+      "breakpoints": true
     }
   ]
 }

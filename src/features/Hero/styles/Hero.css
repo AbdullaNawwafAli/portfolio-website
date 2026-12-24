@@ -43,7 +43,12 @@
   @apply mt-4 text-base font-medium wrap-anywhere text-muted-foreground md:text-lg lg:text-xl;
 }
 
-.intro-role {
+.intro-nickname-line {
+  @apply mt-2;
+}
+
+.intro-role,
+.intro-nickname {
   @apply font-semibold text-foreground;
 }
 

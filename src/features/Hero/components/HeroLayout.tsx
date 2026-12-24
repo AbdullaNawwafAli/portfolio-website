@@ -6,6 +6,9 @@ interface HeroLayoutProps {
   name: ReactNode
   roleIntro: ReactNode
   role: ReactNode
+  nicknameIntro: ReactNode
+  /** The nickname line is left out without one */
+  nickname: ReactNode
   socialLinks: ReactNode
   photo: ReactNode
   description: ReactNode
@@ -20,6 +23,8 @@ const HeroLayout = ({
   name,
   roleIntro,
   role,
+  nicknameIntro,
+  nickname,
   socialLinks,
   photo,
   description,
@@ -36,6 +41,11 @@ const HeroLayout = ({
         <p className="intro-subtext">
           {roleIntro} <span className="intro-role">{role}</span>
         </p>
+        {nickname && (
+          <p className="intro-subtext intro-nickname-line">
+            {nicknameIntro} <span className="intro-nickname">{nickname}</span>
+          </p>
+        )}
         <div className="intro-links">{socialLinks}</div>
       </div>
 

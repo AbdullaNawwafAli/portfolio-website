@@ -26,6 +26,8 @@ export function mergeBioField(
       name: bio.name,
       roleIntro: bio.roleIntro,
       nameSubtext: bio.nameSubtext,
+      nicknameIntro: bio.nicknameIntro,
+      nickname: bio.nickname,
       heroDescription: bio.heroDescription,
       email: bio.email,
       instagramUrl: bio.instagramUrl,

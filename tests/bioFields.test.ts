@@ -11,6 +11,8 @@ const bio = {
   name: "Ada Lovelace",
   roleIntro: "and I am a",
   nameSubtext: "Mathematician",
+  nicknameIntro: "You can call me",
+  nickname: "Ada",
   heroDescription: "I write programs for engines that do not exist yet.",
   email: "ada@example.com",
   bioPictureCloudinaryId: "photo",
@@ -38,6 +40,8 @@ describe("editing one bio field", () => {
     expect(getBioFieldError("name", "Ada")).toContain("at least 5")
     expect(getBioFieldError("greeting", "")).toContain("required")
     expect(getBioFieldError("roleIntro", "a".repeat(61))).toContain("60")
+    expect(getBioFieldError("nickname", "")).toBeNull()
+    expect(getBioFieldError("nickname", "a".repeat(33))).toContain("32")
     expect(getBioFieldError("heroDescription", "a".repeat(2000))).toBeNull()
     expect(getBioFieldError("email", "nope")).not.toBeNull()
   })

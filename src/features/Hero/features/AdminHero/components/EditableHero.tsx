@@ -103,6 +103,22 @@ const EditableHero = ({
             {...textProps("nameSubtext")}
           />
         }
+        nicknameIntro={
+          <EditableText
+            field="nicknameIntro"
+            label="Text before nickname"
+            placeholder="You can call me"
+            {...textProps("nicknameIntro")}
+          />
+        }
+        nickname={
+          <EditableText
+            field="nickname"
+            label="Nickname"
+            placeholder="Your nickname"
+            {...textProps("nickname")}
+          />
+        }
         socialLinks={socialLinks.map(({ field, name, Icon }) => (
           <EditableLink
             key={field}
