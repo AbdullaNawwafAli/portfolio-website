@@ -160,13 +160,14 @@
   outline-color: var(--destructive);
 }
 
-/* The font's own line is far taller than the name, so outline the block */
-.intro-name > .editable {
+/* Outlined as one block: the name's font has lines far taller than its letters,
+   and the others can run over several lines */
+:is(.intro-greeting, .intro-name, .intro-description) > .editable {
   @apply block w-fit;
 }
 
 .editable-pencil {
-  @apply pointer-events-none absolute z-10 hidden size-6 items-center justify-center rounded-full border border-input bg-popover text-popover-foreground;
+  @apply pointer-events-none absolute z-10 hidden size-6 items-center justify-center rounded-full bg-foreground text-background;
 
   /* Outweighs the icon sizes that buttons set */
   svg:not([class*="size-"]) {
@@ -178,16 +179,27 @@
     @apply inline-flex;
   }
 
-  span.editable > & {
-    @apply ml-2;
-  }
-
   .editable:is(button):not(.editable-photo) > & {
     @apply -top-2 -right-2;
   }
 
   .editable-photo > & {
     @apply top-auto right-auto bottom-3 left-1/2 size-8 -translate-x-1/2;
+  }
+}
+
+/* All of the hero's text. Some parts are only a space apart, so outlines hug the
+   text and a smaller pencil sits in the corner, where neither covers another part */
+.intro-container :is(span.editable, .intro-subtext .editable) {
+  @apply outline-offset-0;
+
+  > .editable-pencil {
+    @apply -top-4.5 -right-3 size-5;
+  }
+
+  /* The city is a button, whose box is taller than its text */
+  &:is(button) > .editable-pencil {
+    @apply -top-3.5;
   }
 }
 

@@ -6,11 +6,10 @@ interface HeroLayoutProps {
   name: ReactNode
   roleIntro: ReactNode
   role: ReactNode
+  /** Follows the role, with its own comma. Left out without positions */
+  openTo: ReactNode
   basedIn: ReactNode
   location: ReactNode
-  openTo: ReactNode
-  /** What they are open to is left out without any */
-  positions: ReactNode
   /** The time where the Admin is */
   localTime: ReactNode
   socialLinks: ReactNode
@@ -27,10 +26,9 @@ const HeroLayout = ({
   name,
   roleIntro,
   role,
+  openTo,
   basedIn,
   location,
-  openTo,
-  positions,
   localTime,
   socialLinks,
   photo,
@@ -47,14 +45,10 @@ const HeroLayout = ({
         </h1>
         <p className="intro-subtext">
           {roleIntro} <span className="intro-role">{role}</span>
+          {openTo}
         </p>
         <p className="intro-subtext">
           {basedIn} <span className="intro-location">{location}</span>
-          {positions && (
-            <>
-              , {openTo} <span className="intro-positions">{positions}</span>
-            </>
-          )}
         </p>
         {localTime}
         <div className="intro-links">{socialLinks}</div>

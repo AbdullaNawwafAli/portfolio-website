@@ -16,6 +16,7 @@ import ChangeHeroPhotoPopover from "./ChangeHeroPhotoPopover"
 import ChangeResumePopover from "./ChangeResumePopover"
 import EditableLink from "./EditableLink"
 import EditableLocation from "./EditableLocation"
+import EditableOpenTo from "./EditableOpenTo"
 import EditablePencil from "./EditablePencil"
 import EditableText from "./EditableText"
 
@@ -105,6 +106,12 @@ const EditableHero = ({
             {...textProps("nameSubtext")}
           />
         }
+        openTo={
+          <EditableOpenTo
+            openTo={textProps("openTo")}
+            positions={textProps("positions")}
+          />
+        }
         basedIn={
           <EditableText
             field="basedIn"
@@ -130,22 +137,6 @@ const EditableHero = ({
           </EditableLocation>
         }
         localTime={<LocalTime location={fields.location} />}
-        openTo={
-          <EditableText
-            field="openTo"
-            label="Text before positions"
-            placeholder="open to"
-            {...textProps("openTo")}
-          />
-        }
-        positions={
-          <EditableText
-            field="positions"
-            label="Positions"
-            placeholder="Positions you want (optional)"
-            {...textProps("positions")}
-          />
-        }
         socialLinks={socialLinks.map(({ field, name, Icon }) => (
           <EditableLink
             key={field}

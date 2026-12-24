@@ -43,10 +43,16 @@ const Hero = () => {
       name={data.name}
       roleIntro={data.roleIntro}
       role={data.nameSubtext}
+      openTo={
+        data.positions && (
+          <>
+            , {data.openTo}{" "}
+            <span className="intro-positions">{data.positions}</span>
+          </>
+        )
+      }
       basedIn={data.basedIn}
       location={data.location}
-      openTo={data.openTo}
-      positions={data.positions}
       localTime={<LocalTime location={data.location} />}
       socialLinks={
         <>
