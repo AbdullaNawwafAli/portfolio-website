@@ -1,4 +1,5 @@
 import { createFormHook, createFormHookContexts } from "@tanstack/react-form"
+import FormCheckbox from "../components/FormCheckbox"
 import FormInput from "../components/FormInput"
 import FormInputGroupTextArea from "../components/FormInputGroupTextArea"
 import FormFileInput from "../components/FormFileInput"
@@ -13,6 +14,7 @@ const { useAppForm } = createFormHook({
     InputGroupTextArea: FormInputGroupTextArea,
     FileInput: FormFileInput,
     DatePicker: FormDatePicker,
+    Checkbox: FormCheckbox,
   },
   formComponents: {},
   fieldContext,

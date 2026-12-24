@@ -1,8 +1,8 @@
 import { apiDateSchema, apiOptionalDateSchema } from "@/schemas/apiSchemas"
 import z from "zod"
-import { createEducationSchema } from "./createEducationSchema"
+import { educationFields } from "./createEducationSchema"
 
-export const createEducationApiSchema = createEducationSchema.extend({
+export const createEducationApiSchema = educationFields.extend({
   startDate: apiDateSchema,
   finishDate: apiOptionalDateSchema,
 })

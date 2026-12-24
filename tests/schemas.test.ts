@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { createEducationSchema } from "@/features/Hero/features/EducationSheet/schemas/createEducationSchema"
+import { createWorkSchema } from "@/features/Hero/features/WorkSheet/schemas/createWorkSchema"
 import { createWorkApiSchema } from "@/features/Hero/features/WorkSheet/schemas/workApiSchema"
 import { createProjectApiSchema } from "@/features/Projects/schemas/projectApiSchema"
 
@@ -32,24 +33,61 @@ describe("finish dates", () => {
     ).toBeNull()
   })
 
-  test("education form accepts a blank finish date but not a blank start", () => {
-    const entry = { institute: "MIT", study: "CS", country: "US" }
-    const startDate = new Date()
-    expect(
-      createEducationSchema.safeParse({
+  const education = {
+    institute: "MIT",
+    study: "CS",
+    country: "US",
+    startDate: new Date(2024, 0, 1),
+    finishDate: undefined as Date | undefined,
+    isOngoing: false,
+  }
+  const workForm = {
+    companyName: "Acme",
+    jobTitle: "Engineer",
+    country: "Maldives",
+    city: "Malé",
+    startDate: new Date(2024, 0, 1),
+    finishDate: undefined as Date | undefined,
+    isOngoing: false,
+    responsibilities: [],
+  }
+  const forms = [
+    ["education", createEducationSchema, education],
+    ["work", createWorkSchema, workForm],
+  ] as const
+
+  for (const [name, schema, entry] of forms) {
+    const isValid = (changes: object) =>
+      schema.safeParse({ ...entry, ...changes }).success
+
+    test(`${name} form accepts a blank finish date only when ongoing`, () => {
+      expect(isValid({ isOngoing: true })).toBe(true)
+      expect(isValid({ isOngoing: false })).toBe(false)
+    })
+
+    test(`${name} form always needs a start date`, () => {
+      expect(isValid({ startDate: undefined, isOngoing: true })).toBe(false)
+    })
+
+    test(`${name} form rejects a finish date before the start date`, () => {
+      expect(isValid({ finishDate: new Date(2023, 11, 31) })).toBe(false)
+      expect(isValid({ finishDate: new Date(2024, 0, 1) })).toBe(true)
+      // The date is ignored, and not saved, while ongoing
+      expect(
+        isValid({ finishDate: new Date(2023, 11, 31), isOngoing: true })
+      ).toBe(true)
+    })
+
+    test(`${name} form reports date problems along with blank fields`, () => {
+      const result = schema.safeParse({
         ...entry,
-        startDate,
-        finishDate: undefined,
-      }).success
-    ).toBe(true)
-    expect(
-      createEducationSchema.safeParse({
-        ...entry,
-        startDate: undefined,
-        finishDate: undefined,
-      }).success
-    ).toBe(false)
-  })
+        country: "",
+        finishDate: new Date(2023, 11, 31),
+      })
+      const paths = result.error?.issues.map((issue) => issue.path[0])
+      expect(paths).toEqual(["country", "finishDate"])
+    })
+  }
 })
 
 describe("project body", () => {

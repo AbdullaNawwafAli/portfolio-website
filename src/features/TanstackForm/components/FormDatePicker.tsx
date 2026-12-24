@@ -11,9 +11,17 @@ import { Calendar } from "@/ui/shadcn/calendar"
 interface FormDatePickerProps extends FormControlProps {
   /** For optional dates: adds a button that empties the field */
   clearable?: boolean
+  disabled?: boolean
+  /** Earlier days can't be picked */
+  earliest?: Date
 }
 
-const FormDatePicker = ({ clearable, ...props }: FormDatePickerProps) => {
+const FormDatePicker = ({
+  clearable,
+  disabled,
+  earliest,
+  ...props
+}: FormDatePickerProps) => {
   const field = useFieldContext<Date | undefined>()
   const [open, setOpen] = React.useState(false)
   const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
@@ -30,8 +38,9 @@ const FormDatePicker = ({ clearable, ...props }: FormDatePickerProps) => {
               className="flex-1 justify-start font-normal"
               onBlur={field.handleBlur}
               aria-invalid={isInvalid}
+              disabled={disabled}
             >
-              {field.state.value
+              {field.state.value && !disabled
                 ? field.state.value.toLocaleDateString()
                 : (props.placeholder ?? "Select date")}
             </Button>
@@ -40,7 +49,8 @@ const FormDatePicker = ({ clearable, ...props }: FormDatePickerProps) => {
             <Calendar
               mode="single"
               selected={field.state.value}
-              defaultMonth={field.state.value}
+              defaultMonth={field.state.value ?? earliest}
+              disabled={earliest && { before: earliest }}
               captionLayout="dropdown"
               onSelect={(date) => {
                 field.handleChange(date)
@@ -49,7 +59,7 @@ const FormDatePicker = ({ clearable, ...props }: FormDatePickerProps) => {
             />
           </PopoverContent>
         </Popover>
-        {clearable && field.state.value && (
+        {clearable && !disabled && field.state.value && (
           <Button
             type="button"
             variant="outline"

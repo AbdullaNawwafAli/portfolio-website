@@ -1,8 +1,8 @@
 import { apiDateSchema, apiOptionalDateSchema } from "@/schemas/apiSchemas"
 import z from "zod"
-import { createWorkSchema } from "./createWorkSchema"
+import { workFields } from "./createWorkSchema"
 
-export const createWorkApiSchema = createWorkSchema.extend({
+export const createWorkApiSchema = workFields.extend({
   startDate: apiDateSchema,
   finishDate: apiOptionalDateSchema,
   responsibilities: z.array(z.string()).default([]),

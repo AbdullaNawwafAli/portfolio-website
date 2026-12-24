@@ -240,3 +240,81 @@
     display: block;
   }
 }
+
+/* The Work, Skills and Education sheets */
+.entry-item {
+  @apply rounded-xl;
+
+  /* Points out where a saved entry ended up in the list */
+  &[data-saved] {
+    animation: entry-saved 2s ease-out;
+  }
+}
+
+@keyframes entry-saved {
+  0%,
+  40% {
+    outline: 2px solid var(--brand);
+  }
+  100% {
+    outline: 2px solid transparent;
+  }
+}
+
+/* Pulled into the card's padding so the icons line up with the title */
+.entry-actions {
+  @apply -mt-2.5 -mr-2.5 flex;
+}
+
+.entry-action {
+  @apply text-muted-foreground pointer-coarse:size-11;
+
+  /* The usual hover fill is the same navy as the card */
+  &:hover {
+    @apply text-foreground;
+    background: color-mix(in oklab, var(--input) 50%, transparent);
+  }
+}
+
+.entry-undo-region {
+  /* Always on the page so that it is announced, but no gap while empty */
+  @apply px-4 empty:-mt-4;
+}
+
+.entry-undo {
+  @apply flex items-center justify-between gap-4 rounded-md border border-input py-2 pr-2 pl-4 text-sm;
+}
+
+/* A Work Entry's responsibilities and a Skill Group's Skills, one per row */
+.entry-rows {
+  @apply flex flex-col gap-3;
+}
+
+.entry-row-remove {
+  @apply shrink-0 text-muted-foreground hover:text-foreground pointer-coarse:size-11;
+}
+
+.skill-logo {
+  @apply relative flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-input text-muted-foreground transition-colors hover:text-foreground pointer-coarse:size-11;
+
+  &:hover {
+    background: color-mix(in oklab, var(--input) 50%, transparent);
+  }
+
+  &:has(:focus-visible) {
+    @apply border-ring ring-[3px] ring-ring/50;
+  }
+
+  &:has([aria-invalid="true"]) {
+    @apply border-destructive;
+  }
+
+  img {
+    @apply size-6 object-contain;
+  }
+}
+
+/* Short fields sit side by side when the sheet is wide enough */
+.entry-field-pair {
+  @apply grid items-start gap-x-4 gap-y-7 @md/field-group:grid-cols-2;
+}
