@@ -63,7 +63,6 @@
 
 .intro-crescent {
   @apply absolute inset-0 size-full;
-  color: var(--navy);
 }
 
 /* Centred in the crescent's inner circle, with a small gap all round */
