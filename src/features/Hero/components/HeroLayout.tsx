@@ -1,6 +1,5 @@
 import CrescentIcon from "@/ui/icons/CrescentIcon"
 import type { ReactNode } from "react"
-import MaldivesTime from "./MaldivesTime"
 
 interface HeroLayoutProps {
   greeting: ReactNode
@@ -8,10 +7,12 @@ interface HeroLayoutProps {
   roleIntro: ReactNode
   role: ReactNode
   basedIn: ReactNode
-  country: ReactNode
+  location: ReactNode
   openTo: ReactNode
   /** What they are open to is left out without any */
   positions: ReactNode
+  /** The time where the Admin is */
+  localTime: ReactNode
   socialLinks: ReactNode
   photo: ReactNode
   description: ReactNode
@@ -27,9 +28,10 @@ const HeroLayout = ({
   roleIntro,
   role,
   basedIn,
-  country,
+  location,
   openTo,
   positions,
+  localTime,
   socialLinks,
   photo,
   description,
@@ -47,14 +49,14 @@ const HeroLayout = ({
           {roleIntro} <span className="intro-role">{role}</span>
         </p>
         <p className="intro-subtext">
-          {basedIn} <span className="intro-country">{country}</span>
+          {basedIn} <span className="intro-location">{location}</span>
           {positions && (
             <>
               , {openTo} <span className="intro-positions">{positions}</span>
             </>
           )}
         </p>
-        <MaldivesTime />
+        {localTime}
         <div className="intro-links">{socialLinks}</div>
       </div>
 

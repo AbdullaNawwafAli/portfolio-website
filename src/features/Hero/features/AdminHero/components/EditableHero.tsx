@@ -1,4 +1,5 @@
 import HeroLayout from "@/features/Hero/components/HeroLayout"
+import LocalTime from "@/features/Hero/components/LocalTime"
 import EducationSheet from "@/features/Hero/features/EducationSheet/components/EducationSheet"
 import SkillsSheet from "@/features/Hero/features/SkillSheet/components/SkillsSheet"
 import WorkSheet from "@/features/Hero/features/WorkSheet/components/WorkSheet"
@@ -14,6 +15,7 @@ import type { HeroPart } from "../utils/heroDraft"
 import ChangeHeroPhotoPopover from "./ChangeHeroPhotoPopover"
 import ChangeResumePopover from "./ChangeResumePopover"
 import EditableLink from "./EditableLink"
+import EditableLocation from "./EditableLocation"
 import EditablePencil from "./EditablePencil"
 import EditableText from "./EditableText"
 
@@ -106,19 +108,28 @@ const EditableHero = ({
         basedIn={
           <EditableText
             field="basedIn"
-            label="Text before country"
+            label="Text before city"
             placeholder="Based in"
             {...textProps("basedIn")}
           />
         }
-        country={
-          <EditableText
-            field="country"
-            label="Country"
-            placeholder="Your country"
-            {...textProps("country")}
-          />
+        location={
+          <EditableLocation {...linkProps("location")}>
+            <button
+              type="button"
+              className="editable"
+              {...buttonProps(
+                "location",
+                !!fields.location,
+                `city: ${fields.location}`
+              )}
+            >
+              {fields.location}
+              <EditablePencil />
+            </button>
+          </EditableLocation>
         }
+        localTime={<LocalTime location={fields.location} />}
         openTo={
           <EditableText
             field="openTo"

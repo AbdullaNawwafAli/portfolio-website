@@ -17,7 +17,7 @@ _Avoid_: Guest, user
 ### Background
 
 **Bio**:
-The Admin's personal details: greeting, name, role, country, positions they are open to, description, photo, contact links and resume.
+The Admin's personal details: greeting, name, role, location, positions they are open to, description, photo, contact links and resume.
 _Avoid_: Profile, about
 
 **Hero**:

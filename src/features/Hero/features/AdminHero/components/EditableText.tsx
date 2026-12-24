@@ -12,7 +12,6 @@ interface EditableTextProps {
     | "roleIntro"
     | "nameSubtext"
     | "basedIn"
-    | "country"
     | "openTo"
     | "positions"
     | "heroDescription"

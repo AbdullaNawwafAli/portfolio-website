@@ -11,6 +11,7 @@ import EducationSheet from "@/features/Hero/features/EducationSheet/components/E
 import SkillsSheet from "@/features/Hero/features/SkillSheet/components/SkillsSheet"
 import WorkSheet from "@/features/Hero/features/WorkSheet/components/WorkSheet"
 import HeroLayout from "@/features/Hero/components/HeroLayout"
+import LocalTime from "@/features/Hero/components/LocalTime"
 import createBioQueryOptions from "@/features/Hero/hooks/createBioQueryOptions"
 import { useSuspenseQuery } from "@tanstack/react-query"
 
@@ -43,9 +44,10 @@ const Hero = () => {
       roleIntro={data.roleIntro}
       role={data.nameSubtext}
       basedIn={data.basedIn}
-      country={data.country}
+      location={data.location}
       openTo={data.openTo}
       positions={data.positions}
+      localTime={<LocalTime location={data.location} />}
       socialLinks={
         <>
           <Button asChild variant="ghost" size="icon" className="intro-link">

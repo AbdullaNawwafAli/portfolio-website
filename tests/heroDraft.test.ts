@@ -19,7 +19,7 @@ const fullDraft: HeroDraft = {
     roleIntro: "and I am a",
     nameSubtext: "Mathematician",
     basedIn: "Based in",
-    country: "England",
+    location: "London, United Kingdom",
     openTo: "open to",
     positions: "analytical engine work",
     heroDescription: "I write programs for engines that do not exist yet.",
@@ -38,7 +38,7 @@ const missingParts = (draft: HeroDraft) =>
 describe("setting up the hero", () => {
   test("starts with only the default texts filled in, listed in order", () => {
     const expected = HERO_PARTS.map(({ part }) => part).filter(
-      (part) => !["greeting", "roleIntro", "basedIn", "country"].includes(part)
+      (part) => !["greeting", "roleIntro", "basedIn", "location"].includes(part)
     )
     expect(missingParts(EMPTY_HERO_DRAFT)).toEqual(expected)
   })

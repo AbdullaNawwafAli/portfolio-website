@@ -57,6 +57,13 @@
       "when": 1798087697486,
       "tag": "0007_hero_country_and_positions",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798087909378,
+      "tag": "0008_hero_location",
+      "breakpoints": true
     }
   ]
 }

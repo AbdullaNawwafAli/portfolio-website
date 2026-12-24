@@ -12,7 +12,7 @@ const bio = {
   roleIntro: "and I am a",
   nameSubtext: "Mathematician",
   basedIn: "Based in",
-  country: "England",
+  location: "London, United Kingdom",
   openTo: "open to",
   positions: "analytical engine work",
   heroDescription: "I write programs for engines that do not exist yet.",
@@ -43,7 +43,7 @@ describe("editing one bio field", () => {
     expect(getBioFieldError("greeting", "")).toContain("required")
     expect(getBioFieldError("roleIntro", "a".repeat(61))).toContain("60")
     expect(getBioFieldError("basedIn", "")).toContain("required")
-    expect(getBioFieldError("country", "")).toContain("required")
+    expect(getBioFieldError("location", "Atlantis")).toContain("from the list")
     expect(getBioFieldError("openTo", "")).toBeNull()
     expect(getBioFieldError("positions", "")).toBeNull()
     expect(getBioFieldError("positions", "a".repeat(101))).toContain("100")

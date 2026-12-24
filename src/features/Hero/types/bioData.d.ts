@@ -5,7 +5,8 @@ export interface BioData {
   roleIntro: string
   nameSubtext: string
   basedIn: string
-  country: string
+  /** A city from the list of locations, which also sets the time shown */
+  location: string
   openTo: string
   /** Empty when there are none, which hides them and openTo from Visitors */
   positions: string
@@ -24,7 +25,8 @@ export interface updatedBioDataDto {
   roleIntro: string
   nameSubtext: string
   basedIn: string
-  country: string
+  /** A city from the list of locations, which also sets the time shown */
+  location: string
   openTo: string
   /** Empty when there are none, which hides them and openTo from Visitors */
   positions: string
@@ -41,7 +43,8 @@ export interface createBioDataDto {
   roleIntro: string
   nameSubtext: string
   basedIn: string
-  country: string
+  /** A city from the list of locations, which also sets the time shown */
+  location: string
   openTo: string
   /** Empty when there are none, which hides them and openTo from Visitors */
   positions: string

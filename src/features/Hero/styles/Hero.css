@@ -48,7 +48,7 @@
 }
 
 .intro-role,
-.intro-country,
+.intro-location,
 .intro-positions,
 .intro-time {
   @apply font-semibold text-foreground;

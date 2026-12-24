@@ -27,7 +27,7 @@ export function mergeBioField(
       roleIntro: bio.roleIntro,
       nameSubtext: bio.nameSubtext,
       basedIn: bio.basedIn,
-      country: bio.country,
+      location: bio.location,
       openTo: bio.openTo,
       positions: bio.positions,
       heroDescription: bio.heroDescription,

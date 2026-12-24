@@ -1,3 +1,4 @@
+import { findLocation } from "@/features/Hero/utils/locations"
 import z from "zod"
 
 export const editHeroFormSchema = z.object({
@@ -19,12 +20,12 @@ export const editHeroFormSchema = z.object({
     .max(32, "Name subtext must be at most 32 characters."),
   basedIn: z
     .string()
-    .min(1, "Text before country is required.")
-    .max(60, "Text before country must be at most 60 characters."),
-  country: z
+    .min(1, "Text before city is required.")
+    .max(60, "Text before city must be at most 60 characters."),
+  // Its time zone comes from the list, so it has to be on it
+  location: z
     .string()
-    .min(1, "Country is required.")
-    .max(60, "Country must be at most 60 characters."),
+    .refine((label) => !!findLocation(label), "Choose a city from the list."),
   // Optional: Visitors see neither of these without any positions
   openTo: z
     .string()
