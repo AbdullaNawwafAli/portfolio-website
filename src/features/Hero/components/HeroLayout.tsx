@@ -38,14 +38,14 @@ const HeroLayout = ({
           <span className="intro-greeting">{greeting}</span>{" "}
           <span className="intro-name">{name}</span>
         </h1>
-        <p className="intro-subtext">
-          {roleIntro} <span className="intro-role">{role}</span>
-        </p>
         {nickname && (
-          <p className="intro-subtext intro-nickname-line">
+          <p className="intro-subtext">
             {nicknameIntro} <span className="intro-nickname">{nickname}</span>
           </p>
         )}
+        <p className="intro-subtext">
+          {roleIntro} <span className="intro-role">{role}</span>
+        </p>
         <div className="intro-links">{socialLinks}</div>
       </div>
 

@@ -40,9 +40,9 @@ export const EMPTY_HERO_DRAFT: HeroDraft = {
 export const HERO_PARTS: readonly { part: HeroPart; label: string }[] = [
   { part: "greeting", label: "Greeting" },
   { part: "name", label: "Name" },
+  { part: "nicknameIntro", label: "Text before nickname" },
   { part: "roleIntro", label: "Text before role" },
   { part: "nameSubtext", label: "Role" },
-  { part: "nicknameIntro", label: "Text before nickname" },
   { part: "githubUrl", label: "GitHub" },
   { part: "linkedInUrl", label: "LinkedIn" },
   { part: "instagramUrl", label: "Instagram" },

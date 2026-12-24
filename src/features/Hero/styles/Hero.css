@@ -43,7 +43,7 @@
   @apply mt-4 text-base font-medium wrap-anywhere text-muted-foreground md:text-lg lg:text-xl;
 }
 
-.intro-nickname-line {
+.intro-subtext + .intro-subtext {
   @apply mt-2;
 }
 
