@@ -38,7 +38,7 @@ const SkillsSheet = ({ displayMode }: SkillsSheetProps) => {
   return (
     <Sheet onOpenChange={(open) => !open && closeForm()}>
       <SheetTrigger asChild>
-        <Button variant={"ghost"} className="hero-link">
+        <Button variant="outline" className="bio-action">
           Skills <ChevronRight />
         </Button>
       </SheetTrigger>

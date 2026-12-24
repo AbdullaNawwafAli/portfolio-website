@@ -2,12 +2,13 @@ import {
   getBioFieldError,
   type BioField,
 } from "@/features/Hero/utils/bioFields"
+import { useMutation } from "@tanstack/react-query"
 import { useState } from "react"
-import useUpdateBioField from "./useUpdateBioField"
 
 interface BioFieldEditorOptions {
   field: BioField
   savedValue: string
+  onSave: (value: string) => Promise<unknown>
   onSaved: () => void
   /** The save was refused or failed, and the typed text is still there */
   onRejected: () => void
@@ -17,12 +18,13 @@ interface BioFieldEditorOptions {
 export default function useBioFieldEditor({
   field,
   savedValue,
+  onSave,
   onSaved,
   onRejected,
 }: BioFieldEditorOptions) {
   const [draft, setDraft] = useState(savedValue)
   const [hasTriedSaving, setHasTriedSaving] = useState(false)
-  const { mutate, isPending } = useUpdateBioField(field)
+  const { mutate, isPending } = useMutation({ mutationFn: onSave })
 
   const value = draft.trim()
   const error = getBioFieldError(field, value)

@@ -9,22 +9,26 @@ interface EditableTextProps {
   field: "greeting" | "name" | "roleIntro" | "nameSubtext" | "heroDescription"
   label: string
   value: string
+  /** Shown while there is no value */
+  placeholder: string
+  /** Point it out, after trying to publish without it */
+  isMissing: boolean
+  onSave: (value: string) => Promise<unknown>
 }
 
 /**
  * Hero text that turns into a text box when clicked. It is made of spans because
  * it sits inside headings and paragraphs, where a form is not allowed.
  */
-const EditableText = ({ field, label, value }: EditableTextProps) => {
+const EditableText = (props: EditableTextProps) => {
+  const { field, label, value, placeholder, isMissing } = props
   const [isEditing, setIsEditing] = useState(false)
   const returnFocus = useRef(false)
 
   if (isEditing) {
     return (
       <TextEditor
-        field={field}
-        label={label}
-        value={value}
+        {...props}
         onClose={({ keepFocus }) => {
           returnFocus.current = keepFocus
           setIsEditing(false)
@@ -38,7 +42,14 @@ const EditableText = ({ field, label, value }: EditableTextProps) => {
       // A real button cannot wrap mid-line the way the public hero's text does
       role="button"
       tabIndex={0}
-      aria-label={`Edit ${label.toLowerCase()}: ${value}`}
+      aria-label={
+        value
+          ? `Edit ${label.toLowerCase()}: ${value}`
+          : `Add ${label.toLowerCase()}${isMissing ? " (missing)" : ""}`
+      }
+      data-hero-part={field}
+      data-empty={!value || undefined}
+      data-missing={isMissing || undefined}
       className="editable"
       ref={(element) => {
         if (element && returnFocus.current) {
@@ -53,7 +64,7 @@ const EditableText = ({ field, label, value }: EditableTextProps) => {
         setIsEditing(true)
       }}
     >
-      {value}
+      {value || placeholder}
       <EditablePencil />
     </span>
   )
@@ -63,7 +74,14 @@ interface TextEditorProps extends EditableTextProps {
   onClose: (options: { keepFocus: boolean }) => void
 }
 
-const TextEditor = ({ field, label, value, onClose }: TextEditorProps) => {
+const TextEditor = ({
+  field,
+  label,
+  value,
+  placeholder,
+  onSave,
+  onClose,
+}: TextEditorProps) => {
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const errorId = useId()
   const maxLength = editHeroFormSchema.shape[field].maxLength
@@ -72,6 +90,7 @@ const TextEditor = ({ field, label, value, onClose }: TextEditorProps) => {
     useBioFieldEditor({
       field,
       savedValue: value,
+      onSave,
       onSaved: () => onClose({ keepFocus: true }),
       onRejected: () => inputRef.current?.focus(),
     })
@@ -94,6 +113,7 @@ const TextEditor = ({ field, label, value, onClose }: TextEditorProps) => {
   return (
     <span
       className="editable-editor"
+      data-hero-editor
       onKeyDown={handleKeyDown}
       onBlur={(e) => {
         // Clicking away closes an untouched editor but never drops typed text
@@ -107,6 +127,7 @@ const TextEditor = ({ field, label, value, onClose }: TextEditorProps) => {
         autoFocus
         rows={1}
         value={draft}
+        placeholder={placeholder}
         readOnly={isPending}
         aria-label={label}
         aria-invalid={!!error}

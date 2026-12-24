@@ -38,7 +38,7 @@ const EducationSheet = ({ displayMode }: EducationSheetProps) => {
   return (
     <Sheet onOpenChange={(open) => !open && closeForm()}>
       <SheetTrigger asChild>
-        <Button variant={"ghost"} className="hero-link">
+        <Button variant="outline" className="bio-action">
           Education <ChevronRight />
         </Button>
       </SheetTrigger>

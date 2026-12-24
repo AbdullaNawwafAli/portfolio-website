@@ -9,12 +9,19 @@ interface EditableLinkProps {
   field: "email" | "githubUrl" | "linkedInUrl" | "instagramUrl"
   label: string
   value: string
+  onSave: (value: string) => Promise<unknown>
   /** The hero's own button, which opens the editor */
   children: ReactElement
 }
 
 /** Edits a value the hero links to but does not show, in a popover */
-const EditableLink = ({ field, label, value, children }: EditableLinkProps) => {
+const EditableLink = ({
+  field,
+  label,
+  value,
+  onSave,
+  children,
+}: EditableLinkProps) => {
   const [open, setOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const inputId = useId()
@@ -24,6 +31,7 @@ const EditableLink = ({ field, label, value, children }: EditableLinkProps) => {
     useBioFieldEditor({
       field,
       savedValue: value,
+      onSave,
       onSaved: () => setOpen(false),
       onRejected: () => inputRef.current?.focus(),
     })
@@ -50,7 +58,8 @@ const EditableLink = ({ field, label, value, children }: EditableLinkProps) => {
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent
         className="w-80 max-w-[calc(100vw-2.5rem)]"
-        aria-label={`Edit ${label}`}
+        data-hero-editor
+        aria-label={`${value ? "Edit" : "Add"} ${label}`}
         onEscapeKeyDown={(e) => {
           e.preventDefault()
           cancel()

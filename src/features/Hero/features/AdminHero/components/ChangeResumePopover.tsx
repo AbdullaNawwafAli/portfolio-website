@@ -1,41 +1,28 @@
 import { Button } from "@/ui/shadcn/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/shadcn/popover"
-import { useState, type ReactElement } from "react"
+import { useState, type ReactElement, type ReactNode } from "react"
 import { useMutation } from "@tanstack/react-query"
 import { changeResumePdfSchema } from "../schemas/changeResumePdfSchema"
 import { useAppForm } from "@/features/TanstackForm/hooks/hooks"
-import { toast } from "sonner"
-import { convertToBase64 } from "@/utils/fileUtils"
-import { overwriteFileToCloudinaryApi } from "@/services/cloudinary"
-import Link from "next/link"
 
 interface ChangeResumePopoverProps {
-  resumePdfCloudinaryId: string
+  /** Shows which resume is in use, if there is one */
+  currentResume: ReactNode
+  onSave: (resume: File) => Promise<unknown>
   /** The hero element that opens the popover */
   children: ReactElement
 }
 
 const ChangeResumePopover = ({
-  resumePdfCloudinaryId,
+  currentResume,
+  onSave,
   children,
 }: ChangeResumePopoverProps) => {
   const [open, setOpen] = useState(false)
-  const [pdfVersion, setPdfVersion] = useState(() => Date.now())
 
   const { mutate, isPending } = useMutation({
-    mutationFn: async (resumePdf: File) =>
-      overwriteFileToCloudinaryApi({
-        resumePdfCloudinaryId,
-        base64File: await convertToBase64(resumePdf),
-      }),
-    onSuccess: () => {
-      toast("Resume PDF changed Successfully")
-      setPdfVersion(Date.now())
-      setOpen(false)
-    },
-    onError: () => {
-      toast.error("Failed to change resume. Please try again.")
-    },
+    mutationFn: onSave,
+    onSuccess: () => setOpen(false),
   })
 
   const form = useAppForm({
@@ -72,6 +59,7 @@ const ChangeResumePopover = ({
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent
         className="w-80 max-w-[calc(100vw-2.5rem)]"
+        data-hero-editor
         aria-label="Change resume"
         onEscapeKeyDown={(e) => {
           e.preventDefault()
@@ -103,14 +91,7 @@ const ChangeResumePopover = ({
             >
               Cancel
             </Button>
-            <Button asChild size="sm" variant="link" className="ml-auto px-0">
-              <Link
-                href={`https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/${resumePdfCloudinaryId}.pdf?v=${pdfVersion}`}
-                target="_blank"
-              >
-                View current PDF
-              </Link>
-            </Button>
+            {currentResume}
           </div>
         </form>
       </PopoverContent>

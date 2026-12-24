@@ -4,13 +4,19 @@ import { mergeBioField, type BioField } from "@/features/Hero/utils/bioFields"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
-export default function useUpdateBioField(field: BioField) {
+export default function useUpdateBioField() {
   const queryClient = useQueryClient()
 
   return useMutation({
     // Saves run one at a time, so two quick edits cannot undo each other
     scope: { id: "bio" },
-    mutationFn: async (value: string) => {
+    mutationFn: async ({
+      field,
+      value,
+    }: {
+      field: BioField
+      value: string
+    }) => {
       const latestBio = await getBioApi()
       const update = mergeBioField(latestBio, field, value)
       await updateBioApi(update)

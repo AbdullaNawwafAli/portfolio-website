@@ -38,7 +38,7 @@ const WorkSheet = ({ displayMode }: WorkSheetProps) => {
   return (
     <Sheet onOpenChange={(open) => !open && closeForm()}>
       <SheetTrigger asChild>
-        <Button variant={"ghost"} className="hero-link">
+        <Button variant="outline" className="bio-action">
           Work <ChevronRight />
         </Button>
       </SheetTrigger>

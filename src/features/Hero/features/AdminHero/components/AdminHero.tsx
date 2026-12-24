@@ -1,36 +1,23 @@
 "use client"
+import createBioQueryOptions from "@/features/Hero/hooks/createBioQueryOptions"
+import type { BioData } from "@/features/Hero/types/bioData"
+import { overwriteFileToCloudinaryApi } from "@/services/cloudinary"
 import CloudinaryImage from "@/ui/CloudinaryImage"
-import GithubIcon from "@/ui/icons/GithubIcon"
-import InstagramIcon from "@/ui/icons/InstagramIcon"
-import LinkedinIcon from "@/ui/icons/LinkedinIcon"
 import { Button } from "@/ui/shadcn/button"
 import { Skeleton } from "@/ui/shadcn/skeleton"
-import { CreateHeroSheet } from "@/features/Hero/features/CreateHeroSheet/components/CreateHeroSheet"
-import HeroLayout from "@/features/Hero/components/HeroLayout"
-import ChangeHeroPhotoSheet from "./ChangeHeroPhotoSheet"
-import ChangeResumePopover from "./ChangeResumePopover"
-import EditableLink from "./EditableLink"
-import EditablePencil from "./EditablePencil"
-import EditableText from "./EditableText"
-import { ArrowDownToLine, Mail } from "lucide-react"
+import { convertToBase64 } from "@/utils/fileUtils"
+import { useMutation, useQuery } from "@tanstack/react-query"
+import Link from "next/link"
 import { useState } from "react"
-import WorkSheet from "@/features/Hero/features/WorkSheet/components/WorkSheet"
-import EducationSheet from "@/features/Hero/features/EducationSheet/components/EducationSheet"
-import SkillsSheet from "@/features/Hero/features/SkillSheet/components/SkillsSheet"
-import { useQuery } from "@tanstack/react-query"
-import createBioQueryOptions from "@/features/Hero/hooks/createBioQueryOptions"
-
-const socialLinks = [
-  { field: "githubUrl", name: "GitHub", Icon: GithubIcon },
-  { field: "linkedInUrl", name: "LinkedIn", Icon: LinkedinIcon },
-  { field: "instagramUrl", name: "Instagram", Icon: InstagramIcon },
-] as const
+import { toast } from "sonner"
+import useUpdateBioField from "../hooks/useUpdateBioField"
+import EditableHero from "./EditableHero"
+import SetUpHero from "./SetUpHero"
 
 const AdminHero = () => {
   const { data, isPending, isError } = useQuery(
     createBioQueryOptions({ staleTime: 1000 * 60 * 5 })
   )
-  const [imgVersion, setImgVersion] = useState<number | undefined>(undefined)
 
   if (isPending) return <Skeleton className="h-96 w-full" />
 
@@ -38,126 +25,77 @@ const AdminHero = () => {
     return <p>The hero could not be loaded. Please refresh the page.</p>
   }
 
-  if (!data) {
-    return (
-      <section className="intro-container">
-        <div className="hero-empty">
-          <p>Set up your hero to publish the portfolio.</p>
-          <CreateHeroSheet />
-        </div>
-      </section>
-    )
-  }
+  return data ? <SavedHero bio={data} /> : <SetUpHero />
+}
+
+/** The hero of an existing Bio, where each part saves on its own */
+const SavedHero = ({ bio }: { bio: BioData }) => {
+  const { bioPictureCloudinaryId, resumePdfCloudinaryId } = bio
+  // Replaced files keep their address, so a new version gets past the cache
+  const [imgVersion, setImgVersion] = useState<number | undefined>(undefined)
+  const [pdfVersion, setPdfVersion] = useState(() => Date.now())
+
+  const updateField = useUpdateBioField()
+
+  const replacePhoto = useMutation({
+    mutationFn: async (photo: File) =>
+      overwriteFileToCloudinaryApi({
+        bioPictureCloudinaryId,
+        base64File: await convertToBase64(photo),
+      }),
+    onSuccess: () => {
+      toast("Hero Photo Changed Successfully")
+      setImgVersion(Date.now())
+    },
+    onError: () => {
+      toast.error("Failed to change photo. Please try again.")
+    },
+  })
+
+  const replaceResume = useMutation({
+    mutationFn: async (resume: File) =>
+      overwriteFileToCloudinaryApi({
+        resumePdfCloudinaryId,
+        base64File: await convertToBase64(resume),
+      }),
+    onSuccess: () => {
+      toast("Resume PDF changed Successfully")
+      setPdfVersion(Date.now())
+    },
+    onError: () => {
+      toast.error("Failed to change resume. Please try again.")
+    },
+  })
 
   return (
-    <div className="relative w-full">
-      <p className="editable-hint">Tap anything to edit</p>
-      <HeroLayout
-        greeting={
-          <EditableText
-            field="greeting"
-            label="Greeting"
-            value={data.greeting}
-          />
-        }
-        name={<EditableText field="name" label="Name" value={data.name} />}
-        roleIntro={
-          <EditableText
-            field="roleIntro"
-            label="Text before role"
-            value={data.roleIntro}
-          />
-        }
-        role={
-          <EditableText
-            field="nameSubtext"
-            label="Role"
-            value={data.nameSubtext}
-          />
-        }
-        socialLinks={socialLinks.map(({ field, name, Icon }) => (
-          <EditableLink
-            key={field}
-            field={field}
-            label={`${name} URL`}
-            value={data[field]}
+    <EditableHero
+      fields={bio}
+      photo={
+        <CloudinaryImage
+          src={bioPictureCloudinaryId}
+          alt={bio.name}
+          width={640}
+          height={640}
+          sizes="(min-width: 768px) 285px, 208px"
+          preload
+          className="hero-image"
+          version={imgVersion}
+        />
+      }
+      currentResume={
+        <Button asChild size="sm" variant="link" className="ml-auto px-0">
+          <Link
+            href={`https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/${resumePdfCloudinaryId}.pdf?v=${pdfVersion}`}
+            target="_blank"
           >
-            <Button
-              variant="ghost"
-              size="icon"
-              className="intro-link editable"
-              aria-label={`Edit ${name} URL`}
-            >
-              <Icon />
-              <EditablePencil />
-            </Button>
-          </EditableLink>
-        ))}
-        photo={
-          <ChangeHeroPhotoSheet
-            bioPictureCloudinaryId={data.bioPictureCloudinaryId}
-            onUploadSuccess={() => setImgVersion(Date.now())}
-          >
-            <button
-              type="button"
-              className="editable editable-photo"
-              aria-label="Change photo"
-            >
-              <CloudinaryImage
-                src={data.bioPictureCloudinaryId}
-                alt={data.name}
-                width={640}
-                height={640}
-                sizes="(min-width: 768px) 285px, 208px"
-                preload
-                className="hero-image"
-                version={imgVersion}
-              />
-              <EditablePencil />
-            </button>
-          </ChangeHeroPhotoSheet>
-        }
-        description={
-          <EditableText
-            field="heroDescription"
-            label="Description"
-            value={data.heroDescription}
-          />
-        }
-        background={
-          <>
-            <WorkSheet />
-            <SkillsSheet />
-            <EducationSheet />
-          </>
-        }
-        contact={
-          <>
-            <EditableLink field="email" label="Email" value={data.email}>
-              <Button
-                variant="outline"
-                className="bio-action editable"
-                aria-label="Edit email"
-              >
-                Email <Mail />
-                <EditablePencil />
-              </Button>
-            </EditableLink>
-            <ChangeResumePopover
-              resumePdfCloudinaryId={data.resumePdfCloudinaryId}
-            >
-              <Button
-                className="bio-action intro-resume editable"
-                aria-label="Change resume"
-              >
-                Resume <ArrowDownToLine />
-                <EditablePencil />
-              </Button>
-            </ChangeResumePopover>
-          </>
-        }
-      />
-    </div>
+            View current PDF
+          </Link>
+        </Button>
+      }
+      onSaveField={(field, value) => updateField.mutateAsync({ field, value })}
+      onSavePhoto={replacePhoto.mutateAsync}
+      onSaveResume={replaceResume.mutateAsync}
+    />
   )
 }
 
