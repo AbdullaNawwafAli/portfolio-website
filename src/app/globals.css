@@ -51,6 +51,10 @@
   --ice: #ddf1ff;
   --gold: #c9a24e;
   --garnet: #5e1620;
+  /* Only for the book menu's paper, and the gold that shows up on it */
+  --parchment: #ecdfc2;
+  --parchment-edge: #bda678;
+  --gold-dark: #8a6420;
 
   color-scheme: dark;
   --radius: 0.5rem;

@@ -4,7 +4,7 @@ import { logout } from "@/features/AdminLogin/server/actions/auth"
 
 const GithubLogoutButton = () => {
   return (
-    <Button variant="ghost" className="navbar-link" onClick={() => logout()}>
+    <Button variant="ghost" className="book-logout" onClick={() => logout()}>
       Logout
     </Button>
   )
