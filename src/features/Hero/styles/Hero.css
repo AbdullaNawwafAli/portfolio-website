@@ -159,8 +159,10 @@
     content: "";
     /* Draws only the corners of the image. Its gold is a copy of --gold,
        which an image file can't read. */
-    border: 18px solid transparent;
-    border-image: url("/corner-branches.svg") 18;
+    border: solid transparent;
+    /* Wider than tall, so the limbs can run along the top and bottom */
+    border-width: 20px 44px;
+    border-image: url("/corner-branches.svg") 20 44;
   }
 
   /* Any lighter and the gold text gets hard to read */

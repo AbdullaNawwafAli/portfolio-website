@@ -1,3 +1,32 @@
+/* Gold branches in the page's four corners, and a crescent with branches in the
+   middle of each side. They are behind the content and sized to fit in the padding
+   of .content. Their gold is a copy of --gold, which an image file can't read. */
+.content {
+  &::before,
+  &::after {
+    @apply pointer-events-none absolute inset-0.5 -z-1 opacity-75 print:hidden forced-colors:hidden;
+    content: "";
+  }
+
+  &::before {
+    /* Shorter on phones, to fit between the corners */
+    --middle: clamp(90px, 100% - 256px, 180px);
+    background:
+      url("/cover-middle-top.svg") top / var(--middle) auto,
+      url("/cover-middle-bottom.svg") bottom / var(--middle) auto,
+      url("/cover-middle-left.svg") left / auto 180px,
+      url("/cover-middle-right.svg") right / auto 180px;
+    background-repeat: no-repeat;
+  }
+
+  /* Draws only the corners of the image */
+  &::after {
+    border: solid transparent;
+    border-width: 110px 140px;
+    border-image: url("/cover-corners.svg") 220 280;
+  }
+}
+
 .navbar-container {
   @apply column-grid items-center;
 }
