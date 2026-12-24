@@ -9,7 +9,9 @@ import {
 
 export async function getEducationDb() {
   const education = await db.query.educationTable.findMany({
-    orderBy: desc(educationTable.startDate),
+    // Most recent first. Postgres puts Ongoing entries, which have no finish
+    // date, before the rest
+    orderBy: [desc(educationTable.finishDate), desc(educationTable.startDate)],
   })
   return education
 }

@@ -359,10 +359,10 @@
 }
 
 /* Work and Education: each entry hangs off a line by its crescent, which is
-   level with the entry's dates */
+   level with the entry's title */
 [data-timeline] > .entry-item {
   --marker: 1.25rem;
-  --marker-top: 1.35rem;
+  --marker-top: 1.4rem;
   @apply pl-8;
 
   /* Runs on to the next crescent, across the gap between entries */

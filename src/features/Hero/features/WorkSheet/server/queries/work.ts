@@ -9,7 +9,9 @@ import { workTable } from "@/server/db/drizzle/schema"
 
 export async function getWorkDb() {
   const work = await db.query.workTable.findMany({
-    orderBy: desc(workTable.startDate),
+    // Most recent first. Postgres puts Ongoing entries, which have no finish
+    // date, before the rest
+    orderBy: [desc(workTable.finishDate), desc(workTable.startDate)],
   })
   return work
 }

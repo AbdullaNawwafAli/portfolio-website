@@ -18,13 +18,13 @@ interface WorkCardProps {
 const WorkCard = ({ data, actions }: WorkCardProps) => (
   <Card className="entry-card">
     <CardHeader>
+      <CardTitle className="entry-title">{data.companyName}</CardTitle>
+      <CardDescription className="entry-meta">
+        <span className="entry-place">{data.jobTitle}</span>
+        {toLabel(data.city, data.country)}
+      </CardDescription>
       <CardDescription className="entry-dates">
         {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
-      </CardDescription>
-      <CardTitle className="entry-title">{data.jobTitle}</CardTitle>
-      <CardDescription className="entry-meta">
-        <span className="entry-place">{data.companyName}</span>
-        {toLabel(data.city, data.country)}
       </CardDescription>
       {actions}
     </CardHeader>
