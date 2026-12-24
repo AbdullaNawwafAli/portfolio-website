@@ -116,9 +116,8 @@
   }
 }
 
-/* Divides the description from the buttons, and closes the hero like the
-   ornament at the end of a chapter. The images are those on the edges of the
-   page, in Shell.css. */
+/* Divides the description from the buttons. The images are those on the edges
+   of the page, in Shell.css. */
 .intro-ornament {
   @apply h-7 w-full;
   background: url("/cover-middle-bottom.svg") center / contain no-repeat;

@@ -1,3 +1,25 @@
+/* Behind every page, and still while the content scrolls over it. The sun is in
+   the bottom left corner, so the orbits rise across the page as wide arcs. */
+.star-chart {
+  /* The tallest the screen gets, so it doesn't jump as a phone's toolbar hides */
+  @apply pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh print:hidden forced-colors:hidden;
+  background: url("/stars.svg");
+
+  &::before {
+    @apply absolute inset-0 opacity-15;
+    content: "";
+    /* Always covers the screen: the image is 5 wide by 4 tall */
+    background: url("/star-chart-small.svg") left bottom / max(100vw, 125lvh)
+      auto no-repeat;
+  }
+
+  @media (min-width: 768px) {
+    &::before {
+      background-image: url("/star-chart.svg");
+    }
+  }
+}
+
 /* Gold branches in the page's four corners, and a crescent with branches in the
    middle of each side. They are behind the content and sized to fit in the padding
    of .content. Their gold is a copy of --gold, which an image file can't read. */

@@ -75,8 +75,6 @@ const HeroLayout = ({
         <div className="intro-contact">{contact}</div>
       </div>
     </div>
-
-    <CrescentDivider />
   </section>
 )
 
