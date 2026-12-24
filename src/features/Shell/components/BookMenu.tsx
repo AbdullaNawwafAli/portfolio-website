@@ -65,7 +65,9 @@ const BookMenu = ({ admin = false }: BookMenuProps) => {
             <div className="book-board">
               <div className="book-pages">
                 <div className="book-page items-center justify-center">
-                  <span className="navbar-logo-image" />
+                  <div className="book-brand">
+                    <span className="navbar-logo-image" />
+                  </div>
                 </div>
               </div>
             </div>

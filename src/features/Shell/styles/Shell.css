@@ -164,15 +164,6 @@
   --ring: var(--midnight);
   --accent: color-mix(in oklab, var(--parchment), var(--gold-dark) 35%);
   --accent-foreground: var(--midnight);
-  --gold-plate: linear-gradient(
-    135deg,
-    color-mix(in oklab, var(--gold), white 50%),
-    var(--gold) 25%,
-    var(--gold-dark) 50%,
-    var(--gold) 70%,
-    color-mix(in oklab, var(--gold), white 40%) 85%,
-    var(--gold-dark)
-  );
   @apply grid text-foreground md:grid-cols-2;
   height: min(30rem, 100svh - 3rem);
   transform-style: preserve-3d;
@@ -192,16 +183,23 @@
   transform-origin: right;
 }
 
-/* The midnight cover, seen around the pages and, before the book opens, from the
-   front. Its edge is plated with gold. It has no shadow, as one makes the browser draw
-   the right page through the cover while it turns. */
+/* The cover, seen around the pages and, before the book opens, from the front: midnight
+   with a grain like that of the page behind it, and gold-plated corners. It has no outer shadow, as one
+   makes the browser draw the right page through the cover while it turns. */
 .book-board,
 .book-cover {
-  @apply h-full rounded-lg border-3 border-transparent;
-  background:
-    linear-gradient(var(--midnight), var(--midnight)) padding-box,
-    var(--gold-plate) border-box;
+  @apply h-full;
+  background: url("/cover-grain.svg"), var(--midnight);
+  /* Light catching the edge, as the page behind is the same colour */
+  box-shadow: inset 0 0 1px 1px rgb(221 241 255 / 14%);
   backface-visibility: hidden;
+
+  &::before {
+    @apply pointer-events-none absolute inset-0;
+    border: 4.5rem solid transparent;
+    border-image: url("/cover-gold.svg") 100;
+    content: "";
+  }
 }
 
 /* The same branches as in the page's corners, on the cover and on each page */
@@ -214,20 +212,34 @@
   content: "";
 }
 
+/* Over the branches */
+.book-cover::before {
+  @apply z-1;
+}
+
 .book-cover::after {
   @apply inset-1.5;
 }
 
 .book-board {
-  @apply p-3;
+  @apply p-4;
 
+  /* No gold at the spine */
   .book-half-left & {
-    @apply rounded-r-none border-r-0 pr-0;
+    @apply pr-0;
+
+    &::before {
+      @apply border-r-0;
+    }
   }
 
   @media (min-width: 768px) {
     .book-half-right & {
-      @apply rounded-l-none border-l-0 pl-0;
+      @apply pl-0;
+
+      &::before {
+        @apply border-l-0;
+      }
     }
   }
 }
@@ -241,12 +253,15 @@
 
 /* The edges of all the pages below the open one, showing at the side and bottom */
 .book-pages {
+  /* Drawn outwards from the spine, so that both sides mirror each other */
+  --outer: right;
   --edge-side: 14px;
   --edge-bottom: 9px;
-  @apply relative h-full rounded-r-sm;
+  /* Clipped, as the page's shadow past the spine would also draw through the cover */
+  @apply relative h-full overflow-clip rounded-r-sm;
   padding: 0 var(--edge-side) var(--edge-bottom) 0;
   background: repeating-linear-gradient(
-    to right,
+    to var(--outer),
     var(--parchment) 0 1px,
     var(--parchment-edge) 1px 2px
   );
@@ -271,6 +286,7 @@
   }
 
   .book-half-left & {
+    --outer: left;
     @apply rounded-l-sm rounded-r-none;
     padding: 0 0 var(--edge-bottom) var(--edge-side);
 
@@ -285,28 +301,56 @@
   }
 }
 
-/* Darker where the page curves down into the spine */
+/* Grainy old paper, browned at its edges, and darker where it curves down into the spine,
+   with a faint crease that marks where the two pages meet */
 .book-page {
   --spine: right;
+  --paper-position: 0 0;
   @apply relative flex h-full flex-col overflow-y-auto rounded-r-xs p-8 md:p-10;
   background:
     linear-gradient(
       to var(--spine),
-      rgb(70 45 10 / 45%),
+      rgb(60 38 8 / 58%) 1px,
+      rgb(70 45 10 / 45%) 3px,
       rgb(70 45 10 / 14%) 7%,
       transparent 22%
     ),
+    url("/paper.svg") var(--paper-position),
     var(--parchment);
-  box-shadow: 0 0 3px rgb(70 45 10 / 60%);
+  box-shadow:
+    0 0 3px rgb(70 45 10 / 60%),
+    inset 0 0 3rem rgb(120 78 20 / 16%);
 
   .book-half-left & {
     --spine: left;
+    /* So that the two pages don't have the same marks */
+    --paper-position: 210px 290px;
     @apply rounded-l-xs rounded-r-none;
   }
 }
 
-.book-half-left .navbar-logo-image {
-  @apply w-4/5 max-w-70;
+/* The logo or a chapter, with a small branch growing out of each side */
+.book-brand,
+.book-chapter {
+  &::before,
+  &::after {
+    @apply h-6 w-12 shrink-0 bg-garnet;
+    mask: url("/branch.svg") center / contain no-repeat;
+    content: "";
+  }
+
+  /* Turned round, so that it grows to the left and isn't a mirror image */
+  &::before {
+    rotate: 180deg;
+  }
+}
+
+.book-brand {
+  @apply flex w-full max-w-88 items-center gap-1.5;
+
+  .navbar-logo-image {
+    @apply max-w-none min-w-0 flex-1;
+  }
 }
 
 /* Stands in for the left page, which phones have no room for */
@@ -323,11 +367,28 @@
 }
 
 .book-chapter {
-  @apply -mx-3 flex h-12 justify-start gap-3 px-3 text-xl font-semibold decoration-2 underline-offset-6 aria-[current=page]:text-brand aria-[current=page]:underline;
+  @apply -mx-3 flex h-12 justify-start gap-2 px-3 text-xl font-semibold decoration-2 underline-offset-6 hover:bg-transparent aria-[current=page]:text-brand dark:hover:bg-transparent forced-colors:aria-[current=page]:underline;
+
+  /* Cut back to where they start, and grown on the current page or the one pointed at */
+  &::before,
+  &::after {
+    clip-path: inset(0 100% 0 0);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: clip-path 350ms cubic-bezier(0.3, 0, 0.2, 1);
+    }
+  }
+
+  &:is(:hover, :focus-visible, [aria-current="page"]) {
+    &::before,
+    &::after {
+      clip-path: inset(0);
+    }
+  }
 }
 
 .book-numeral {
-  @apply inline-block w-7 text-right;
+  @apply inline-block w-6;
 }
 
 .book-logout {
