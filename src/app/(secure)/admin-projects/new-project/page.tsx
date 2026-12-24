@@ -9,7 +9,7 @@ const NewProjectPage = () => {
     <PageLayoutWrapper>
       <div className="flex justify-between items-center">
         <PageHeaderTypography>New Project</PageHeaderTypography>
-        <Button variant="default" className="capitalize font-sans" asChild>
+        <Button variant="default" className="capitalize" asChild>
           <Link href="/admin-projects">Back</Link>
         </Button>
       </div>

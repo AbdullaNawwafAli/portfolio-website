@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import "./globals.css"
-import { cinzel, alegreyaSans } from "@/lib/fonts"
+import { alegreya, alegreyaSC, cinzel } from "@/lib/fonts"
 import QueryProvider from "@/features/TanStackQuery/components/QueryProvider"
 import { Toaster } from "@/ui/shadcn/sonner"
 
@@ -21,7 +21,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`dark ${cinzel.variable} ${alegreyaSans.variable}`}
+      className={`dark ${cinzel.variable} ${alegreya.variable} ${alegreyaSC.variable}`}
     >
       <body suppressHydrationWarning>
         <QueryProvider>

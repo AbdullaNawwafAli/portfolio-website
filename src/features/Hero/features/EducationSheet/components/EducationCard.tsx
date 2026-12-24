@@ -12,13 +12,15 @@ interface EducationCardProps {
 const EducationCard = ({ data, actions }: EducationCardProps) => (
   <Card className="entry-card">
     <CardHeader>
-      <CardTitle className="entry-title">{data.study}</CardTitle>
+      <div className="entry-heading">
+        <CardTitle className="entry-title">{data.study}</CardTitle>
+        <CardDescription className="entry-dates">
+          {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
+        </CardDescription>
+      </div>
       <CardDescription className="entry-meta">
         <span className="entry-place">{data.institute}</span>
         {data.city ? toLabel(data.city, data.country) : data.country}
-      </CardDescription>
-      <CardDescription className="entry-dates">
-        {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
       </CardDescription>
       {actions}
     </CardHeader>

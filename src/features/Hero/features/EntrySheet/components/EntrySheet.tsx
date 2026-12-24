@@ -254,10 +254,7 @@ const EntrySheet = <T extends { id: string }>({
         </Empty>
       )}
       {entries && entries.length > 0 && (
-        <ul
-          className="flex flex-col gap-4"
-          data-timeline={isOngoing ? "" : undefined}
-        >
+        <ul className="entry-list" data-timeline={isOngoing ? "" : undefined}>
           {entries.map((entry) => (
             <li
               key={entry.id}
@@ -306,7 +303,7 @@ const EntrySheet = <T extends { id: string }>({
         }}
       >
         {isForm ? (
-          <SheetHeader className="flex-row items-center gap-2 border-b">
+          <SheetHeader className="flex-row items-center gap-2">
             <Button
               variant="ghost"
               size="icon"
@@ -334,7 +331,7 @@ const EntrySheet = <T extends { id: string }>({
             </Button>
           </SheetHeader>
         ) : (
-          <SheetHeader className="flex-row items-center gap-2 border-b">
+          <SheetHeader className="flex-row items-center gap-2">
             <SheetClose asChild>
               <Button
                 variant="ghost"

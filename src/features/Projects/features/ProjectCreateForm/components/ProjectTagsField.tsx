@@ -134,7 +134,7 @@ const ProjectTagsField = ({
 
               <Button
                 type="button"
-                className="w-full capitalize font-sans"
+                className="w-full capitalize"
                 onClick={handleAdd}
               >
                 Add to project
@@ -150,7 +150,7 @@ const ProjectTagsField = ({
             <Badge
               key={`${tag}-${index}`}
               variant="secondary"
-              className="gap-1 pr-1 font-sans"
+              className="gap-1 pr-1"
             >
               {tag}
               <button

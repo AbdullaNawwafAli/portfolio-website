@@ -1,5 +1,6 @@
 import CloudinaryImage from "@/ui/CloudinaryImage"
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/shadcn/card"
+import { Separator } from "@/ui/shadcn/separator"
 import type { ReactNode } from "react"
 import type { SkillGroupData } from "../types/skills"
 
@@ -14,6 +15,7 @@ const SkillGroupCard = ({ data, actions }: SkillGroupCardProps) => (
       <CardTitle className="entry-title">{data.skillGroupName}</CardTitle>
       {actions}
     </CardHeader>
+    <Separator />
     <CardContent className="@container">
       <ul className="entry-skills">
         {data.skills.map((skill) => (
@@ -22,9 +24,9 @@ const SkillGroupCard = ({ data, actions }: SkillGroupCardProps) => (
               <CloudinaryImage
                 src={skill.skillLogoCloudinaryId}
                 alt=""
-                width={40}
-                height={40}
-                className="size-10 object-contain"
+                width={48}
+                height={48}
+                className="size-12 object-contain"
               />
             </span>
             <span className="entry-skill-name">{skill.skillName}</span>

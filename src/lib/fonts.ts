@@ -1,4 +1,4 @@
-import { Cinzel_Decorative, Alegreya_Sans } from "next/font/google"
+import { Alegreya, Alegreya_SC, Cinzel_Decorative } from "next/font/google"
 
 export const cinzel = Cinzel_Decorative({
   subsets: ["latin"],
@@ -7,9 +7,18 @@ export const cinzel = Cinzel_Decorative({
   display: "swap",
 })
 
-export const alegreyaSans = Alegreya_Sans({
+export const alegreya = Alegreya({
   subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "700"],
-  variable: "--font-alegreya-sans",
+  variable: "--font-alegreya",
+})
+
+/* Small capitals, for the dates in the sheets. Not preloaded, because nothing
+   uses it until a sheet is opened. */
+export const alegreyaSC = Alegreya_SC({
+  subsets: ["latin"],
+  display: "swap",
+  weight: "500",
+  variable: "--font-alegreya-sc",
+  preload: false,
 })

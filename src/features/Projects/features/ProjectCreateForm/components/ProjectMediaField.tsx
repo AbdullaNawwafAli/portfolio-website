@@ -264,7 +264,7 @@ const ProjectMediaField = ({
 
               <Button
                 type="button"
-                className="w-full capitalize font-sans"
+                className="w-full capitalize"
                 onClick={handleAdd}
               >
                 Add to project

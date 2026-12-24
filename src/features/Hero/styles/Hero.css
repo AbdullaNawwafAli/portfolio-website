@@ -16,7 +16,12 @@
   /* What the navbar and the page's top padding leave of the screen */
   --intro-height: calc(100svh - 3.25rem);
   --intro-padding: 5rem;
-  @apply flex w-full flex-col justify-center gap-10 border-b md:gap-14;
+  --intro-photo-width: min(
+    22rem,
+    32%,
+    var(--intro-height) - 2 * var(--intro-padding)
+  );
+  @apply flex w-full flex-col justify-center gap-10 md:gap-14;
   padding-block: var(--intro-padding);
 }
 
@@ -81,11 +86,55 @@
 }
 
 .intro-description {
-  @apply w-full text-lg leading-relaxed wrap-anywhere md:text-xl md:leading-relaxed;
+  @apply w-full max-w-[68ch] text-lg leading-relaxed text-pretty wrap-anywhere md:text-xl md:leading-relaxed;
+
+  /* A drop cap, once there is text to start with one. The same rule reaches the
+     admin hero's text, which is a block inside this one. */
+  &:not(:has([data-empty], .editable-editor)) {
+    /* Keeps a short description from being shorter than its drop cap */
+    min-height: 3lh;
+
+    &::first-letter {
+      @apply font-bold text-brand;
+      float: left;
+      font-size: 6.1em;
+      line-height: 0.78;
+      margin-right: 0.04em;
+    }
+
+    /* Lines the letter up with the text exactly, where it is supported */
+    @supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+      &::first-letter {
+        float: none;
+        font-size: inherit;
+        line-height: inherit;
+        margin-right: 0.25rem;
+        -webkit-initial-letter: 3;
+        initial-letter: 3;
+      }
+    }
+  }
 }
 
+/* Divides the description from the buttons, and closes the hero like the
+   ornament at the end of a chapter */
+.intro-ornament {
+  @apply flex items-center justify-center gap-4;
+}
+
+.intro-ornament-crescent {
+  --crescent-base: var(--brand);
+  --crescent-tips: var(--brand);
+  @apply size-5 shrink-0;
+}
+
+.intro-ornament .intro-ornament-rule {
+  @apply w-20 bg-brand/50 md:w-32;
+}
+
+/* On wide screens the buttons sit beside the description, under the photo */
 .intro-details {
-  @apply flex w-full flex-col gap-4;
+  @apply flex w-full flex-col gap-8 lg:flex-row lg:items-start lg:gap-0;
 }
 
 /* Links on the left and contact buttons on the right; they stack when narrow */
@@ -112,7 +161,40 @@
 @media (min-width: 768px) {
   /* At most 22rem wide, and smaller on narrow or short screens */
   .intro-photo {
-    width: min(22rem, 32%, var(--intro-height) - 2 * var(--intro-padding));
+    width: var(--intro-photo-width);
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Fills the same column as the name above, up to the buttons */
+  .intro-description {
+    @apply max-w-none min-w-0 flex-1;
+  }
+
+  /* Upright between the description and the buttons. It is as wide as the gap
+     beside the photo above, so both columns stay in line. */
+  .intro-details-divider {
+    @apply w-12 shrink-0 flex-col self-stretch;
+
+    .intro-ornament-rule {
+      @apply h-auto w-px flex-1;
+    }
+  }
+
+  /* As wide as the photo above, so that the centered buttons line up with it.
+     The contact buttons go under the links. */
+  .intro-actions {
+    @apply shrink-0 flex-col flex-nowrap justify-start;
+    width: var(--intro-photo-width);
+  }
+
+  .intro-actions > * {
+    @apply justify-center;
+  }
+
+  /* Slightly narrower, so that all three links fit on one line */
+  .intro-actions .bio-action {
+    @apply px-4;
   }
 }
 
@@ -254,7 +336,7 @@
 
 /* Floats right below the text box, so that opening an editor moves nothing */
 .editable-footer {
-  @apply absolute z-20 mt-2 flex w-max max-w-[calc(100vw-2.5rem)] flex-wrap items-center gap-2 rounded-md border border-input bg-popover p-2 font-sans text-sm font-normal tracking-normal text-muted-foreground shadow-md;
+  @apply absolute z-20 mt-2 flex w-max max-w-[calc(100vw-2.5rem)] flex-wrap items-center gap-2 rounded-md border border-input bg-popover p-2 font-serif text-sm font-normal tracking-normal text-muted-foreground shadow-md;
   word-spacing: normal;
   position-anchor: --hero-editor;
   position-area: bottom span-right;
@@ -289,32 +371,48 @@
 
 /* The Work, Skills and Education sheets */
 .entry-sheet {
-  /* The usual navy border can't be seen against navy cards */
+  /* The usual navy border is too faint for the thin rules here */
   --border: color-mix(in oklab, var(--navy), var(--ice) 20%);
   /* The dividers space the header, list and footer apart */
   @apply gap-0;
+
+  /* Thin double rules, as in print. Under 3px the two lines merge into one. */
+  [data-slot="sheet-header"] {
+    border-bottom: 3px double var(--input);
+  }
 }
 
 /* The same on the list and the form, so it doesn't change size between them */
 .entry-sheet-title {
-  @apply min-w-0 flex-1 font-heading text-[25px] leading-tight font-bold wrap-anywhere text-brand;
+  @apply min-w-0 flex-1 text-[1.75rem] leading-tight font-bold wrap-anywhere text-brand;
 }
 
+.entry-list {
+  --entry-gap: 2.5rem;
+  @apply flex flex-col pt-2;
+  gap: var(--entry-gap);
+}
+
+/* Printed straight on the page: a card without its box */
 .entry-card {
-  @apply gap-3 py-5;
-  background: linear-gradient(
-    to bottom,
-    var(--card),
-    color-mix(in oklab, var(--card), var(--background) 65%)
-  );
+  @apply gap-3 rounded-none border-0 bg-transparent py-0 shadow-none;
 
   [data-slot="card-header"] {
     @apply gap-0.5;
   }
+
+  :is([data-slot="card-header"], [data-slot="card-content"]) {
+    @apply px-0;
+  }
+}
+
+/* The dates sit at the right of the title, or below it when they don't fit */
+.entry-heading {
+  @apply flex min-w-0 flex-wrap items-baseline justify-between gap-x-4;
 }
 
 .entry-title {
-  @apply text-xl leading-tight font-bold wrap-anywhere text-brand;
+  @apply text-2xl leading-tight font-bold wrap-anywhere text-brand;
 }
 
 .entry-meta {
@@ -326,11 +424,11 @@
 }
 
 .entry-dates {
-  @apply text-base leading-snug font-medium tabular-nums;
+  @apply font-small-caps text-base leading-snug font-medium tracking-wide tabular-nums;
 }
 
 .entry-responsibilities {
-  @apply list-disc space-y-1 border-t pt-3 pl-4 leading-normal wrap-anywhere marker:text-brand;
+  @apply list-disc space-y-1 pl-4 leading-normal wrap-anywhere marker:text-brand;
 }
 
 /* Two per row, or three when the card is wide enough. Flex rather than grid, so
@@ -343,14 +441,14 @@
 }
 
 .entry-skill {
-  @apply flex min-w-0 flex-none flex-col gap-1.5 text-center leading-snug;
+  @apply flex min-w-0 flex-none flex-col gap-1 text-center leading-snug;
   width: calc(
     (100% - (var(--columns) - 1) * var(--column-gap)) / var(--columns)
   );
 }
 
 .entry-skill-logo {
-  @apply flex h-20 items-center justify-center rounded-md border bg-background;
+  @apply flex h-16 items-center justify-center;
 }
 
 .entry-skill-name {
@@ -362,6 +460,7 @@
 
   /* Points out where a saved entry ended up in the list */
   &[data-saved] > .entry-card {
+    --tint: color-mix(in oklab, var(--brand) 25%, var(--background));
     animation: entry-saved 2s ease-out;
   }
 }
@@ -370,7 +469,7 @@
    level with the entry's title */
 [data-timeline] > .entry-item {
   --marker: 1.25rem;
-  --marker-top: 1.4rem;
+  --marker-top: 0.3125rem;
   @apply pl-8;
 
   /* Runs on to the next crescent, across the gap between entries */
@@ -379,7 +478,7 @@
     content: "";
     left: calc(var(--marker) / 2);
     top: calc(var(--marker-top) + var(--marker) + 0.375rem);
-    bottom: calc(-1rem - var(--marker-top) + 0.375rem);
+    bottom: calc(0.375rem - var(--entry-gap) - var(--marker-top));
   }
 }
 
@@ -400,22 +499,25 @@
 @keyframes entry-saved {
   0%,
   40% {
-    outline: 2px solid var(--brand);
+    background: var(--tint);
+    box-shadow: 0 0 0 0.5rem var(--tint);
   }
   100% {
-    outline: 2px solid transparent;
+    background: transparent;
+    box-shadow: 0 0 0 0.5rem transparent;
   }
 }
 
-/* Pulled into the card's padding so the icons line up with the title */
+/* Pulled out by the buttons' own padding so the icons line up with the title
+   and the edge of the page */
 .entry-actions {
-  @apply -mt-2.5 -mr-2.5 flex;
+  @apply -mt-[0.1875rem] -mr-2.5 ml-2 flex pointer-coarse:-mt-[0.4375rem];
 }
 
 .entry-action {
   @apply text-muted-foreground pointer-coarse:size-11;
 
-  /* The usual hover fill is the same navy as the card */
+  /* The usual hover fill is too faint here */
   &:hover {
     @apply text-foreground;
     background: color-mix(in oklab, var(--input) 50%, transparent);

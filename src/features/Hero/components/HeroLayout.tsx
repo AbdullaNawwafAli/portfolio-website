@@ -1,4 +1,6 @@
 import CrescentIcon from "@/ui/icons/CrescentIcon"
+import { Separator } from "@/ui/shadcn/separator"
+import { cn } from "@/utils/shadcn"
 import type { ReactNode } from "react"
 
 interface HeroLayoutProps {
@@ -19,6 +21,15 @@ interface HeroLayoutProps {
   background: ReactNode
   contact: ReactNode
 }
+
+/** A small crescent between two thin rules */
+const CrescentDivider = ({ className }: { className?: string }) => (
+  <div className={cn("intro-ornament", className)} aria-hidden="true">
+    <Separator className="intro-ornament-rule" />
+    <CrescentIcon className="intro-ornament-crescent" />
+    <Separator className="intro-ornament-rule" />
+  </div>
+)
 
 /** The hero's markup, shared so the public and admin heroes always match */
 const HeroLayout = ({
@@ -62,11 +73,14 @@ const HeroLayout = ({
 
     <div className="intro-details">
       <p className="intro-description">{description}</p>
+      <CrescentDivider className="intro-details-divider" />
       <div className="intro-actions">
         <div className="hero-links">{background}</div>
         <div className="intro-contact">{contact}</div>
       </div>
     </div>
+
+    <CrescentDivider />
   </section>
 )
 

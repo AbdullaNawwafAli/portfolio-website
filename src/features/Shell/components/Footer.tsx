@@ -2,6 +2,7 @@ const Footer = () => {
   return (
     <footer className="footer-container">
       <span>© {new Date().getFullYear()}</span>
+      <span>Set in Cinzel Decorative and Alegreya</span>
     </footer>
   )
 }

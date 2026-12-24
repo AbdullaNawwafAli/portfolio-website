@@ -119,7 +119,7 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
         }}
       >
         <CardHeader>
-          <CardTitle className="font-sans">Project Details</CardTitle>
+          <CardTitle>Project Details</CardTitle>
         </CardHeader>
         <CardContent className="flex gap-2">
           <FieldGroup>
@@ -249,7 +249,7 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
           <Button
             variant="outline"
             type="button"
-            className="capitalize font-sans"
+            className="capitalize"
             asChild
           >
             <Link href={returnHref}>Cancel</Link>
@@ -257,7 +257,7 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
 
           <Button
             type="submit"
-            className="capitalize font-sans"
+            className="capitalize"
             disabled={isFormSubmitting}
           >
             {isFormSubmitting
