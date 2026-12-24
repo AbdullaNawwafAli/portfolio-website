@@ -207,7 +207,7 @@ const EditableHero = ({
                 className="bio-action intro-resume editable"
                 {...buttonProps("resumePdf", !!currentResume, "resume")}
               >
-                Resume <ArrowDownToLine />
+                Résumé <ArrowDownToLine />
                 <EditablePencil />
               </Button>
             </ChangeResumePopover>

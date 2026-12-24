@@ -150,11 +150,26 @@
   @apply h-12 px-6 text-base font-semibold has-[>svg]:px-5;
 }
 
+/* Like a leather book cover stamped in gold, with a branch in each corner */
 .intro-resume {
-  @apply border-resume bg-resume;
+  @apply relative border-brand bg-resume font-small-caps text-lg font-medium tracking-wide text-brand;
 
+  &::after {
+    @apply pointer-events-none absolute inset-0.75 opacity-80 transition-opacity;
+    content: "";
+    /* Draws only the corners of the image. Its gold is a copy of --gold,
+       which an image file can't read. */
+    border: 18px solid transparent;
+    border-image: url("/corner-branches.svg") 18;
+  }
+
+  /* Any lighter and the gold text gets hard to read */
   &:hover {
-    background: color-mix(in oklab, var(--resume), var(--foreground) 12%);
+    background: color-mix(in oklab, var(--resume), var(--foreground) 6%);
+
+    &::after {
+      @apply opacity-100;
+    }
   }
 }
 

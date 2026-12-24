@@ -13,12 +13,10 @@ export const alegreya = Alegreya({
   variable: "--font-alegreya",
 })
 
-/* Small capitals, for the dates in the sheets. Not preloaded, because nothing
-   uses it until a sheet is opened. */
+/* Small capitals, for the resume button and the dates in the sheets */
 export const alegreyaSC = Alegreya_SC({
   subsets: ["latin"],
   display: "swap",
   weight: "500",
   variable: "--font-alegreya-sc",
-  preload: false,
 })

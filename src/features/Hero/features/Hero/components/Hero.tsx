@@ -112,7 +112,7 @@ const Hero = () => {
               href={`/api/cloudinary/pdf-download?publicId=${encodeURIComponent(data.resumePdfCloudinaryId)}`}
               download
             >
-              Resume <ArrowDownToLine />
+              Résumé <ArrowDownToLine />
             </a>
           </Button>
         </>
