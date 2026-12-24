@@ -18,8 +18,7 @@ const CrescentIcon = (props: ComponentProps<"svg">) => {
           y2="9"
         >
           <stop offset="0" style={{ stopColor: "var(--navy)" }} />
-          <stop offset="0.5" style={{ stopColor: "var(--cobalt)" }} />
-          <stop offset="1" style={{ stopColor: "var(--azure)" }} />
+          <stop offset="1" style={{ stopColor: "var(--cobalt)" }} />
         </linearGradient>
       </defs>
       <path
