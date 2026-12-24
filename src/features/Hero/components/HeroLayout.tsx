@@ -1,14 +1,17 @@
 import CrescentIcon from "@/ui/icons/CrescentIcon"
 import type { ReactNode } from "react"
+import MaldivesTime from "./MaldivesTime"
 
 interface HeroLayoutProps {
   greeting: ReactNode
   name: ReactNode
   roleIntro: ReactNode
   role: ReactNode
-  nicknameIntro: ReactNode
-  /** The nickname line is left out without one */
-  nickname: ReactNode
+  basedIn: ReactNode
+  country: ReactNode
+  openTo: ReactNode
+  /** What they are open to is left out without any */
+  positions: ReactNode
   socialLinks: ReactNode
   photo: ReactNode
   description: ReactNode
@@ -23,8 +26,10 @@ const HeroLayout = ({
   name,
   roleIntro,
   role,
-  nicknameIntro,
-  nickname,
+  basedIn,
+  country,
+  openTo,
+  positions,
   socialLinks,
   photo,
   description,
@@ -38,14 +43,18 @@ const HeroLayout = ({
           <span className="intro-greeting">{greeting}</span>{" "}
           <span className="intro-name">{name}</span>
         </h1>
-        {nickname && (
-          <p className="intro-subtext">
-            {nicknameIntro} <span className="intro-nickname">{nickname}</span>
-          </p>
-        )}
         <p className="intro-subtext">
           {roleIntro} <span className="intro-role">{role}</span>
         </p>
+        <p className="intro-subtext">
+          {basedIn} <span className="intro-country">{country}</span>
+          {positions && (
+            <>
+              , {openTo} <span className="intro-positions">{positions}</span>
+            </>
+          )}
+        </p>
+        <MaldivesTime />
         <div className="intro-links">{socialLinks}</div>
       </div>
 

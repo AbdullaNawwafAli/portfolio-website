@@ -4,9 +4,11 @@ export interface BioData {
   name: string
   roleIntro: string
   nameSubtext: string
-  nicknameIntro: string
-  /** Empty when there is none, which hides its line from Visitors */
-  nickname: string
+  basedIn: string
+  country: string
+  openTo: string
+  /** Empty when there are none, which hides them and openTo from Visitors */
+  positions: string
   heroDescription: string
   email: string
   bioPictureCloudinaryId: string
@@ -21,9 +23,11 @@ export interface updatedBioDataDto {
   name: string
   roleIntro: string
   nameSubtext: string
-  nicknameIntro: string
-  /** Empty when there is none, which hides its line from Visitors */
-  nickname: string
+  basedIn: string
+  country: string
+  openTo: string
+  /** Empty when there are none, which hides them and openTo from Visitors */
+  positions: string
   heroDescription: string
   email: string
   instagramUrl: string
@@ -36,9 +40,11 @@ export interface createBioDataDto {
   name: string
   roleIntro: string
   nameSubtext: string
-  nicknameIntro: string
-  /** Empty when there is none, which hides its line from Visitors */
-  nickname: string
+  basedIn: string
+  country: string
+  openTo: string
+  /** Empty when there are none, which hides them and openTo from Visitors */
+  positions: string
   heroDescription: string
   email: string
   bioPictureCloudinaryId: string

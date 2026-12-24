@@ -11,8 +11,10 @@ interface EditableTextProps {
     | "name"
     | "roleIntro"
     | "nameSubtext"
-    | "nicknameIntro"
-    | "nickname"
+    | "basedIn"
+    | "country"
+    | "openTo"
+    | "positions"
     | "heroDescription"
   label: string
   value: string

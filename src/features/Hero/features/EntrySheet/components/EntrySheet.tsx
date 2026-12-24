@@ -1,16 +1,23 @@
 "use client"
 import { Button } from "@/ui/shadcn/button"
-import { Empty, EmptyHeader, EmptyTitle } from "@/ui/shadcn/empty"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/ui/shadcn/empty"
 import {
   Sheet,
   SheetClose,
   SheetContent,
   SheetDescription,
-  SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/ui/shadcn/sheet"
+import ChevronOrnamentIcon from "@/ui/icons/ChevronOrnamentIcon"
 import { Skeleton } from "@/ui/shadcn/skeleton"
 import {
   type QueryKey,
@@ -18,7 +25,7 @@ import {
   useQueryClient,
   type UseQueryOptions,
 } from "@tanstack/react-query"
-import { ArrowLeft, ChevronRight, Plus } from "lucide-react"
+import { ChevronRight, CircleAlert, type LucideIcon, Plus } from "lucide-react"
 import {
   type ComponentType,
   type ReactNode,
@@ -36,9 +43,10 @@ import EntryActions from "./EntryActions"
 
 interface EntrySheetProps<T extends { id: string }> {
   title: string
-  description: string
   /** What one entry is called, in lower case: "work entry" */
   noun: string
+  /** Shown while there are no entries */
+  Icon: LucideIcon
   queryOptions: UseQueryOptions<T[], Error, T[]> & { queryKey: QueryKey }
   deleteEntry: (id: string) => Promise<unknown>
   getName: (entry: T) => string
@@ -57,8 +65,8 @@ type Destination = "list" | "closed"
 /** A sheet listing entries, which the Admin can add, edit and delete */
 const EntrySheet = <T extends { id: string }>({
   title,
-  description,
   noun,
+  Icon,
   queryOptions,
   deleteEntry,
   getName,
@@ -193,34 +201,54 @@ const EntrySheet = <T extends { id: string }>({
   const list = (
     <>
       {isPending && <Skeleton className="h-40 shrink-0" />}
-      {isError &&
-        (displayMode ? (
-          <p>{title} could not be loaded. Please refresh the page.</p>
-        ) : (
-          <div className="flex flex-col items-start gap-3">
-            <p>{title} could not be loaded.</p>
-            <Button
-              variant="outline"
-              onClick={() => refetch()}
-              disabled={isFetching}
-            >
-              {isFetching ? "Retrying..." : "Retry"}
-            </Button>
-          </div>
-        ))}
-      {entries?.length === 0 &&
-        (displayMode ? (
-          <p>No {title.toLowerCase()} added yet.</p>
-        ) : (
-          <Empty>
-            <EmptyHeader>
-              <EmptyTitle>No {title.toLowerCase()} added yet</EmptyTitle>
-            </EmptyHeader>
-            <Button data-entry-add onClick={() => openForm()}>
-              <Plus /> Add your first {noun}
-            </Button>
-          </Empty>
-        ))}
+      {isError && (
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <CircleAlert />
+            </EmptyMedia>
+            <EmptyTitle>{title} could not be loaded</EmptyTitle>
+            <EmptyDescription>
+              {displayMode
+                ? "Please refresh the page."
+                : "Check your connection, then try again."}
+            </EmptyDescription>
+          </EmptyHeader>
+          {!displayMode && (
+            <EmptyContent>
+              <Button
+                variant="outline"
+                onClick={() => refetch()}
+                disabled={isFetching}
+              >
+                {isFetching ? "Retrying..." : "Retry"}
+              </Button>
+            </EmptyContent>
+          )}
+        </Empty>
+      )}
+      {entries?.length === 0 && (
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Icon />
+            </EmptyMedia>
+            <EmptyTitle>No {title.toLowerCase()} added yet</EmptyTitle>
+            {!displayMode && (
+              <EmptyDescription>
+                What you add here is shown on your home page.
+              </EmptyDescription>
+            )}
+          </EmptyHeader>
+          {!displayMode && (
+            <EmptyContent>
+              <Button data-entry-add onClick={() => openForm()}>
+                <Plus /> Add your first {noun}
+              </Button>
+            </EmptyContent>
+          )}
+        </Empty>
+      )}
       {entries && entries.length > 0 && (
         <ul className="flex flex-col gap-4">
           {entries.map((entry) => (
@@ -257,7 +285,10 @@ const EntrySheet = <T extends { id: string }>({
       <SheetContent
         ref={contentRef}
         side="right"
-        className="sm:max-w-xl"
+        showCloseButton={false}
+        className="entry-sheet sm:max-w-xl"
+        // Only the form has a description
+        {...(!isForm && { "aria-describedby": undefined })}
         onEscapeKeyDown={(e) => {
           if (!isForm) return
           // Escape goes back one step instead of closing the whole sheet
@@ -266,28 +297,57 @@ const EntrySheet = <T extends { id: string }>({
         }}
       >
         {isForm ? (
-          <SheetHeader className="flex-row items-center gap-2 pr-12">
+          <SheetHeader className="flex-row items-center gap-2 border-b">
             <Button
               variant="ghost"
               size="icon"
-              className="-ml-2 pointer-coarse:size-11"
+              className="-ml-2 text-brand pointer-coarse:-ml-3 pointer-coarse:size-11"
               onClick={() => requestLeave("list")}
               disabled={isSaving}
               aria-label={`Back to ${title.toLowerCase()}`}
             >
-              <ArrowLeft />
+              <ChevronOrnamentIcon className="size-7 -scale-x-100" />
             </Button>
-            <SheetTitle className="min-w-0 wrap-anywhere">
+            <SheetTitle className="entry-sheet-title">
               {editedEntry ? `Edit ${getName(editedEntry)}` : `New ${noun}`}
             </SheetTitle>
             <SheetDescription className="sr-only">
               Fill in the details, then save.
             </SheetDescription>
+            <Button
+              type="submit"
+              form={formId}
+              size="sm"
+              className="pointer-coarse:h-11"
+              disabled={isSaving}
+            >
+              {isSaving ? "Saving..." : "Save"}
+            </Button>
           </SheetHeader>
         ) : (
-          <SheetHeader>
-            <SheetTitle>{title}</SheetTitle>
-            <SheetDescription>{description}</SheetDescription>
+          <SheetHeader className="flex-row items-center gap-2 border-b">
+            <SheetClose asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="-ml-2 text-brand pointer-coarse:-ml-3 pointer-coarse:size-11"
+                aria-label="Close"
+              >
+                <ChevronOrnamentIcon className="size-7" />
+              </Button>
+            </SheetClose>
+            <SheetTitle className="entry-sheet-title">{title}</SheetTitle>
+            {!displayMode && !!entries?.length && (
+              <Button
+                size="sm"
+                className="ml-auto pointer-coarse:h-11"
+                data-entry-add
+                onClick={() => openForm()}
+                aria-label={`New ${noun}`}
+              >
+                New <Plus />
+              </Button>
+            )}
           </SheetHeader>
         )}
 
@@ -326,41 +386,6 @@ const EntrySheet = <T extends { id: string }>({
             )}
           </div>
         )}
-
-        <SheetFooter>
-          {isForm ? (
-            <>
-              {/* Keyed: if React turned the "New" button into this one mid-click,
-                  that click would submit the empty form */}
-              <Button
-                key="save"
-                type="submit"
-                form={formId}
-                disabled={isSaving}
-              >
-                {isSaving ? "Saving..." : "Save"}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => requestLeave("list")}
-                disabled={isSaving}
-              >
-                Cancel
-              </Button>
-            </>
-          ) : (
-            <>
-              {!displayMode && !!entries?.length && (
-                <Button key="new" data-entry-add onClick={() => openForm()}>
-                  <Plus /> New {noun}
-                </Button>
-              )}
-              <SheetClose asChild>
-                <Button variant="outline">Close</Button>
-              </SheetClose>
-            </>
-          )}
-        </SheetFooter>
 
         <DiscardChangesDialog
           open={leavingTo !== null}

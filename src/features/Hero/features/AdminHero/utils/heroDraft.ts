@@ -1,6 +1,8 @@
 import {
+  DEFAULT_BASED_IN,
+  DEFAULT_COUNTRY,
   DEFAULT_GREETING,
-  DEFAULT_NICKNAME_INTRO,
+  DEFAULT_OPEN_TO,
   DEFAULT_ROLE_INTRO,
 } from "@/features/Hero/constants/greeting"
 import type {
@@ -26,8 +28,10 @@ export const EMPTY_HERO_DRAFT: HeroDraft = {
     name: "",
     roleIntro: DEFAULT_ROLE_INTRO,
     nameSubtext: "",
-    nicknameIntro: DEFAULT_NICKNAME_INTRO,
-    nickname: "",
+    basedIn: DEFAULT_BASED_IN,
+    country: DEFAULT_COUNTRY,
+    openTo: DEFAULT_OPEN_TO,
+    positions: "",
     heroDescription: "",
     email: "",
     instagramUrl: "",
@@ -40,9 +44,10 @@ export const EMPTY_HERO_DRAFT: HeroDraft = {
 export const HERO_PARTS: readonly { part: HeroPart; label: string }[] = [
   { part: "greeting", label: "Greeting" },
   { part: "name", label: "Name" },
-  { part: "nicknameIntro", label: "Text before nickname" },
   { part: "roleIntro", label: "Text before role" },
   { part: "nameSubtext", label: "Role" },
+  { part: "basedIn", label: "Text before country" },
+  { part: "country", label: "Country" },
   { part: "githubUrl", label: "GitHub" },
   { part: "linkedInUrl", label: "LinkedIn" },
   { part: "instagramUrl", label: "Instagram" },

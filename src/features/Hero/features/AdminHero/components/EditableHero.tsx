@@ -103,20 +103,36 @@ const EditableHero = ({
             {...textProps("nameSubtext")}
           />
         }
-        nicknameIntro={
+        basedIn={
           <EditableText
-            field="nicknameIntro"
-            label="Text before nickname"
-            placeholder="You can call me"
-            {...textProps("nicknameIntro")}
+            field="basedIn"
+            label="Text before country"
+            placeholder="Based in"
+            {...textProps("basedIn")}
           />
         }
-        nickname={
+        country={
           <EditableText
-            field="nickname"
-            label="Nickname"
-            placeholder="Your nickname"
-            {...textProps("nickname")}
+            field="country"
+            label="Country"
+            placeholder="Your country"
+            {...textProps("country")}
+          />
+        }
+        openTo={
+          <EditableText
+            field="openTo"
+            label="Text before positions"
+            placeholder="open to"
+            {...textProps("openTo")}
+          />
+        }
+        positions={
+          <EditableText
+            field="positions"
+            label="Positions"
+            placeholder="Positions you want (optional)"
+            {...textProps("positions")}
           />
         }
         socialLinks={socialLinks.map(({ field, name, Icon }) => (

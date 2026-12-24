@@ -9,13 +9,14 @@ interface EducationCardProps {
 }
 
 const EducationCard = ({ data, actions }: EducationCardProps) => (
-  <Card>
+  <Card className="entry-card">
     <CardHeader>
-      <CardTitle>{data.study}</CardTitle>
-      <CardDescription>
-        {data.institute}, {data.country}
-        <br />
-        {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
+      <CardTitle className="entry-title">{data.study}</CardTitle>
+      <CardDescription className="entry-meta">
+        <span className="entry-place">{data.institute}</span>, {data.country}
+        <span className="entry-dates">
+          {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
+        </span>
       </CardDescription>
       {actions}
     </CardHeader>

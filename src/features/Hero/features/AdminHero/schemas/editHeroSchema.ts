@@ -17,12 +17,19 @@ export const editHeroFormSchema = z.object({
     .string()
     .min(5, "Name subtext must be at least 5 characters.")
     .max(32, "Name subtext must be at most 32 characters."),
-  nicknameIntro: z
+  basedIn: z
     .string()
-    .min(1, "Text before nickname is required.")
-    .max(60, "Text before nickname must be at most 60 characters."),
-  // Optional: the line is hidden from Visitors without one
-  nickname: z.string().max(32, "Nickname must be at most 32 characters."),
+    .min(1, "Text before country is required.")
+    .max(60, "Text before country must be at most 60 characters."),
+  country: z
+    .string()
+    .min(1, "Country is required.")
+    .max(60, "Country must be at most 60 characters."),
+  // Optional: Visitors see neither of these without any positions
+  openTo: z
+    .string()
+    .max(60, "Text before positions must be at most 60 characters."),
+  positions: z.string().max(100, "Positions must be at most 100 characters."),
   heroDescription: z
     .string()
     .min(20, "Hero description must be at least 20 characters."),

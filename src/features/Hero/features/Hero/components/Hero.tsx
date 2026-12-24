@@ -42,8 +42,10 @@ const Hero = () => {
       name={data.name}
       roleIntro={data.roleIntro}
       role={data.nameSubtext}
-      nicknameIntro={data.nicknameIntro}
-      nickname={data.nickname}
+      basedIn={data.basedIn}
+      country={data.country}
+      openTo={data.openTo}
+      positions={data.positions}
       socialLinks={
         <>
           <Button asChild variant="ghost" size="icon" className="intro-link">

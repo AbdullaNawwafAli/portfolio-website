@@ -1,4 +1,6 @@
 // What a Bio starts with; the Admin can change them in the hero
 export const DEFAULT_GREETING = "Hello goodman, my name is"
 export const DEFAULT_ROLE_INTRO = "and I am a"
-export const DEFAULT_NICKNAME_INTRO = "You can call me"
+export const DEFAULT_BASED_IN = "Based in"
+export const DEFAULT_COUNTRY = "Maldives"
+export const DEFAULT_OPEN_TO = "open to"

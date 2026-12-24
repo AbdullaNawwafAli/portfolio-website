@@ -1,7 +1,9 @@
 import { pgTable, text, uuid, varchar } from "drizzle-orm/pg-core"
 import {
+  DEFAULT_BASED_IN,
+  DEFAULT_COUNTRY,
   DEFAULT_GREETING,
-  DEFAULT_NICKNAME_INTRO,
+  DEFAULT_OPEN_TO,
   DEFAULT_ROLE_INTRO,
 } from "../../../../features/Hero/constants/greeting"
 
@@ -18,10 +20,14 @@ export const bioTable = pgTable("bio", {
     .notNull()
     .default(DEFAULT_ROLE_INTRO),
   nameSubtext: varchar("name_subtext", { length: 100 }).notNull(),
-  nicknameIntro: varchar("nickname_intro", { length: 60 })
+  basedIn: varchar("based_in", { length: 100 })
     .notNull()
-    .default(DEFAULT_NICKNAME_INTRO),
-  nickname: varchar("nickname", { length: 100 }).notNull().default(""),
+    .default(DEFAULT_BASED_IN),
+  country: varchar("country", { length: 100 })
+    .notNull()
+    .default(DEFAULT_COUNTRY),
+  openTo: varchar("open_to", { length: 60 }).notNull().default(DEFAULT_OPEN_TO),
+  positions: varchar("positions", { length: 100 }).notNull().default(""),
   heroDescription: text("hero_description").notNull(),
   email: varchar("email", {
     length: 100,

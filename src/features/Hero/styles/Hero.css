@@ -48,7 +48,9 @@
 }
 
 .intro-role,
-.intro-nickname {
+.intro-country,
+.intro-positions,
+.intro-time {
   @apply font-semibold text-foreground;
 }
 
@@ -242,6 +244,50 @@
 }
 
 /* The Work, Skills and Education sheets */
+.entry-sheet {
+  /* The usual navy border can't be seen against navy cards */
+  --border: color-mix(in oklab, var(--navy), var(--ice) 20%);
+  /* The dividers space the header, list and footer apart */
+  @apply gap-0;
+}
+
+/* The same on the list and the form, so it doesn't change size between them */
+.entry-sheet-title {
+  @apply min-w-0 flex-1 font-heading text-[25px] leading-tight font-bold wrap-anywhere text-brand;
+}
+
+.entry-card {
+  @apply gap-2.5 py-4;
+
+  [data-slot="card-header"] {
+    @apply gap-0.5;
+  }
+}
+
+.entry-title {
+  @apply text-xl leading-tight font-bold wrap-anywhere text-brand;
+}
+
+.entry-meta {
+  @apply text-base leading-snug wrap-anywhere;
+}
+
+.entry-place {
+  @apply font-medium text-foreground;
+}
+
+.entry-dates {
+  @apply block;
+}
+
+.entry-responsibilities {
+  @apply list-disc space-y-1 border-t pt-2.5 pl-4 leading-normal wrap-anywhere marker:text-brand;
+}
+
+.entry-skill-logo {
+  @apply flex size-10 shrink-0 items-center justify-center rounded-md bg-background;
+}
+
 .entry-item {
   @apply rounded-xl;
 
@@ -277,8 +323,8 @@
 }
 
 .entry-undo-region {
-  /* Always on the page so that it is announced, but no gap while empty */
-  @apply px-4 empty:-mt-4;
+  /* Always on the page so that it is announced, but no space while empty */
+  @apply px-4 pb-4 empty:pb-0;
 }
 
 .entry-undo {

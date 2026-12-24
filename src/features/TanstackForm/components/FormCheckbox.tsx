@@ -1,3 +1,4 @@
+import { Checkbox } from "@/ui/shadcn/checkbox"
 import { Field, FieldLabel } from "@/ui/shadcn/field"
 import { useFieldContext } from "../hooks/hooks"
 
@@ -6,14 +7,12 @@ const FormCheckbox = ({ label }: { label: string }) => {
 
   return (
     <Field orientation="horizontal" className="w-fit">
-      <input
-        type="checkbox"
+      <Checkbox
         id={field.name}
         name={field.name}
-        className="size-4 shrink-0 cursor-pointer"
         checked={field.state.value}
         onBlur={field.handleBlur}
-        onChange={(e) => field.handleChange(e.target.checked)}
+        onCheckedChange={(checked) => field.handleChange(checked === true)}
       />
       <FieldLabel htmlFor={field.name} className="cursor-pointer py-1">
         {label}
