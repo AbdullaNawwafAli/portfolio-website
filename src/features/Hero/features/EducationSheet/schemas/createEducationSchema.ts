@@ -9,6 +9,7 @@ import z from "zod"
 export const educationFields = z.object({
   institute: z.string().min(1, "Institute is required"),
   study: z.string().min(1, "Study is required"),
+  city: z.string().min(1, "City is required"),
   country: z.string().min(1, "Country is required"),
   startDate: z
     .union([z.date(), z.undefined()])
@@ -16,8 +17,13 @@ export const educationFields = z.object({
   finishDate: z.union([z.date(), z.undefined()]),
 })
 
-/** The form, where an entry without a finish date has to be marked as ongoing */
+/** The form, where an entry without a finish date has to be marked as ongoing,
+    and the city and country are picked together */
 export const createEducationSchema = educationFields
-  .extend({ isOngoing: z.boolean() })
+  .omit({ city: true, country: true })
+  .extend({
+    location: z.string().min(1, "Location is required"),
+    isOngoing: z.boolean(),
+  })
   .refine(hasFinishOrIsOngoing, finishRequired)
   .refine(finishesAfterStart, finishTooEarly)

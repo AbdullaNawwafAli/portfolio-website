@@ -8,7 +8,7 @@ export interface Location {
   timeZone: string
 }
 
-const toLabel = (city: string, country: string) =>
+export const toLabel = (city: string, country: string) =>
   city === country ? city : `${city}, ${country}`
 
 export const LOCATIONS: readonly Location[] = Object.entries(
@@ -22,10 +22,14 @@ export const LOCATIONS: readonly Location[] = Object.entries(
   }))
 )
 
+/** The same cities for a drop-down, under their countries */
+export const CITY_GROUPS = Object.keys(CITIES_BY_COUNTRY).map((country) => ({
+  heading: country,
+  options: LOCATIONS.filter((l) => l.country === country).map(
+    ({ label, city }) => ({ value: label, label: city })
+  ),
+}))
+
 const byLabel = new Map(LOCATIONS.map((location) => [location.label, location]))
 
 export const findLocation = (label: string) => byLabel.get(label)
-
-/** Lets "male" find "Malé" */
-export const withoutAccents = (text: string) =>
-  text.normalize("NFD").replace(/\p{Diacritic}/gu, "")

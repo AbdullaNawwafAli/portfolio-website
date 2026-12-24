@@ -18,8 +18,13 @@ export const workFields = z.object({
   responsibilities: z.array(z.string()),
 })
 
-/** The form, where an entry without a finish date has to be marked as ongoing */
+/** The form, where an entry without a finish date has to be marked as ongoing,
+    and the city and country are picked together */
 export const createWorkSchema = workFields
-  .extend({ isOngoing: z.boolean() })
+  .omit({ city: true, country: true })
+  .extend({
+    location: z.string().min(1, "Location is required"),
+    isOngoing: z.boolean(),
+  })
   .refine(hasFinishOrIsOngoing, finishRequired)
   .refine(finishesAfterStart, finishTooEarly)

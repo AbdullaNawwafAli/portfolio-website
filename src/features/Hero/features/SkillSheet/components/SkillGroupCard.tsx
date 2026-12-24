@@ -14,20 +14,20 @@ const SkillGroupCard = ({ data, actions }: SkillGroupCardProps) => (
       <CardTitle className="entry-title">{data.skillGroupName}</CardTitle>
       {actions}
     </CardHeader>
-    <CardContent>
-      <ul className="grid grid-cols-2 gap-3">
+    <CardContent className="@container">
+      <ul className="entry-skills">
         {data.skills.map((skill) => (
-          <li key={skill.id} className="flex min-w-0 items-center gap-3">
+          <li key={skill.id} className="entry-skill">
             <span className="entry-skill-logo">
               <CloudinaryImage
                 src={skill.skillLogoCloudinaryId}
                 alt=""
-                width={24}
-                height={24}
-                className="size-6 object-contain"
+                width={40}
+                height={40}
+                className="size-10 object-contain"
               />
             </span>
-            <span className="min-w-0 wrap-anywhere">{skill.skillName}</span>
+            <span className="entry-skill-name">{skill.skillName}</span>
           </li>
         ))}
       </ul>

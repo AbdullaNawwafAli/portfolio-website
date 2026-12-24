@@ -18,6 +18,7 @@ import {
   SheetTrigger,
 } from "@/ui/shadcn/sheet"
 import ChevronOrnamentIcon from "@/ui/icons/ChevronOrnamentIcon"
+import CrescentIcon from "@/ui/icons/CrescentIcon"
 import { Skeleton } from "@/ui/shadcn/skeleton"
 import {
   type QueryKey,
@@ -53,6 +54,8 @@ interface EntrySheetProps<T extends { id: string }> {
   /** The actions are left out for visitors */
   renderCard: (entry: T, actions: ReactNode) => ReactNode
   Form: ComponentType<EntryFormProps<T>>
+  /** For entries with dates: lists them on a timeline, marking the Ongoing ones */
+  isOngoing?: (entry: T) => boolean
   /** For visitors: nothing can be changed */
   displayMode?: boolean
 }
@@ -72,6 +75,7 @@ const EntrySheet = <T extends { id: string }>({
   getName,
   renderCard,
   Form,
+  isOngoing,
   displayMode,
 }: EntrySheetProps<T>) => {
   const queryClient = useQueryClient()
@@ -250,14 +254,19 @@ const EntrySheet = <T extends { id: string }>({
         </Empty>
       )}
       {entries && entries.length > 0 && (
-        <ul className="flex flex-col gap-4">
+        <ul
+          className="flex flex-col gap-4"
+          data-timeline={isOngoing ? "" : undefined}
+        >
           {entries.map((entry) => (
             <li
               key={entry.id}
               className="entry-item"
               data-entry-id={entry.id}
               data-saved={entry.id === savedId || undefined}
+              data-ongoing={isOngoing?.(entry) || undefined}
             >
+              {isOngoing && <CrescentIcon className="entry-marker" />}
               {renderCard(
                 entry,
                 displayMode ? null : (

@@ -1,4 +1,9 @@
 import type { EntryFormProps } from "@/features/Hero/features/EntrySheet/types/entryForm"
+import {
+  fromFormLocation,
+  LOCATION_FIELD,
+  toFormLocation,
+} from "@/features/Hero/features/EntrySheet/utils/entryLocation"
 import { focusFirstInvalid } from "@/features/Hero/features/EntrySheet/utils/focusFirstInvalid"
 import { useAppForm } from "@/features/TanstackForm/hooks/hooks"
 import { FieldGroup } from "@/ui/shadcn/field"
@@ -18,7 +23,7 @@ const EducationForm = ({
   const [defaultValues] = useState(() => ({
     institute: entry?.institute ?? "",
     study: entry?.study ?? "",
-    country: entry?.country ?? "",
+    location: toFormLocation(entry),
     startDate: entry ? fromUtcDate(entry.startDate) : undefined,
     finishDate: entry?.finishDate ? fromUtcDate(entry.finishDate) : undefined,
     isOngoing: !!entry && !entry.finishDate,
@@ -30,10 +35,11 @@ const EducationForm = ({
     // Otherwise an error that no longer applies would block saving
     canSubmitWhenInvalid: true,
     onSubmitInvalid: () => focusFirstInvalid(formId),
-    onSubmit: ({ value: { isOngoing, ...value } }) =>
+    onSubmit: ({ value: { isOngoing, location, ...value } }) =>
       onSave(async () => {
         const education = {
           ...value,
+          ...fromFormLocation(location, entry),
           startDate: toUtcDate(value.startDate as Date),
           finishDate:
             value.finishDate && !isOngoing ? toUtcDate(value.finishDate) : null,
@@ -77,8 +83,8 @@ const EducationForm = ({
           <form.AppField name="institute">
             {(field) => <field.Input label="Institute" />}
           </form.AppField>
-          <form.AppField name="country">
-            {(field) => <field.Input label="Country" />}
+          <form.AppField name="location">
+            {(field) => <field.SearchableSelect {...LOCATION_FIELD} />}
           </form.AppField>
         </div>
         <div className="flex flex-col gap-3">

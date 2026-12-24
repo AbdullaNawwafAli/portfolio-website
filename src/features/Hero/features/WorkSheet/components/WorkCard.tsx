@@ -1,3 +1,4 @@
+import { toLabel } from "@/features/Hero/utils/locations"
 import {
   Card,
   CardContent,
@@ -17,13 +18,13 @@ interface WorkCardProps {
 const WorkCard = ({ data, actions }: WorkCardProps) => (
   <Card className="entry-card">
     <CardHeader>
+      <CardDescription className="entry-dates">
+        {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
+      </CardDescription>
       <CardTitle className="entry-title">{data.jobTitle}</CardTitle>
       <CardDescription className="entry-meta">
-        <span className="entry-place">{data.companyName}</span>, {data.city},{" "}
-        {data.country}
-        <span className="entry-dates">
-          {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
-        </span>
+        <span className="entry-place">{data.companyName}</span>
+        {toLabel(data.city, data.country)}
       </CardDescription>
       {actions}
     </CardHeader>

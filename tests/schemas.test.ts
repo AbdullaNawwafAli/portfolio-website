@@ -36,7 +36,7 @@ describe("finish dates", () => {
   const education = {
     institute: "MIT",
     study: "CS",
-    country: "US",
+    location: "Boston, United States",
     startDate: new Date(2024, 0, 1),
     finishDate: undefined as Date | undefined,
     isOngoing: false,
@@ -44,8 +44,7 @@ describe("finish dates", () => {
   const workForm = {
     companyName: "Acme",
     jobTitle: "Engineer",
-    country: "Maldives",
-    city: "Malé",
+    location: "Malé, Maldives",
     startDate: new Date(2024, 0, 1),
     finishDate: undefined as Date | undefined,
     isOngoing: false,
@@ -81,11 +80,11 @@ describe("finish dates", () => {
     test(`${name} form reports date problems along with blank fields`, () => {
       const result = schema.safeParse({
         ...entry,
-        country: "",
+        location: "",
         finishDate: new Date(2023, 11, 31),
       })
       const paths = result.error?.issues.map((issue) => issue.path[0])
-      expect(paths).toEqual(["country", "finishDate"])
+      expect(paths).toEqual(["location", "finishDate"])
     })
   }
 })

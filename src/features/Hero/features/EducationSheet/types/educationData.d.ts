@@ -2,6 +2,8 @@ export interface EducationData {
   id: string
   institute: string
   study: string
+  /** Missing on entries made before they had one */
+  city: string | null
   country: string
   startDate: Date
   finishDate: Date | null
@@ -9,6 +11,7 @@ export interface EducationData {
 export interface createEducationDataDto {
   institute: string
   study: string
+  city: string
   country: string
   startDate: Date
   finishDate: Date | null

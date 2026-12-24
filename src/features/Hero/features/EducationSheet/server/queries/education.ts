@@ -22,6 +22,7 @@ export async function updateEducationDb({
     .update(educationTable)
     .set({
       institute: updatedData.institute,
+      city: updatedData.city,
       country: updatedData.country,
       study: updatedData.study,
       startDate: updatedData.startDate,
@@ -40,6 +41,7 @@ export async function createEducationDb(
     .insert(educationTable)
     .values({
       institute: createEducationData.institute,
+      city: createEducationData.city,
       country: createEducationData.country,
       study: createEducationData.study,
       startDate: createEducationData.startDate,

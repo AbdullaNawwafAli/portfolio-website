@@ -16,6 +16,7 @@ const WorkSheet = ({ displayMode }: { displayMode?: boolean }) => (
     getName={(work) => work.jobTitle}
     renderCard={(work, actions) => <WorkCard data={work} actions={actions} />}
     Form={WorkForm}
+    isOngoing={(work) => !work.finishDate}
     displayMode={displayMode}
   />
 )

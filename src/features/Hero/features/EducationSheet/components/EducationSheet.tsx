@@ -18,6 +18,7 @@ const EducationSheet = ({ displayMode }: { displayMode?: boolean }) => (
       <EducationCard data={education} actions={actions} />
     )}
     Form={EducationForm}
+    isOngoing={(education) => !education.finishDate}
     displayMode={displayMode}
   />
 )

@@ -1,4 +1,9 @@
 import type { EntryFormProps } from "@/features/Hero/features/EntrySheet/types/entryForm"
+import {
+  fromFormLocation,
+  LOCATION_FIELD,
+  toFormLocation,
+} from "@/features/Hero/features/EntrySheet/utils/entryLocation"
 import { focusFirstInvalid } from "@/features/Hero/features/EntrySheet/utils/focusFirstInvalid"
 import { useAppForm } from "@/features/TanstackForm/hooks/hooks"
 import { Button } from "@/ui/shadcn/button"
@@ -29,8 +34,7 @@ const WorkForm = ({
   const [defaultValues] = useState(() => ({
     companyName: entry?.companyName ?? "",
     jobTitle: entry?.jobTitle ?? "",
-    country: entry?.country ?? "",
-    city: entry?.city ?? "",
+    location: toFormLocation(entry),
     responsibilities: entry?.responsibilities ?? [],
     startDate: entry ? fromUtcDate(entry.startDate) : undefined,
     finishDate: entry?.finishDate ? fromUtcDate(entry.finishDate) : undefined,
@@ -43,10 +47,11 @@ const WorkForm = ({
     // Otherwise an error that no longer applies would block saving
     canSubmitWhenInvalid: true,
     onSubmitInvalid: () => focusFirstInvalid(formId),
-    onSubmit: ({ value: { isOngoing, ...value } }) =>
+    onSubmit: ({ value: { isOngoing, location, ...value } }) =>
       onSave(async () => {
         const work = {
           ...value,
+          ...fromFormLocation(location, entry),
           startDate: toUtcDate(value.startDate as Date),
           finishDate:
             value.finishDate && !isOngoing ? toUtcDate(value.finishDate) : null,
@@ -94,14 +99,9 @@ const WorkForm = ({
             {(field) => <field.Input label="Job Title" />}
           </form.AppField>
         </div>
-        <div className="entry-field-pair">
-          <form.AppField name="country">
-            {(field) => <field.Input label="Country" />}
-          </form.AppField>
-          <form.AppField name="city">
-            {(field) => <field.Input label="City" />}
-          </form.AppField>
-        </div>
+        <form.AppField name="location">
+          {(field) => <field.SearchableSelect {...LOCATION_FIELD} />}
+        </form.AppField>
         <div className="flex flex-col gap-3">
           <div className="entry-field-pair">
             <form.AppField

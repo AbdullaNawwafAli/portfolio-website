@@ -1,3 +1,4 @@
+import { toLabel } from "@/features/Hero/utils/locations"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/ui/shadcn/card"
 import { formatDateRange } from "@/utils/dateUtils"
 import type { ReactNode } from "react"
@@ -11,12 +12,13 @@ interface EducationCardProps {
 const EducationCard = ({ data, actions }: EducationCardProps) => (
   <Card className="entry-card">
     <CardHeader>
+      <CardDescription className="entry-dates">
+        {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
+      </CardDescription>
       <CardTitle className="entry-title">{data.study}</CardTitle>
       <CardDescription className="entry-meta">
-        <span className="entry-place">{data.institute}</span>, {data.country}
-        <span className="entry-dates">
-          {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
-        </span>
+        <span className="entry-place">{data.institute}</span>
+        {data.city ? toLabel(data.city, data.country) : data.country}
       </CardDescription>
       {actions}
     </CardHeader>
