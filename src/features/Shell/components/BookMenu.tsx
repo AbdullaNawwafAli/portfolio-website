@@ -60,15 +60,12 @@ const BookMenu = ({ admin = false }: BookMenuProps) => {
         }}
       >
         <div className="book">
-          {/* Only on wider screens, and turned over to show the cover as the book opens */}
+          {/* Turned over to show the cover until the book opens. Phones have no room for
+              it, so there it turns off the side of the screen. */}
           <div className="book-half book-half-left" aria-hidden="true">
             <div className="book-board">
               <div className="book-pages">
-                <div className="book-page items-center justify-center">
-                  <div className="book-brand">
-                    <span className="navbar-logo-image" />
-                  </div>
-                </div>
+                <div className="book-page" />
               </div>
             </div>
             <div className="book-cover">
@@ -77,7 +74,16 @@ const BookMenu = ({ admin = false }: BookMenuProps) => {
           </div>
 
           <div className="book-half book-half-right">
-            <div className="book-board">
+            {/* The back cover and the pages' edges, which give the closed book its depth */}
+            <div className="book-block" aria-hidden="true">
+              <div className="book-board" />
+              <div className="book-edges">
+                <span className="book-edge-side" />
+                <span className="book-edge-bottom" />
+              </div>
+            </div>
+
+            <div className="book-contents">
               <div className="book-pages">
                 <div className="book-page">
                   <span
@@ -141,6 +147,20 @@ const BookMenu = ({ admin = false }: BookMenuProps) => {
                   </DialogClose>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Follows the cover over, and becomes the left page */}
+          <div className="book-leaf" aria-hidden="true">
+            <div className="book-leaf-side book-leaf-front">
+              <div className="book-page items-center justify-center">
+                <div className="book-brand">
+                  <span className="navbar-logo-image" />
+                </div>
+              </div>
+            </div>
+            <div className="book-leaf-side book-leaf-back">
+              <div className="book-page" />
             </div>
           </div>
         </div>

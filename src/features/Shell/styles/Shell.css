@@ -147,14 +147,16 @@
   }
 }
 
+/* The timings of the book's opening and closing, which are used further down */
 .book-dialog {
+  --book-appear: 300ms;
+  /* From the start, so the closed book is still for the time between these two */
+  --book-open-delay: 700ms;
+  --book-turn: 1000ms;
+  /* How long the loose page waits after the cover */
+  --book-leaf-lag: 150ms;
+  --book-close: 600ms;
   perspective: 2000px;
-
-  /* Long enough for the cover to shut, and fading only near the end */
-  &[data-state="closed"] {
-    animation-duration: 300ms;
-    animation-timing-function: cubic-bezier(0.9, 0, 1, 0.4);
-  }
 }
 
 /* The colours are changed for everything inside, to be readable on parchment */
@@ -164,11 +166,19 @@
   --ring: var(--midnight);
   --accent: color-mix(in oklab, var(--parchment), var(--gold-dark) 35%);
   --accent-foreground: var(--midnight);
-  @apply grid text-foreground md:grid-cols-2;
+  /* How thick the closed book is */
+  --book-depth: 48px;
+  /* From the open book's place to where the closed book is centred */
+  --book-shift: -3%;
+  /* Smaller on phones, so that its depth fits beside it */
+  --book-closed-scale: 0.93;
+  @apply relative grid text-foreground md:grid-cols-2;
   height: min(30rem, 100svh - 3rem);
   transform-style: preserve-3d;
 
   @media (min-width: 768px) {
+    --book-shift: -25%;
+    --book-closed-scale: 1;
     height: min(35rem, 100svh - 3rem);
   }
 }
@@ -179,7 +189,7 @@
 }
 
 .book-half-left {
-  @apply hidden md:block;
+  @apply pointer-events-none absolute inset-y-0 right-full w-full md:pointer-events-auto md:relative md:right-auto;
   transform-origin: right;
 }
 
@@ -204,7 +214,8 @@
 
 /* The same branches as in the page's corners, on the cover and on each page */
 .book-cover::after,
-.book-pages::after {
+.book-pages::after,
+.book-leaf-side::after {
   @apply pointer-events-none absolute;
   border: solid transparent;
   border-width: 110px 140px;
@@ -221,8 +232,9 @@
   @apply inset-1.5;
 }
 
-.book-board {
-  @apply p-4;
+.book-board,
+.book-contents {
+  @apply h-full p-4;
 
   /* No gold at the spine */
   .book-half-left & {
@@ -249,6 +261,73 @@
   @apply absolute inset-0 flex items-center justify-center p-16;
   /* Just behind the page, so that it is in front when turned over */
   transform: rotateY(180deg) translateZ(1px);
+}
+
+/* Everything behind the open page. It is flattened as the book opens, so that both sides
+   of the open book are level. */
+.book-block {
+  @apply absolute inset-0;
+  /* The closed book faces straight ahead, so its depth is drawn towards the bottom right,
+     to show the pages' edges there: 0.6px across and down for each 1px back */
+  --book-block-closed: matrix3d(
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -0.6,
+    -0.6,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1
+  );
+  transform: scaleZ(0.02);
+  transform-style: preserve-3d;
+
+  .book-board {
+    transform: translateZ(calc(-1 * var(--book-depth)));
+  }
+}
+
+/* The stack of pages, as a box without a back. As big as .book-pages when open. */
+.book-edges {
+  @apply absolute inset-4 md:left-0;
+  background: var(--parchment-edge);
+  transform-origin: left;
+  transform-style: preserve-3d;
+}
+
+.book-edge-side {
+  @apply absolute inset-y-0 left-full;
+  width: var(--book-depth);
+  background:
+    linear-gradient(rgb(70 45 10 / 25%), rgb(70 45 10 / 25%)),
+    repeating-linear-gradient(
+      to right,
+      var(--parchment) 0 2px,
+      var(--parchment-edge) 2px 4px
+    );
+  transform: rotateY(90deg);
+  transform-origin: left;
+}
+
+.book-edge-bottom {
+  @apply absolute inset-x-0 top-full;
+  height: var(--book-depth);
+  background:
+    linear-gradient(rgb(70 45 10 / 40%), rgb(70 45 10 / 40%)),
+    repeating-linear-gradient(
+      var(--parchment) 0 2px,
+      var(--parchment-edge) 2px 4px
+    );
+  transform: rotateX(-90deg);
+  transform-origin: top;
 }
 
 /* The edges of all the pages below the open one, showing at the side and bottom */
@@ -321,12 +400,36 @@
     0 0 3px rgb(70 45 10 / 60%),
     inset 0 0 3rem rgb(120 78 20 / 16%);
 
-  .book-half-left & {
+  :is(.book-half-left, .book-leaf-front) & {
     --spine: left;
     /* So that the two pages don't have the same marks */
     --paper-position: 210px 290px;
     @apply rounded-l-xs rounded-r-none;
   }
+}
+
+/* A loose page, exactly over the left one */
+.book-leaf {
+  /* The cover's margin, and the page edges from .book-pages */
+  @apply pointer-events-none absolute top-4 right-full bottom-[25px] w-[calc(100%-30px)] md:right-1/2 md:w-[calc(50%-30px)];
+  transform: translateZ(2px);
+  transform-origin: right;
+  transform-style: preserve-3d;
+}
+
+.book-leaf-side {
+  @apply absolute inset-0 overflow-clip;
+  backface-visibility: hidden;
+
+  &::after {
+    @apply inset-[3px];
+    /* As on .book-pages */
+    filter: brightness(0.62);
+  }
+}
+
+.book-leaf-back {
+  transform: rotateY(180deg);
 }
 
 /* The logo or a chapter, with a small branch growing out of each side */
@@ -395,51 +498,132 @@
   @apply -mx-3 self-start px-3 text-base font-semibold;
 }
 
-/* The cover swings open from the front, and the book moves over to stay centred */
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .book-dialog[data-state="open"] {
+/* The closed book appears, with its pages' edges showing below and to the right, and stays
+   for a moment. Then the cover and a page turn over the spine while the book moves over to
+   stay centred. These are transitions so that closing it partway turns it back from there. */
+@media (prefers-reduced-motion: no-preference) {
+  .book-dialog {
+    /* The dialog's own fade, which also keeps it on the page until the book has shut */
+    &[data-state="open"] {
+      --tw-enter-scale: 0.9;
+      animation-duration: var(--book-appear);
+    }
+
+    &[data-state="closed"] {
+      --tw-exit-scale: 0.9;
+      animation-duration: var(--book-close);
+      /* Only near the end */
+      animation-timing-function: cubic-bezier(0.9, 0, 1, 0.4);
+    }
+  }
+
+  .book {
+    transform-origin: center;
+
+    @media (min-width: 768px) {
+      /* The middle of the right half, which is where the closed book is */
+      transform-origin: 75% center;
+    }
+  }
+
+  .book,
+  .book-half-left,
+  .book-block,
+  .book-edges,
+  .book-leaf {
+    transition: transform var(--book-turn) cubic-bezier(0.5, 0, 0.25, 1)
+      var(--book-open-delay);
+
+    [data-state="closed"] & {
+      transition-duration: calc(var(--book-close) - 50ms);
+      transition-delay: 0ms;
+    }
+  }
+
+  .book-leaf {
+    transition-delay: calc(var(--book-open-delay) + var(--book-leaf-lag));
+  }
+
+  /* The page is the first to turn back */
+  .book-half-left {
+    [data-state="closed"] & {
+      transition-duration: calc(var(--book-close) - 100ms);
+      transition-delay: 50ms;
+    }
+  }
+
+  .book-leaf {
+    [data-state="closed"] & {
+      transition-duration: calc(var(--book-close) - 150ms);
+    }
+  }
+
+  /* The closed book, which is both where opening starts and where closing ends */
+  [data-state="closed"] .book {
+    transform: translateX(var(--book-shift)) scale(var(--book-closed-scale));
+  }
+
+  [data-state="closed"] .book-half-left {
+    transform: translateZ(4px) rotateY(180deg);
+  }
+
+  [data-state="closed"] .book-block {
+    transform: var(--book-block-closed);
+  }
+
+  /* Out to near the cover's edge, which would hide them */
+  [data-state="closed"] .book-edges {
+    transform: scale(1.025, 1.04);
+  }
+
+  [data-state="closed"] .book-leaf {
+    transform: translateZ(2px) rotateY(180deg);
+  }
+
+  @starting-style {
     .book {
-      animation: book-slide 600ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
+      transform: translateX(var(--book-shift)) scale(var(--book-closed-scale));
     }
 
     .book-half-left {
-      animation: book-cover-turn 600ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
-    }
-  }
-
-  .book-dialog[data-state="closed"] {
-    .book {
-      animation: book-slide-back 300ms ease-in forwards;
+      transform: translateZ(4px) rotateY(180deg);
     }
 
-    .book-half-left {
-      animation: book-cover-shut 300ms ease-in forwards;
+    .book-block {
+      transform: var(--book-block-closed);
+    }
+
+    .book-edges {
+      transform: scale(1.025, 1.04);
+    }
+
+    .book-leaf {
+      transform: translateZ(2px) rotateY(180deg);
     }
   }
 }
 
-@keyframes book-slide {
-  from {
-    transform: translateX(-25%);
-  }
-}
+/* On phones, what turns off the side of the screen fades once it is past the spine. The
+   parts fade and not the whole, as that would flatten it and hide the cover. */
+@media (max-width: 767.98px) {
+  .book-half-left .book-board,
+  .book-leaf-front {
+    opacity: 0;
 
-@keyframes book-cover-turn {
-  from {
-    transform: rotateY(180deg);
-  }
-}
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity calc(var(--book-turn) * 0.4) linear
+        calc(var(--book-open-delay) + var(--book-turn) * 0.5);
 
-/* Named apart from the two above, as reusing a name doesn't restart an animation */
-@keyframes book-slide-back {
-  to {
-    transform: translateX(-25%);
-  }
-}
+      [data-state="closed"] & {
+        opacity: 1;
+        transition-duration: 100ms;
+        transition-delay: 0ms;
+      }
 
-@keyframes book-cover-shut {
-  to {
-    transform: rotateY(180deg);
+      @starting-style {
+        opacity: 1;
+      }
+    }
   }
 }
 
