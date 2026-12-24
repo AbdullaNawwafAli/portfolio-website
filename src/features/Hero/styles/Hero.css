@@ -117,19 +117,11 @@
 }
 
 /* Divides the description from the buttons, and closes the hero like the
-   ornament at the end of a chapter */
+   ornament at the end of a chapter. The images are those on the edges of the
+   page, in Shell.css. */
 .intro-ornament {
-  @apply flex items-center justify-center gap-4;
-}
-
-.intro-ornament-crescent {
-  --crescent-base: var(--brand);
-  --crescent-tips: var(--brand);
-  @apply size-5 shrink-0;
-}
-
-.intro-ornament .intro-ornament-rule {
-  @apply w-20 bg-brand/50 md:w-32;
+  @apply h-7 w-full;
+  background: url("/cover-middle-bottom.svg") center / contain no-repeat;
 }
 
 /* On wide screens the buttons sit beside the description, under the photo */
@@ -191,11 +183,10 @@
   /* Upright between the description and the buttons. It is as wide as the gap
      beside the photo above, so both columns stay in line. */
   .intro-details-divider {
-    @apply w-12 shrink-0 flex-col self-stretch;
-
-    .intro-ornament-rule {
-      @apply h-auto w-px flex-1;
-    }
+    @apply h-auto w-12 self-stretch;
+    background-image: url("/cover-middle-left.svg");
+    /* At most its own size, and smaller beside a short description */
+    background-size: auto min(100%, 360px);
   }
 
   /* As wide as the photo above, so that the centered buttons line up with it.

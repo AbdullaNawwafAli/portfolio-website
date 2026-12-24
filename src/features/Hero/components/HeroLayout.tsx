@@ -22,13 +22,9 @@ interface HeroLayoutProps {
   contact: ReactNode
 }
 
-/** A small crescent between two thin rules */
+/** A crescent between two branches, as on the edges of the page */
 const CrescentDivider = ({ className }: { className?: string }) => (
-  <div className={cn("intro-ornament", className)} aria-hidden="true">
-    <Separator className="intro-ornament-rule" />
-    <CrescentIcon className="intro-ornament-crescent" />
-    <Separator className="intro-ornament-rule" />
-  </div>
+  <Separator className={cn("intro-ornament", className)} />
 )
 
 /** The hero's markup, shared so the public and admin heroes always match */
