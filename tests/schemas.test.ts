@@ -143,11 +143,11 @@ describe("project body", () => {
 describe("featured order", () => {
   const isValid = (ids: string[]) =>
     updateFeaturedApiSchema.safeParse({ ids }).success
-  const ids = Array.from({ length: 6 }, () => crypto.randomUUID())
+  const ids = Array.from({ length: 5 }, () => crypto.randomUUID())
 
-  test("takes up to five different projects", () => {
+  test("takes up to four different projects", () => {
     expect(isValid([])).toBe(true)
-    expect(isValid(ids.slice(0, 5))).toBe(true)
+    expect(isValid(ids.slice(0, 4))).toBe(true)
     expect(isValid(ids)).toBe(false)
     expect(isValid([ids[0], ids[0]])).toBe(false)
   })

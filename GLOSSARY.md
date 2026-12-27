@@ -58,7 +58,7 @@ A short label that categorises Projects and can be shared between them. It can b
 _Avoid_: Category, technology
 
 **Featured Project**:
-One of up to five Projects chosen to appear on the home page and ahead of all others, in an order set by the Admin.
+One of up to four Projects chosen to appear on the home page and ahead of all others, in an order set by the Admin.
 _Avoid_: Highlighted, pinned
 
 **Ongoing**:

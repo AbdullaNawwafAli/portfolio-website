@@ -29,11 +29,11 @@ export const projectsTable = pgTable(
     featuredPosition: integer("featured_position").unique(),
   },
   (table) => [
-    // Unique as well, so there can never be more than five. Keep in step with
+    // Unique as well, so there can never be more than four. Keep in step with
     // MAX_FEATURED_PROJECTS.
     check(
       "projects_featured_position_check",
-      sql`${table.featuredPosition} between 1 and 5`
+      sql`${table.featuredPosition} between 1 and 4`
     ),
   ]
 )

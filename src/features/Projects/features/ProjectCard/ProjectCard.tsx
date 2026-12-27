@@ -22,7 +22,7 @@ const ProjectCard = ({
     <div className="project-card-cover">
       <ProjectCover
         project={data}
-        sizes="(min-width: 1024px) 20vw, (min-width: 768px) 50vw, 100vw"
+        sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
       />
     </div>
     <div className="project-card-body">

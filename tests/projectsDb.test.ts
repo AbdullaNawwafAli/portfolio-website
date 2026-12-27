@@ -127,14 +127,14 @@ describe.skipIf(!server)("projects database", () => {
 
     const saved = await projects.getProjectsDb()
     const positions = saved.map((p) => [p.name, p.featuredPosition])
-    expect(positions.slice(0, 5)).toEqual([
+    expect(positions.slice(0, 4)).toEqual([
       ["P6", 1],
       ["P5", 2],
       ["P4", 3],
       ["P3", 4],
-      ["P2", 5],
     ])
-    expect(positions.slice(5).map(([, position]) => position)).toEqual([
+    expect(positions.slice(4).map(([, position]) => position)).toEqual([
+      null,
       null,
       null,
     ])
@@ -189,9 +189,9 @@ describe.skipIf(!server)("projects database", () => {
     await clear()
   })
 
-  test("features at most five, in the chosen order", async () => {
+  test("features at most four, in the chosen order", async () => {
     const ids: string[] = []
-    for (const name of ["A", "B", "C", "D", "E"]) {
+    for (const name of ["A", "B", "C", "D"]) {
       const { id } = await projects.createProjectDb(
         project(name, { featured: true })
       )
@@ -200,35 +200,34 @@ describe.skipIf(!server)("projects database", () => {
 
     // A refused project isn't half saved
     await expect(
-      projects.createProjectDb(project("F", { featured: true }))
+      projects.createProjectDb(project("E", { featured: true }))
     ).rejects.toBeInstanceOf(projects.FeaturedLimitError)
-    expect(await names()).toEqual(["A", "B", "C", "D", "E"])
+    expect(await names()).toEqual(["A", "B", "C", "D"])
 
     await projects.updateFeaturedDb({ ids: [...ids].reverse() })
-    expect(await names()).toEqual(["E", "D", "C", "B", "A"])
+    expect(await names()).toEqual(["D", "C", "B", "A"])
 
     // Saving a featured project keeps its place, and the rest close up
     await projects.updateProjectDb({
-      id: ids[3],
-      updatedData: project("D", { featured: true }),
+      id: ids[2],
+      updatedData: project("C", { featured: true }),
     })
-    await projects.deleteProjectDb({ id: ids[4] })
+    await projects.deleteProjectDb({ id: ids[3] })
     const saved = await projects.getProjectsDb()
     expect(saved.map((p) => [p.name, p.featuredPosition])).toEqual([
-      ["D", 1],
-      ["C", 2],
-      ["B", 3],
-      ["A", 4],
+      ["C", 1],
+      ["B", 2],
+      ["A", 3],
     ])
 
     expect(
       await projects.updateFeaturedDb({ ids: [ids[0], crypto.randomUUID()] })
     ).toBeNull()
-    expect(await names()).toEqual(["D", "C", "B", "A"])
+    expect(await names()).toEqual(["C", "B", "A"])
     await clear()
   })
 
-  test("the database itself refuses a second thumbnail or a sixth place", async () => {
+  test("the database itself refuses a second thumbnail or a fifth place", async () => {
     await expect(
       projects.createProjectDb(
         project("Two", { media: [photo(), photo({ cloudinaryId: "b" })] })
@@ -237,7 +236,7 @@ describe.skipIf(!server)("projects database", () => {
 
     const { id } = await projects.createProjectDb(project("One"))
     await expect(
-      pool.query("UPDATE projects SET featured_position = 6 WHERE id = $1", [
+      pool.query("UPDATE projects SET featured_position = 5 WHERE id = $1", [
         id,
       ])
     ).rejects.toThrow()

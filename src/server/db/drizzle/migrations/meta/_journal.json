@@ -78,6 +78,13 @@
       "when": 1798348303267,
       "tag": "0010_projects_rebuild",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798351011017,
+      "tag": "0011_max_four_featured",
+      "breakpoints": true
     }
   ]
 }

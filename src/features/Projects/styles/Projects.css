@@ -7,12 +7,12 @@
 }
 
 .projects-grid {
-  @apply column-grid gap-y-10;
+  @apply column-grid gap-y-10 lg:grid-cols-4;
 }
 
-/* Every card is the same size: five to a row on desktop, two on tablets */
+/* Every card is the same size: four to a row on desktop, two on tablets */
 .project-card {
-  @apply relative col-span-full flex min-w-0 flex-col gap-3 md:col-span-5 lg:col-span-2;
+  @apply relative col-span-full flex min-w-0 flex-col gap-3 md:col-span-5 lg:col-span-1;
 }
 
 .project-card-cover {
