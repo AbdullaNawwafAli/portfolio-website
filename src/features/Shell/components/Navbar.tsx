@@ -1,5 +1,5 @@
 import NavMenu from "@/features/Shell/components/NavMenu"
-import StarChart from "@/features/Shell/components/StarChart"
+import Stars from "@/features/Shell/components/Stars"
 import Link from "next/link"
 import { ReactNode } from "react"
 
@@ -12,7 +12,7 @@ const Navbar = ({ children, admin = false }: NavBarProps) => (
   <>
     <header className="navbar-container site-header">
       <div className="site-header-sky" aria-hidden="true">
-        <StarChart />
+        <Stars />
       </div>
 
       <Link

@@ -141,28 +141,25 @@
   @apply h-12 px-6 text-base font-semibold has-[>svg]:px-5;
 }
 
-/* Like a leather book cover stamped in gold, with a branch in each corner */
+/* Held at its corners by gold branches */
 .intro-resume {
-  @apply relative border-brand bg-resume font-small-caps text-lg font-medium tracking-wide text-brand;
+  @apply relative border-transparent bg-resume font-small-caps text-lg font-medium tracking-wide text-brand;
 
+  /* Reaches 8px past the button's edges, inside the gap to the next button. Its gold is
+     a copy of --gold, which an image file can't read. */
   &::after {
-    @apply pointer-events-none absolute inset-0.75 opacity-80 transition-opacity;
+    /* Measured from inside the button's 1px border */
+    @apply pointer-events-none absolute -inset-[9px] forced-colors:hidden;
     content: "";
-    /* Draws only the corners of the image. Its gold is a copy of --gold,
-       which an image file can't read. */
+    /* Draws only the corners of the image */
     border: solid transparent;
-    /* Wider than tall, so the limbs can run along the top and bottom */
-    border-width: 20px 44px;
-    border-image: url("/corner-branches.svg") 20 44;
+    border-width: 32px 62px;
+    border-image: url("/resume-branches.svg") 32 62;
   }
 
   /* Any lighter and the gold text gets hard to read */
   &:hover {
-    background: color-mix(in oklab, var(--resume), var(--foreground) 6%);
-
-    &::after {
-      @apply opacity-100;
-    }
+    background-color: color-mix(in oklab, var(--resume), var(--foreground) 6%);
   }
 }
 
