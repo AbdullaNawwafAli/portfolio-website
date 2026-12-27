@@ -219,7 +219,7 @@
 /* Admin only: the parts of the hero that can be clicked to edit them. Nothing
    here may change the layout, so that it keeps matching the public hero. */
 .editable {
-  @apply relative cursor-pointer rounded-sm outline-1 outline-offset-4 outline-transparent transition-[outline-color] outline-dashed;
+  @apply relative cursor-pointer outline-1 outline-offset-4 outline-transparent transition-[outline-color] outline-dashed;
 
   &:hover,
   &:focus-visible,
@@ -547,7 +547,7 @@
 }
 
 .skill-logo {
-  @apply relative flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-input text-muted-foreground transition-colors hover:text-foreground pointer-coarse:size-11;
+  @apply relative flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden border border-input text-muted-foreground transition-colors hover:text-foreground pointer-coarse:size-11;
 
   &:hover {
     background: color-mix(in oklab, var(--input) 50%, transparent);
