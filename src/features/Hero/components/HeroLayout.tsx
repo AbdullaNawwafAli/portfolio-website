@@ -22,7 +22,7 @@ interface HeroLayoutProps {
   contact: ReactNode
 }
 
-/** A crescent between two branches, as on the edges of the page */
+/** A crescent between two branches */
 const CrescentDivider = ({ className }: { className?: string }) => (
   <Separator className={cn("intro-ornament", className)} />
 )

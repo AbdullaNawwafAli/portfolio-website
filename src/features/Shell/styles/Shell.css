@@ -20,35 +20,54 @@
   }
 }
 
-/* Gold branches in the page's four corners, and a crescent with branches in the
-   middle of the top and bottom. They are behind the content and sized to fit in the padding
-   of .content. Their gold is a copy of --gold, which an image file can't read. */
-.content {
-  &::before,
-  &::after {
-    @apply pointer-events-none absolute inset-0.5 -z-1 opacity-75 print:hidden forced-colors:hidden;
-    content: "";
-  }
-
-  &::before {
-    /* Shorter on phones, to fit between the corners */
-    --middle: clamp(90px, 100% - 256px, 180px);
-    background:
-      url("/cover-middle-top.svg") top / var(--middle) auto,
-      url("/cover-middle-bottom.svg") bottom / var(--middle) auto;
-    background-repeat: no-repeat;
-  }
-
+/* Gold branches in the page's four corners, behind the content and sized to fit in the
+   padding of .content. Their gold is a copy of --gold, which an image file can't read. */
+.content::after {
+  @apply pointer-events-none absolute inset-0.5 -z-1 opacity-75 print:hidden forced-colors:hidden;
+  content: "";
   /* Draws only the corners of the image */
-  &::after {
-    border: solid transparent;
-    border-width: 110px 140px;
-    border-image: url("/cover-corners.svg") 220 280;
-  }
+  border: solid transparent;
+  border-width: 110px 140px;
+  border-image: url("/cover-corners.svg") 220 280;
 }
 
 .navbar-container {
   @apply column-grid items-center;
+}
+
+/* Stays at the top while the page scrolls. It reaches over the padding of .content to
+   the edges of the screen, and its own padding keeps the logo and button in place. */
+.site-header {
+  @apply sticky top-0 z-10 -mx-5 -mt-4 -mb-4 px-5 py-4 md:-mx-7.5 md:px-7.5 print:static;
+}
+
+/* Hides the content that scrolls under the header, and looks like the page behind it.
+   The star chart inside is fixed to the screen like the page's own, so the two line up,
+   and the clip-path cuts it to the header. A transform or filter here would move it. */
+.site-header-sky {
+  @apply pointer-events-none absolute inset-0 -z-1 bg-background print:hidden;
+  clip-path: inset(0);
+
+  /* Clear at the top of the page, to show the gold corners behind it, and filled once
+     content scrolls under it. Browsers without this always have the fill. */
+  @supports (animation-timeline: scroll()) {
+    opacity: 0;
+    animation: header-fill linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 3rem;
+  }
+}
+
+/* The header's height, so that it doesn't cover what the keyboard moves to. As
+   scroll-padding on the page, it would jump to the top when the menu closes. */
+.site-header ~ * :is(a, button, input, textarea, select, [tabindex]) {
+  scroll-margin-top: 4.25rem;
+}
+
+@keyframes header-fill {
+  to {
+    opacity: 1;
+  }
 }
 
 .navbar-logo {
