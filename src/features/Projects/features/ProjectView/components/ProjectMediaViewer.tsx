@@ -3,6 +3,7 @@ import createProjectByIdQueryOption from "@/features/Projects/hooks/createProjec
 import CloudinaryImage from "@/ui/CloudinaryImage"
 import {
   Carousel,
+  type CarouselApi,
   CarouselContent,
   CarouselItem,
   CarouselNext,
@@ -10,6 +11,7 @@ import {
 } from "@/ui/shadcn/carousel"
 import { getVideoPosterUrl, getVideoUrl } from "@/utils/cloudinaryUrls"
 import { useQuery } from "@tanstack/react-query"
+import { useEffect, useState } from "react"
 
 interface ProjectMediaViewerProps {
   projectId: string
@@ -23,12 +25,32 @@ const ProjectMediaViewer = ({ projectId }: ProjectMediaViewerProps) => {
     )
   )
 
+  const [carousel, setCarousel] = useState<CarouselApi>()
+  const [position, setPosition] = useState(1)
+
+  useEffect(() => {
+    if (!carousel) return
+
+    const updatePosition = () => setPosition(carousel.selectedScrollSnap() + 1)
+    carousel.on("select", updatePosition)
+    carousel.on("reInit", updatePosition)
+
+    return () => {
+      carousel.off("select", updatePosition)
+      carousel.off("reInit", updatePosition)
+    }
+  }, [carousel])
+
   const media = data?.media
 
   if (!media?.length) return null
 
   return (
-    <Carousel className="project-view-media" aria-label="Project media">
+    <Carousel
+      className="project-view-media"
+      aria-label="Project media"
+      setApi={setCarousel}
+    >
       <CarouselContent>
         {media.map((mediaItem) => (
           <CarouselItem key={mediaItem.id}>
@@ -63,9 +85,15 @@ const ProjectMediaViewer = ({ projectId }: ProjectMediaViewerProps) => {
         ))}
       </CarouselContent>
       {media.length > 1 && (
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 flex items-center gap-2">
           <CarouselPrevious className="static translate-0" />
           <CarouselNext className="static translate-0" />
+          <p
+            className="ml-1 text-sm text-muted-foreground tabular-nums"
+            aria-live="polite"
+          >
+            {position} of {media.length}
+          </p>
         </div>
       )}
     </Carousel>

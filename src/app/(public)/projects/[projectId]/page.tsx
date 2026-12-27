@@ -2,10 +2,13 @@ import ProjectInfo from "@/features/Projects/features/ProjectView/components/Pro
 import ProjectMediaViewer from "@/features/Projects/features/ProjectView/components/ProjectMediaViewer"
 import createProjectByIdQueryOption from "@/features/Projects/hooks/createProjectByIdQueryOption"
 import { getQueryClient } from "@/features/TanStackQuery/lib/getQueryClient"
+import { Button } from "@/ui/shadcn/button"
 import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
+import { ArrowLeft } from "lucide-react"
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 
 interface ProjectPageProps {
@@ -35,7 +38,18 @@ const ProjectPage = async ({ params }: ProjectPageProps) => {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <PageLayoutWrapper>
-        <PageHeaderTypography>{project.name}</PageHeaderTypography>
+        <div className="projects-header">
+          <PageHeaderTypography>{project.name}</PageHeaderTypography>
+          <Button
+            asChild
+            variant="link"
+            className="px-0 text-base font-semibold has-[>svg]:px-0"
+          >
+            <Link href="/projects">
+              <ArrowLeft /> All projects
+            </Link>
+          </Button>
+        </div>
         <div className="project-view">
           <ProjectMediaViewer projectId={projectId} />
           <ProjectInfo projectId={projectId} />

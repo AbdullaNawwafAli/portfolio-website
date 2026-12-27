@@ -1,7 +1,15 @@
 import { ProjectData } from "@/features/Projects/types/projectData"
 import CloudinaryImage from "@/ui/CloudinaryImage"
+import { Badge } from "@/ui/shadcn/badge"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+} from "@/ui/shadcn/empty"
 import { getVideoPosterUrl } from "@/utils/cloudinaryUrls"
 import { formatDateRange } from "@/utils/dateUtils"
+import { Images } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -38,6 +46,16 @@ const ProjectCard = ({ data, admin }: ProjectCardProps) => {
             className="project-card-image"
           />
         )}
+        {!cover && (
+          <Empty className="h-full">
+            <EmptyHeader>
+              <EmptyMedia>
+                <Images className="size-8 text-muted-foreground" />
+              </EmptyMedia>
+              <EmptyDescription>No images or videos yet</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )}
       </div>
       <div className="flex flex-col gap-1">
         <h3 className="project-card-title">
@@ -61,6 +79,15 @@ const ProjectCard = ({ data, admin }: ProjectCardProps) => {
           )}
         </div>
       </div>
+      {!!data.tags?.length && (
+        <ul className="flex flex-wrap gap-2" aria-label="Tags">
+          {data.tags.map((tag) => (
+            <li key={tag.id}>
+              <Badge variant="secondary">{tag.text}</Badge>
+            </li>
+          ))}
+        </ul>
+      )}
     </article>
   )
 }

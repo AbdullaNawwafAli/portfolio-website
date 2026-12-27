@@ -1,5 +1,6 @@
 "use client"
 import { useQuery } from "@tanstack/react-query"
+import { Alert, AlertDescription, AlertTitle } from "@/ui/shadcn/alert"
 import { Button } from "@/ui/shadcn/button"
 import createProjectsQueryOptions from "../hooks/createProjectsQueryOptions"
 import {
@@ -11,7 +12,7 @@ import {
   EmptyTitle,
 } from "@/ui/shadcn/empty"
 import { Skeleton } from "@/ui/shadcn/skeleton"
-import { Folder } from "lucide-react"
+import { CircleAlert, Folder } from "lucide-react"
 import Link from "next/link"
 import ProjectCard from "../features/ProjectCard/ProjectCard"
 
@@ -20,7 +21,7 @@ interface ProjectCardsProps {
 }
 
 const ProjectCards = ({ admin }: ProjectCardsProps) => {
-  const { data, isPending, isError } = useQuery(
+  const { data, isPending, isError, isFetching, refetch } = useQuery(
     createProjectsQueryOptions({ staleTime: 1000 * 60 * 5 })
   )
 
@@ -30,6 +31,8 @@ const ProjectCards = ({ admin }: ProjectCardsProps) => {
         {[...Array(4).keys()].map((key) => (
           <div className="project-card" key={key}>
             <Skeleton className="project-card-cover" />
+            <Skeleton className="h-7 w-3/5" />
+            <Skeleton className="h-5 w-2/5" />
           </div>
         ))}
       </div>
@@ -37,7 +40,24 @@ const ProjectCards = ({ admin }: ProjectCardsProps) => {
   }
 
   if (isError) {
-    return <p>Projects could not be loaded. Please refresh the page.</p>
+    return (
+      <Alert variant="destructive">
+        <CircleAlert />
+        <AlertTitle>Projects could not be loaded</AlertTitle>
+        <AlertDescription>
+          <p>Check your connection and try again.</p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-2 text-foreground"
+            onClick={() => refetch()}
+            disabled={isFetching}
+          >
+            {isFetching ? "Trying again…" : "Try again"}
+          </Button>
+        </AlertDescription>
+      </Alert>
+    )
   }
 
   if (data.length === 0) {
