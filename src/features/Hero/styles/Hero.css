@@ -137,24 +137,74 @@
   @apply flex flex-wrap items-center gap-3;
 }
 
-.bio-action {
-  @apply h-12 px-6 text-base font-semibold has-[>svg]:px-5;
+/* How far the branches below have grown. Registered so that it can be animated;
+   without that, they appear at once. */
+@property --corner-reach {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
 }
 
-/* Held at its corners by gold branches */
-.intro-resume {
-  @apply relative border-transparent bg-resume font-small-caps text-lg font-medium tracking-wide text-brand;
+/* Held at its corners by branches: always on the resume button, and on the others only
+   while they are pointed at */
+.bio-action {
+  @apply relative h-12 px-6 text-base font-semibold has-[>svg]:px-5;
 
-  /* Reaches 8px past the button's edges, inside the gap to the next button. Its gold is
-     a copy of --gold, which an image file can't read. */
+  /* Reaches 8px past the button's edges, inside the gap to the next button. The images'
+     colours are copies of --gold and --ice, which an image file can't read. */
   &::after {
     /* Measured from inside the button's 1px border */
     @apply pointer-events-none absolute -inset-[9px] forced-colors:hidden;
     content: "";
-    /* Draws only the corners of the image */
-    border: solid transparent;
-    border-width: 32px 62px;
-    border-image: url("/resume-branches.svg") 32 62;
+    /* Draws only the corners of the image. They get smaller on a button that is too narrow
+       for them, which a border's own width wouldn't do. */
+    border: 0 solid transparent;
+    border-image: url("/button-branches.svg") 32 62 / 32px 62px;
+  }
+
+  /* Shows a circle around each corner, which widens until the whole branch is out */
+  &[data-variant="outline"]::after {
+    --corner: #000 var(--corner-reach), transparent var(--corner-reach);
+    --corner-reach: 0px;
+    @apply print:hidden;
+    mask:
+      radial-gradient(circle at 8px 8px, var(--corner)),
+      radial-gradient(circle at calc(100% - 8px) 8px, var(--corner)),
+      radial-gradient(circle at 8px calc(100% - 8px), var(--corner)),
+      radial-gradient(
+        circle at calc(100% - 8px) calc(100% - 8px),
+        var(--corner)
+      );
+    mask-clip: border-box;
+    mask-origin: border-box;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: --corner-reach 200ms cubic-bezier(0.3, 0, 0.2, 1);
+    }
+  }
+
+  &[data-variant="outline"]:is(:focus-visible, :active)::after {
+    @apply corner-branches-grown;
+  }
+
+  /* Not on touch screens, where it would stay after a tap */
+  @media (hover: hover) {
+    &[data-variant="outline"]:hover::after {
+      @apply corner-branches-grown;
+    }
+  }
+}
+
+@utility corner-branches-grown {
+  --corner-reach: 64px;
+  transition-duration: 350ms;
+}
+
+.intro-resume {
+  @apply border-transparent bg-resume font-small-caps text-lg font-medium tracking-wide text-brand;
+
+  &::after {
+    border-image-source: url("/resume-branches.svg");
   }
 
   /* Any lighter and the gold text gets hard to read */

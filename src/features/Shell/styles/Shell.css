@@ -208,7 +208,7 @@
   @apply relative underline-offset-4;
 
   &::after {
-    @apply pointer-events-none absolute inset-x-0 -bottom-0.75 h-3 bg-current print:hidden forced-colors:hidden;
+    @apply pointer-events-none absolute -inset-x-2 -bottom-4 h-6.25 bg-current print:hidden forced-colors:hidden;
     content: "";
     mask: url("/underline-branch.svg") center / 100% 100% no-repeat;
     /* Cut back to where it starts */
