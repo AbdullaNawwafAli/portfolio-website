@@ -14,7 +14,7 @@ import {
 import { XIcon } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useRef, useState } from "react"
+import { useRef, useState, type CSSProperties } from "react"
 
 interface BookMenuProps {
   admin?: boolean
@@ -29,6 +29,23 @@ const chapters = [
     adminRoute: "/admin-projects",
   },
 ]
+
+const Crescent = () => (
+  <svg viewBox="0 0 24 24" className="book-crescent" aria-hidden="true">
+    <path d="M3.5 5.5a11 11 0 1 0 17 0a9.2 9.2 0 1 1 -17 0Z" />
+  </svg>
+)
+
+/** The sheets below an open page, from the lowest up. See .book-sheet in Shell.css */
+const Sheets = ({ count }: { count: number }) =>
+  Array.from({ length: count }, (_, index) => (
+    <span
+      key={index}
+      className="book-sheet"
+      style={{ "--sheet": index / (count - 1) } as CSSProperties}
+      aria-hidden="true"
+    />
+  ))
 
 /** The site's menu: a book icon that opens a book at its contents page */
 const BookMenu = ({ admin = false }: BookMenuProps) => {
@@ -63,28 +80,41 @@ const BookMenu = ({ admin = false }: BookMenuProps) => {
           {/* Turned over to show the cover until the book opens. Phones have no room for
               it, so there it turns off the side of the screen. */}
           <div className="book-half book-half-left" aria-hidden="true">
-            <div className="book-board">
+            <div className="book-board" />
+            <div className="book-contents">
               <div className="book-pages">
+                <Sheets count={6} />
                 <div className="book-page" />
               </div>
             </div>
             <div className="book-cover">
               <span className="navbar-logo-image" />
+              <Crescent />
+            </div>
+            <div className="book-thickness">
+              <span className="book-thickness-side" />
+              <span className="book-thickness-bottom" />
             </div>
           </div>
 
           <div className="book-half book-half-right">
             {/* The back cover and the pages' edges, which give the closed book its depth */}
             <div className="book-block" aria-hidden="true">
+              <div className="book-spine" />
               <div className="book-board" />
               <div className="book-edges">
                 <span className="book-edge-side" />
                 <span className="book-edge-bottom" />
               </div>
+              <div className="book-thickness">
+                <span className="book-thickness-side" />
+                <span className="book-thickness-bottom" />
+              </div>
             </div>
 
             <div className="book-contents">
               <div className="book-pages">
+                <Sheets count={6} />
                 <div className="book-page">
                   <span
                     className="navbar-logo-image book-phone-logo"
@@ -153,10 +183,9 @@ const BookMenu = ({ admin = false }: BookMenuProps) => {
           {/* Follows the cover over, and becomes the left page */}
           <div className="book-leaf" aria-hidden="true">
             <div className="book-leaf-side book-leaf-front">
-              <div className="book-page items-center justify-center">
-                <div className="book-brand">
-                  <span className="navbar-logo-image" />
-                </div>
+              <div className="book-page book-title-page">
+                <span className="navbar-logo-image" />
+                <Crescent />
               </div>
             </div>
             <div className="book-leaf-side book-leaf-back">

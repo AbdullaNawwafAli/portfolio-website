@@ -21,7 +21,7 @@
 }
 
 /* Gold branches in the page's four corners, and a crescent with branches in the
-   middle of each side. They are behind the content and sized to fit in the padding
+   middle of the top and bottom. They are behind the content and sized to fit in the padding
    of .content. Their gold is a copy of --gold, which an image file can't read. */
 .content {
   &::before,
@@ -35,9 +35,7 @@
     --middle: clamp(90px, 100% - 256px, 180px);
     background:
       url("/cover-middle-top.svg") top / var(--middle) auto,
-      url("/cover-middle-bottom.svg") bottom / var(--middle) auto,
-      url("/cover-middle-left.svg") left / auto 180px,
-      url("/cover-middle-right.svg") right / auto 180px;
+      url("/cover-middle-bottom.svg") bottom / var(--middle) auto;
     background-repeat: no-repeat;
   }
 
@@ -157,6 +155,7 @@
   --book-leaf-lag: 150ms;
   --book-close: 600ms;
   perspective: 2000px;
+  perspective-origin: center 62%;
 }
 
 /* The colours are changed for everything inside, to be readable on parchment */
@@ -166,20 +165,28 @@
   --ring: var(--midnight);
   --accent: color-mix(in oklab, var(--parchment), var(--gold-dark) 35%);
   --accent-foreground: var(--midnight);
-  /* How thick the closed book is */
+  /* How thick the closed book's pages are, and each board of its hard cover */
   --book-depth: 48px;
-  /* From the open book's place to where the closed book is centred */
-  --book-shift: -3%;
-  /* Smaller on phones, so that its depth fits beside it */
-  --book-closed-scale: 0.93;
+  --board-thickness: 7px;
+  /* How far the cover sticks out around the pages */
+  --cover-margin: 10px;
+  /* The book is open at its middle, with half of the pages on each side. Each half is a
+     stack seen from a little below, so what is higher is also drawn further up. The height
+     is a share of the book's to match --raised, the size left for what is on top of it. */
+  --stack-height: calc(var(--book-height) * 0.025);
+  --raised: 0.975;
+  /* How far the pages' edges show at the side */
+  --edge-side: 14px;
   @apply relative grid text-foreground md:grid-cols-2;
-  height: min(30rem, 100svh - 3rem);
+  --book-height: min(30rem, 100svh - 3rem);
+  height: var(--book-height);
   transform-style: preserve-3d;
 
   @media (min-width: 768px) {
     --book-shift: -25%;
     --book-closed-scale: 1;
-    height: min(35rem, 100svh - 3rem);
+    /* Leaves room for the closed book's depth */
+    --book-height: min(35rem, 100svh - 5rem);
   }
 }
 
@@ -189,27 +196,77 @@
 }
 
 .book-half-left {
+  /* As --book-block-closed, for the front board, which is turned over when closed */
+  --board-closed: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, -0.6, 0.6, 1, 0, 0, 0, 0, 1);
   @apply pointer-events-none absolute inset-y-0 right-full w-full md:pointer-events-auto md:relative md:right-auto;
+  transform: translateZ(0) rotateY(0deg);
   transform-origin: right;
+
+  /* Hidden behind the cover until it has turned over */
+  .book-contents {
+    backface-visibility: hidden;
+  }
 }
 
-/* The cover, seen around the pages and, before the book opens, from the front: midnight
-   with a grain like that of the page behind it, and gold-plated corners. It has no outer shadow, as one
-   makes the browser draw the right page through the cover while it turns. */
+/* The hard cover, seen around the pages and, before the book opens, from the front: midnight
+   with a grain like that of the page behind it. It has no outer shadow, as one makes the
+   browser draw the right page through the cover while it turns. */
 .book-board,
 .book-cover {
-  @apply h-full;
+  @apply absolute inset-0;
   background: url("/cover-grain.svg"), var(--midnight);
-  /* Light catching the edge, as the page behind is the same colour */
-  box-shadow: inset 0 0 1px 1px rgb(221 241 255 / 14%);
+  /* Light catching the board's edge, as the page behind is the same colour */
+  box-shadow: inset 0 0 0 1px rgb(221 241 255 / 12%);
   backface-visibility: hidden;
+}
 
-  &::before {
-    @apply pointer-events-none absolute inset-0;
-    border: 4.5rem solid transparent;
-    border-image: url("/cover-gold.svg") 100;
-    content: "";
+/* The inside of the boards, with their thickness showing at the bottom, and darker towards
+   the spine */
+.book-board {
+  --edge-light: rgb(221 241 255 / 14%);
+  --away: right;
+  /* Just behind the pages. The block is flattened, so there it is further back. */
+  --board-z: -0.25px;
+  background:
+    linear-gradient(
+      to top,
+      color-mix(in oklab, var(--midnight), white 14%) 3px,
+      transparent 3px
+    ),
+    linear-gradient(to var(--away), rgb(0 0 0 / 60%), transparent 14px),
+    url("/cover-grain.svg"), color-mix(in oklab, var(--midnight), var(--ice) 5%);
+  box-shadow:
+    inset 0 1px var(--edge-light),
+    inset -1px 0 var(--edge-light);
+  /* The stack hides its top */
+  transform: translateZ(var(--board-z)) scaleY(var(--raised));
+  transform-origin: bottom;
+
+  .book-block & {
+    --board-z: calc(-1 * var(--book-depth));
   }
+
+  .book-half-left & {
+    --away: left;
+    box-shadow:
+      inset 0 1px var(--edge-light),
+      inset 1px 0 var(--edge-light);
+  }
+}
+
+/* The spine, rounded and joined to the back board. The front board hides it when open,
+   except on phones. */
+.book-spine {
+  @apply absolute inset-y-0 right-full w-2.5 rounded-l-[8px];
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--midnight), white 5%),
+    color-mix(in oklab, var(--midnight), white 15%) 40%,
+    color-mix(in oklab, var(--midnight), white 4%)
+  );
+  /* Behind the front board, and as tall */
+  transform: translateZ(-24px) scale(1, var(--raised));
+  transform-origin: right bottom;
 }
 
 /* The same branches as in the page's corners, on the cover and on each page */
@@ -223,44 +280,80 @@
   content: "";
 }
 
-/* Over the branches */
-.book-cover::before {
-  @apply z-1;
-}
-
+/* Clear of the groove by the spine */
 .book-cover::after {
-  @apply inset-1.5;
+  @apply inset-2 left-9;
 }
 
-.book-board,
 .book-contents {
-  @apply h-full p-4;
+  @apply h-full p-(--cover-margin);
 
-  /* No gold at the spine */
   .book-half-left & {
     @apply pr-0;
-
-    &::before {
-      @apply border-r-0;
-    }
   }
 
   @media (min-width: 768px) {
     .book-half-right & {
       @apply pl-0;
-
-      &::before {
-        @apply border-l-0;
-      }
     }
   }
 }
 
 .book-cover {
   --brand: var(--gold);
-  @apply absolute inset-0 flex items-center justify-center p-16;
-  /* Just behind the page, so that it is in front when turned over */
-  transform: rotateY(180deg) translateZ(1px);
+  @apply flex flex-col items-center justify-between pt-[24%] pr-14 pb-[16%] pl-22;
+  /* The groove by the spine, where the board hinges */
+  background:
+    linear-gradient(
+      to right,
+      transparent 16px,
+      rgb(0 0 0 / 45%) 20px 22px,
+      rgb(221 241 255 / 7%) 26px,
+      transparent 30px
+    ),
+    url("/cover-grain.svg"), var(--midnight);
+  /* A board's thickness behind the page, so that it is in front when turned over */
+  transform: rotateY(180deg) translateZ(var(--board-thickness));
+}
+
+/* The outer and bottom edges of a board, going back from the side that faces the pages */
+.book-thickness {
+  @apply absolute inset-0;
+  --board-edge: color-mix(in oklab, var(--midnight), white 9%);
+  transform-style: preserve-3d;
+
+  .book-block & {
+    transform: translateZ(calc(-1 * var(--book-depth)));
+  }
+
+  /* Turns around the front of the cover, which stays in place. When open it is as tall as
+     the board, and moved down to be level with its bottom. */
+  .book-half-left & {
+    transform: translateY(calc((1 - var(--raised)) * 50%)) scaleY(var(--raised));
+    transform-origin: center center calc(-1 * var(--board-thickness));
+  }
+}
+
+.book-thickness-side {
+  @apply absolute inset-y-0 left-full;
+  width: var(--board-thickness);
+  background: var(--board-edge);
+  transform: rotateY(90deg);
+  transform-origin: left;
+
+  .book-half-left & {
+    @apply right-full left-auto;
+    transform: rotateY(-90deg);
+    transform-origin: right;
+  }
+}
+
+.book-thickness-bottom {
+  @apply absolute inset-x-0 top-full;
+  height: var(--board-thickness);
+  background: color-mix(in oklab, var(--board-edge), black 25%);
+  transform: rotateX(-90deg);
+  transform-origin: top;
 }
 
 /* Everything behind the open page. It is flattened as the book opens, so that both sides
@@ -289,17 +382,15 @@
   );
   transform: scaleZ(0.02);
   transform-style: preserve-3d;
-
-  .book-board {
-    transform: translateZ(calc(-1 * var(--book-depth)));
-  }
 }
 
-/* The stack of pages, as a box without a back. As big as .book-pages when open. */
+/* The stack of pages, as a box without a back. It is hidden behind the bent pages when
+   open, so it starts below where they dip into the spine. */
 .book-edges {
-  @apply absolute inset-4 md:left-0;
+  @apply absolute inset-(--cover-margin) md:left-0;
+  top: calc(var(--cover-margin) + var(--stack-height));
   background: var(--parchment-edge);
-  transform-origin: left;
+  transform-origin: left 80%;
   transform-style: preserve-3d;
 }
 
@@ -330,110 +421,147 @@
   transform-origin: top;
 }
 
-/* The edges of all the pages below the open one, showing at the side and bottom */
+/* One side's open page, on top of the sheets below it */
 .book-pages {
-  /* Drawn outwards from the spine, so that both sides mirror each other */
-  --outer: right;
-  --edge-side: 14px;
-  --edge-bottom: 9px;
-  /* Clipped, as the page's shadow past the spine would also draw through the cover */
-  @apply relative h-full overflow-clip rounded-r-sm;
-  padding: 0 var(--edge-side) var(--edge-bottom) 0;
-  background: repeating-linear-gradient(
-    to var(--outer),
-    var(--parchment) 0 1px,
-    var(--parchment-edge) 1px 2px
-  );
+  @apply relative h-full;
+  /* 1px more than the sheets, to leave a line around the page */
+  padding: 0 calc(var(--edge-side) + 1px) 1px 0;
 
-  /* The bottom edges, cut to meet the side ones at the corner */
-  &::before {
-    @apply absolute inset-x-0 bottom-0;
-    height: var(--edge-bottom);
-    background: repeating-linear-gradient(
-      var(--parchment) 0 1px,
-      var(--parchment-edge) 1px 2px
+  .book-half-left & {
+    padding: 0 0 1px calc(var(--edge-side) + 1px);
+  }
+}
+
+/* The shape of the pages in an open book: flat, and dipping into the spine. The sheets are
+   stacked from the cover up: --sheet goes from 0, on the cover, to 1, the open page. */
+.book-page,
+.book-sheet,
+.book-sheet::after {
+  --arch: calc(var(--stack-height) * var(--sheet, 1));
+  clip-path: polygon(
+    0% calc(var(--stack-height) - var(--arch) * 0.9),
+    1.2% calc(var(--stack-height) - var(--arch) * 0.95),
+    3% calc(var(--stack-height) - var(--arch) * 0.99),
+    5% calc(var(--stack-height) - var(--arch) * 1),
+    100% calc(var(--stack-height) - var(--arch) * 1),
+    100% calc(100% - var(--arch) * 1),
+    5% calc(100% - var(--arch) * 1),
+    3% calc(100% - var(--arch) * 0.99),
+    1.2% calc(100% - var(--arch) * 0.95),
+    0% calc(100% - var(--arch) * 0.9)
+  );
+}
+
+/* The same, mirrored */
+.book-half-left .book-page,
+.book-half-left .book-sheet,
+.book-half-left .book-sheet::after,
+.book-leaf-front .book-page {
+  clip-path: polygon(
+    100% calc(var(--stack-height) - var(--arch) * 0.9),
+    98.8% calc(var(--stack-height) - var(--arch) * 0.95),
+    97% calc(var(--stack-height) - var(--arch) * 0.99),
+    95% calc(var(--stack-height) - var(--arch) * 1),
+    0% calc(var(--stack-height) - var(--arch) * 1),
+    0% calc(100% - var(--arch) * 1),
+    95% calc(100% - var(--arch) * 1),
+    97% calc(100% - var(--arch) * 0.99),
+    98.8% calc(100% - var(--arch) * 0.95),
+    100% calc(100% - var(--arch) * 0.9)
+  );
+}
+
+/* The sheets, each a little further out and lower than the one above it. The line at a
+   sheet's edge is what shows of it from behind its paper. */
+.book-sheet {
+  @apply absolute inset-0;
+  right: calc(var(--edge-side) * var(--sheet));
+  background: var(--parchment-edge);
+
+  &::after {
+    @apply absolute inset-0 right-px -translate-y-px;
+    background: color-mix(
+      in oklab,
+      var(--parchment),
+      var(--parchment-edge) 25%
     );
-    clip-path: polygon(0 0, calc(100% - var(--edge-side)) 0, 100% 100%, 0 100%);
     content: "";
   }
 
-  /* Around the open page and not in it, so that it stays still if the page scrolls */
-  &::after {
-    inset: 3px calc(var(--edge-side) + 3px) calc(var(--edge-bottom) + 3px) 3px;
-    /* The gold is too light for parchment */
-    filter: brightness(0.62);
-  }
-
   .book-half-left & {
-    --outer: left;
-    @apply rounded-l-sm rounded-r-none;
-    padding: 0 0 var(--edge-bottom) var(--edge-side);
+    right: 0;
+    left: calc(var(--edge-side) * var(--sheet));
 
     &::after {
-      right: 3px;
-      left: calc(var(--edge-side) + 3px);
-    }
-
-    &::before {
-      clip-path: polygon(var(--edge-side) 0, 100% 0, 100% 100%, 0 100%);
+      @apply right-0 left-px;
     }
   }
 }
 
-/* Grainy old paper, browned at its edges, and darker where it curves down into the spine,
-   with a faint crease that marks where the two pages meet */
+/* Around the open page and not in it, so that they stay still if the page scrolls */
+.book-pages::after,
+.book-leaf-side::after {
+  inset: 6px 4px calc(var(--stack-height) + 4px);
+  /* The gold is too light for parchment */
+  filter: brightness(0.62);
+}
+
+.book-pages::after {
+  right: calc(var(--edge-side) + 5px);
+  /* Past the line below the page, which the loose page doesn't have */
+  bottom: calc(var(--stack-height) + 5px);
+}
+
+.book-half-left .book-pages::after {
+  right: 4px;
+  left: calc(var(--edge-side) + 5px);
+}
+
+/* Plain laid paper, dark where it dips into the spine */
 .book-page {
-  --spine: right;
+  --away: right;
   --paper-position: 0 0;
-  @apply relative flex h-full flex-col overflow-y-auto rounded-r-xs p-8 md:p-10;
+  @apply relative flex h-full flex-col overflow-y-auto p-8 md:px-12 md:pt-20 md:pb-10;
   background:
     linear-gradient(
-      to var(--spine),
-      rgb(60 38 8 / 58%) 1px,
-      rgb(70 45 10 / 45%) 3px,
-      rgb(70 45 10 / 14%) 7%,
-      transparent 22%
+      to var(--away),
+      rgb(50 40 25 / 45%),
+      rgb(50 40 25 / 20%) 3%,
+      rgb(50 40 25 / 6%) 8%,
+      transparent 13%
     ),
     url("/paper.svg") var(--paper-position),
     var(--parchment);
-  box-shadow:
-    0 0 3px rgb(70 45 10 / 60%),
-    inset 0 0 3rem rgb(120 78 20 / 16%);
 
   :is(.book-half-left, .book-leaf-front) & {
-    --spine: left;
+    --away: left;
     /* So that the two pages don't have the same marks */
     --paper-position: 210px 290px;
-    @apply rounded-l-xs rounded-r-none;
   }
 }
 
 /* A loose page, exactly over the left one */
 .book-leaf {
-  /* The cover's margin, and the page edges from .book-pages */
-  @apply pointer-events-none absolute top-4 right-full bottom-[25px] w-[calc(100%-30px)] md:right-1/2 md:w-[calc(50%-30px)];
-  transform: translateZ(2px);
+  /* The cover's margin, the pages' edges and the line around the page */
+  --leaf-margin: calc(var(--cover-margin) + var(--edge-side) + 1px);
+  @apply pointer-events-none absolute right-full w-[calc(100%-var(--leaf-margin))] md:right-1/2 md:w-[calc(50%-var(--leaf-margin))];
+  top: var(--cover-margin);
+  bottom: calc(var(--cover-margin) + 1px);
+  transform: translateZ(2px) rotateY(0deg);
   transform-origin: right;
   transform-style: preserve-3d;
 }
 
 .book-leaf-side {
-  @apply absolute inset-0 overflow-clip;
+  @apply absolute inset-0;
   backface-visibility: hidden;
-
-  &::after {
-    @apply inset-[3px];
-    /* As on .book-pages */
-    filter: brightness(0.62);
-  }
 }
 
 .book-leaf-back {
   transform: rotateY(180deg);
 }
 
-/* The logo or a chapter, with a small branch growing out of each side */
-.book-brand,
+/* A chapter, with a small branch growing out of each side */
 .book-chapter {
   &::before,
   &::after {
@@ -448,25 +576,43 @@
   }
 }
 
-.book-brand {
-  @apply flex w-full max-w-88 items-center gap-1.5;
+/* The crescent from around the Admin's photo. It is stamped on the cover and printed on
+   the title page. */
+.book-crescent {
+  @apply block size-8 shrink-0 fill-current text-brand;
+}
+
+/* The title page, in ink */
+.book-title-page {
+  --brand: var(--midnight);
+  @apply items-center justify-between;
 
   .navbar-logo-image {
-    @apply max-w-none min-w-0 flex-1;
+    @apply max-w-64;
+  }
+
+  .book-crescent {
+    @apply size-5;
   }
 }
 
-/* Stands in for the left page, which phones have no room for */
+/* Stands in for the title page, which phones have no room for */
 .book-phone-logo {
-  @apply mb-6 shrink-0 md:hidden;
+  --brand: var(--midnight);
+  @apply mb-10 max-w-40 shrink-0 md:hidden;
+
+  /* No room on a phone held sideways */
+  @media (max-height: 480px) {
+    @apply hidden;
+  }
 }
 
 .book-title {
-  @apply pr-10 font-small-caps text-3xl font-bold;
+  @apply font-serif text-3xl font-normal;
 }
 
 .book-chapters {
-  @apply mt-6 flex flex-col gap-1;
+  @apply mt-6 flex flex-col border-t border-foreground/25 pt-3;
 }
 
 .book-chapter {
@@ -495,7 +641,7 @@
 }
 
 .book-logout {
-  @apply -mx-3 self-start px-3 text-base font-semibold;
+  @apply -mx-3 self-start px-3 text-base font-normal;
 }
 
 /* The closed book appears, with its pages' edges showing below and to the right, and stays
@@ -529,7 +675,10 @@
   .book,
   .book-half-left,
   .book-block,
+  .book-board,
+  .book-spine,
   .book-edges,
+  .book-half-left .book-thickness,
   .book-leaf {
     transition: transform var(--book-turn) cubic-bezier(0.5, 0, 0.25, 1)
       var(--book-open-delay);
@@ -567,13 +716,26 @@
     transform: translateZ(4px) rotateY(180deg);
   }
 
+  [data-state="closed"] .book-half-left .book-thickness {
+    transform: var(--board-closed);
+  }
+
   [data-state="closed"] .book-block {
     transform: var(--book-block-closed);
   }
 
   /* Out to near the cover's edge, which would hide them */
+  [data-state="closed"] .book-board {
+    transform: translateZ(var(--board-z)) scaleY(1);
+  }
+
+  /* Folded away, as the closed cover is drawn with its spine */
+  [data-state="closed"] .book-spine {
+    transform: translateZ(-24px) scale(0, 1);
+  }
+
   [data-state="closed"] .book-edges {
-    transform: scale(1.025, 1.04);
+    transform: scale(1.011, 1.041);
   }
 
   [data-state="closed"] .book-leaf {
@@ -589,12 +751,24 @@
       transform: translateZ(4px) rotateY(180deg);
     }
 
+    .book-half-left .book-thickness {
+      transform: var(--board-closed);
+    }
+
     .book-block {
       transform: var(--book-block-closed);
     }
 
+    .book-board {
+      transform: translateZ(var(--board-z)) scaleY(1);
+    }
+
+    .book-spine {
+      transform: translateZ(-24px) scale(0, 1);
+    }
+
     .book-edges {
-      transform: scale(1.025, 1.04);
+      transform: scale(1.011, 1.041);
     }
 
     .book-leaf {
@@ -607,6 +781,8 @@
    parts fade and not the whole, as that would flatten it and hide the cover. */
 @media (max-width: 767.98px) {
   .book-half-left .book-board,
+  .book-half-left .book-contents,
+  .book-half-left .book-thickness span,
   .book-leaf-front {
     opacity: 0;
 
