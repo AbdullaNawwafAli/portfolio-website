@@ -20,8 +20,13 @@ interface NavMenuProps {
 }
 
 const pages = [
-  { label: "Home", route: "/", adminRoute: "/admin-home" },
-  { label: "Projects", route: "/projects", adminRoute: "/admin-projects" },
+  { numeral: "I", label: "Home", route: "/", adminRoute: "/admin-home" },
+  {
+    numeral: "II",
+    label: "Projects",
+    route: "/projects",
+    adminRoute: "/admin-projects",
+  },
 ]
 
 /** The site's menu: a panel around the header, revealed from the top of the screen */
@@ -85,7 +90,7 @@ const NavMenu = ({ admin = false }: NavMenuProps) => {
         </SheetHeader>
 
         <nav aria-label="Main">
-          <ul className="flex flex-col gap-1">
+          <ol className="flex flex-col gap-1">
             {pages.map((page, index) => {
               const href = admin ? page.adminRoute : page.route
               return (
@@ -97,13 +102,16 @@ const NavMenu = ({ admin = false }: NavMenuProps) => {
                       aria-current={pathname === href ? "page" : undefined}
                       onClick={close}
                     >
+                      <span className="inline-block w-6" aria-hidden="true">
+                        {page.numeral}.
+                      </span>
                       {page.label}
                     </Link>
                   </Button>
                 </li>
               )
             })}
-          </ul>
+          </ol>
         </nav>
 
         {admin && (
