@@ -1,43 +1,79 @@
-import { relations } from "drizzle-orm"
+import { relations, sql } from "drizzle-orm"
 import {
   boolean,
+  check,
   integer,
   pgEnum,
   pgTable,
   primaryKey,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core"
+import { skillInfoTable } from "./skills"
 
 export const MediaType = pgEnum("mediaType", ["img", "vid"])
 
-export const projectsTable = pgTable("projects", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  name: varchar("name", { length: 255 }).notNull(),
-  description: varchar("description", { length: 1024 }).notNull(),
-  startDate: timestamp("start_date").notNull(),
-  finishDate: timestamp("finish_date"),
-  order: integer().default(0).notNull(),
-  featured: boolean("featured").notNull(),
-})
+export const projectsTable = pgTable(
+  "projects",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 255 }).notNull(),
+    description: varchar("description", { length: 1024 }).notNull(),
+    startDate: timestamp("start_date").notNull(),
+    finishDate: timestamp("finish_date"),
+    liveUrl: varchar("live_url", { length: 2048 }),
+    sourceUrl: varchar("source_url", { length: 2048 }),
+    /** Its place among the Featured Projects, or null when it isn't one */
+    featuredPosition: integer("featured_position").unique(),
+  },
+  (table) => [
+    // Unique as well, so there can never be more than five. Keep in step with
+    // MAX_FEATURED_PROJECTS.
+    check(
+      "projects_featured_position_check",
+      sql`${table.featuredPosition} between 1 and 5`
+    ),
+  ]
+)
 
-export const projectsMediaTable = pgTable("projects_media", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  projectId: uuid("project_id")
-    .notNull()
-    .references(() => projectsTable.id, { onDelete: "cascade" }),
-  cloudinaryId: varchar("cloudinary_id", { length: 255 }).notNull(),
-  type: MediaType("mediaType").default("img").notNull(),
-  description: varchar("description", { length: 255 }).notNull(),
-  alt: varchar("alt_text", { length: 50 }).notNull(),
-  order: integer().default(0).notNull(),
-})
+export const projectsMediaTable = pgTable(
+  "projects_media",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projectsTable.id, { onDelete: "cascade" }),
+    cloudinaryId: varchar("cloudinary_id", { length: 255 }).notNull(),
+    type: MediaType("mediaType").default("img").notNull(),
+    /** An optional caption */
+    description: varchar("description", { length: 255 }),
+    alt: varchar("alt_text", { length: 50 }).notNull(),
+    order: integer().default(0).notNull(),
+    isThumbnail: boolean("is_thumbnail").default(false).notNull(),
+  },
+  (table) => [
+    uniqueIndex("projects_media_one_thumbnail")
+      .on(table.projectId)
+      .where(sql`${table.isThumbnail}`),
+  ]
+)
 
-export const projectsTagsTable = pgTable("projects_tags", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  text: varchar("text", { length: 100 }).notNull(),
-})
+export const projectsTagsTable = pgTable(
+  "projects_tags",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Kept the same as the Skill's name while the Tag is linked to one */
+    text: varchar("text", { length: 255 }).notNull(),
+    skillId: uuid("skill_id")
+      .unique()
+      .references(() => skillInfoTable.id, { onDelete: "set null" }),
+  },
+  (table) => [
+    uniqueIndex("projects_tags_text_unique").on(sql`lower(${table.text})`),
+  ]
+)
 
 export const projectsTagsRelationTable = pgTable(
   "projects_tags_relation_table",
@@ -79,9 +115,13 @@ export const projectsMediaTableRelations = relations(
 
 export const projectsTagTableRelations = relations(
   projectsTagsTable,
-  ({ many }) => {
+  ({ many, one }) => {
     return {
       projectsTagsRelation: many(projectsTagsRelationTable),
+      skill: one(skillInfoTable, {
+        fields: [projectsTagsTable.skillId],
+        references: [skillInfoTable.id],
+      }),
     }
   }
 )

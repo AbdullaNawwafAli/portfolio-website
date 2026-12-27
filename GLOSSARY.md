@@ -49,12 +49,16 @@ _Avoid_: Case study, portfolio item
 An image or video that illustrates one Project, shown in a set order.
 _Avoid_: Asset, file, attachment
 
+**Thumbnail**:
+The one Media item that stands for its Project wherever the Project is listed.
+_Avoid_: Cover, preview
+
 **Tag**:
-A short label that categorises Projects and can be shared between them.
+A short label that categorises Projects and can be shared between them. It can be linked to a Skill, and then takes its name and logo.
 _Avoid_: Category, technology
 
 **Featured Project**:
-A Project chosen to appear on the home page.
+One of up to five Projects chosen to appear on the home page and ahead of all others, in an order set by the Admin.
 _Avoid_: Highlighted, pinned
 
 **Ongoing**:

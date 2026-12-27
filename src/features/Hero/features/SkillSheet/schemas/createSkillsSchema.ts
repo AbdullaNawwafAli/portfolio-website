@@ -7,6 +7,7 @@ export const createSkillsSchema = z.object({
       z
         .object({
           key: z.string(),
+          id: z.union([z.uuid(), z.undefined()]),
           skillName: z.string().min(1, "Skill name is required."),
           skillLogo: z.union([z.instanceof(File), z.undefined()]),
           // Set when the skill already has an uploaded logo

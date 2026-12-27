@@ -5,9 +5,11 @@ export interface ProjectMediaData {
   projectId: string
   cloudinaryId: string
   type: ProjectMediaType
-  description: string
+  /** An optional caption */
+  description: string | null
   alt: string
   order: number
+  isThumbnail: boolean
 }
 
 export interface ProjectData {
@@ -16,23 +18,33 @@ export interface ProjectData {
   description: string
   startDate: Date
   finishDate: Date | null
-  order: number
-  featured: boolean
-  tags?: ProjectTagData[]
-  media?: ProjectMediaData[]
+  liveUrl: string | null
+  sourceUrl: string | null
+  /** From 1, or null when the project isn't featured */
+  featuredPosition: number | null
+  tags: ProjectTagData[]
+  media: ProjectMediaData[]
 }
 
 export interface ProjectTagData {
   id: string
   text: string
+  /** Set while the tag is linked to a skill */
+  skillId: string | null
+  skillLogoCloudinaryId: string | null
 }
 
 export interface ProjectMediaDto {
   cloudinaryId: string
   type: ProjectMediaType
-  description: string
+  description: string | null
   alt: string
-  order?: number
+  isThumbnail: boolean
+}
+
+export interface ProjectTagDto {
+  text: string
+  skillId: string | null
 }
 
 export interface createProjectDataDto {
@@ -40,10 +52,12 @@ export interface createProjectDataDto {
   description: string
   startDate: Date
   finishDate: Date | null
-  order?: number
+  liveUrl: string | null
+  sourceUrl: string | null
   featured: boolean
-  media?: ProjectMediaDto[]
-  tags?: string[]
+  /** In display order */
+  media: ProjectMediaDto[]
+  tags: ProjectTagDto[]
 }
 
 export interface updateProjectDataDto {
@@ -53,4 +67,9 @@ export interface updateProjectDataDto {
 
 export interface deleteProjectDataDto {
   id: string
+}
+
+export interface updateFeaturedDataDto {
+  /** Every featured project, in display order */
+  ids: string[]
 }

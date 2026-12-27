@@ -77,6 +77,9 @@ function Carousel({
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
+      // The arrow keys seek in a video
+      if (event.target instanceof HTMLVideoElement) return
+
       if (event.key === "ArrowLeft") {
         event.preventDefault()
         scrollPrev()

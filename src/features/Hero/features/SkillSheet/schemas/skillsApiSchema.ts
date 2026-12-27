@@ -6,6 +6,7 @@ export const createSkillGroupApiSchema = z.object({
   skills: z
     .array(
       z.object({
+        id: z.uuid().optional(),
         skillName: z.string().min(1).max(255),
         skillLogoCloudinaryId: cloudinaryIdSchema,
       })

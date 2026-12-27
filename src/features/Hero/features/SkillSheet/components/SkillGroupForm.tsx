@@ -23,6 +23,8 @@ import SkillLogoInput from "./SkillLogoInput"
 
 interface SkillFormItem {
   key: string
+  /** Set when the skill already exists */
+  id: string | undefined
   skillName: string
   skillLogo: File | undefined
   skillLogoCloudinaryId: string | undefined
@@ -30,6 +32,7 @@ interface SkillFormItem {
 
 const emptySkill = (): SkillFormItem => ({
   key: crypto.randomUUID(),
+  id: undefined,
   skillName: "",
   skillLogo: undefined,
   skillLogoCloudinaryId: undefined,
@@ -49,6 +52,7 @@ const SkillGroupForm = ({
     skills: entry
       ? entry.skills.map((skill): SkillFormItem => ({
           key: skill.id,
+          id: skill.id,
           skillName: skill.skillName,
           skillLogo: undefined,
           skillLogoCloudinaryId: skill.skillLogoCloudinaryId,
@@ -66,6 +70,7 @@ const SkillGroupForm = ({
       onSave(async () => {
         const skills = await Promise.all(
           value.skills.map(async (skill) => ({
+            id: skill.id,
             skillName: skill.skillName,
             skillLogoCloudinaryId: skill.skillLogo
               ? await uploadLogo(skill.skillLogo)

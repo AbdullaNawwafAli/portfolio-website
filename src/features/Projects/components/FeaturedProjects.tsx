@@ -5,12 +5,13 @@ import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 import ProjectCard from "../features/ProjectCard/ProjectCard"
 import createProjectsQueryOptions from "../hooks/createProjectsQueryOptions"
+import { splitFeatured } from "../utils/featuredProjects"
 
 const FeaturedProjects = () => {
   const { data } = useQuery(
     createProjectsQueryOptions({
       staleTime: 1000 * 60 * 5,
-      select: (projects) => projects.filter((project) => project.featured),
+      select: (projects) => splitFeatured(projects).featured,
     })
   )
 

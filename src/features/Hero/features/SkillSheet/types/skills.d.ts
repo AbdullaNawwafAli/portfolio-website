@@ -12,6 +12,8 @@ export interface Skill {
 }
 
 export interface createSkillDto {
+  /** Set for a skill that already exists, which is then updated */
+  id?: string
   skillName: string
   skillLogoCloudinaryId: string
 }

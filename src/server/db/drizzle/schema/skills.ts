@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm"
-import { pgTable, uuid, varchar } from "drizzle-orm/pg-core"
+import { integer, pgTable, uuid, varchar } from "drizzle-orm/pg-core"
 
 export const skillTypeTable = pgTable("skill_type", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -15,6 +15,7 @@ export const skillInfoTable = pgTable("skill_info", {
     length: 255,
   }).notNull(),
   skillName: varchar("skill_name", { length: 255 }).notNull(),
+  order: integer().default(0).notNull(),
 })
 
 //Relations

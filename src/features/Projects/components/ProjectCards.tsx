@@ -1,26 +1,21 @@
 "use client"
-import { useQuery } from "@tanstack/react-query"
-import { Alert, AlertDescription, AlertTitle } from "@/ui/shadcn/alert"
-import { Button } from "@/ui/shadcn/button"
-import createProjectsQueryOptions from "../hooks/createProjectsQueryOptions"
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@/ui/shadcn/empty"
 import { Skeleton } from "@/ui/shadcn/skeleton"
-import { CircleAlert, Folder } from "lucide-react"
-import Link from "next/link"
+import { useQuery } from "@tanstack/react-query"
+import { Folder } from "lucide-react"
 import ProjectCard from "../features/ProjectCard/ProjectCard"
+import ProjectRow from "../features/ProjectCard/ProjectRow"
+import createProjectsQueryOptions from "../hooks/createProjectsQueryOptions"
+import { splitFeatured } from "../utils/featuredProjects"
+import ProjectsLoadError from "./ProjectsLoadError"
 
-interface ProjectCardsProps {
-  admin?: boolean
-}
-
-const ProjectCards = ({ admin }: ProjectCardsProps) => {
+const ProjectCards = () => {
   const { data, isPending, isError, isFetching, refetch } = useQuery(
     createProjectsQueryOptions({ staleTime: 1000 * 60 * 5 })
   )
@@ -40,24 +35,7 @@ const ProjectCards = ({ admin }: ProjectCardsProps) => {
   }
 
   if (isError) {
-    return (
-      <Alert variant="destructive">
-        <CircleAlert />
-        <AlertTitle>Projects could not be loaded</AlertTitle>
-        <AlertDescription>
-          <p>Check your connection and try again.</p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-2 text-foreground"
-            onClick={() => refetch()}
-            disabled={isFetching}
-          >
-            {isFetching ? "Trying again…" : "Try again"}
-          </Button>
-        </AlertDescription>
-      </Alert>
-    )
+    return <ProjectsLoadError onRetry={refetch} isRetrying={isFetching} />
   }
 
   if (data.length === 0) {
@@ -69,27 +47,48 @@ const ProjectCards = ({ admin }: ProjectCardsProps) => {
           </EmptyMedia>
           <EmptyTitle>No projects yet</EmptyTitle>
           <EmptyDescription>
-            {admin
-              ? "Projects you create will be listed here."
-              : "Projects will appear here once they are published."}
+            Projects will appear here once they are published.
           </EmptyDescription>
         </EmptyHeader>
-        {admin && (
-          <EmptyContent>
-            <Button asChild>
-              <Link href="/admin-projects/new-project">New Project</Link>
-            </Button>
-          </EmptyContent>
-        )}
       </Empty>
     )
   }
 
+  const { featured, others } = splitFeatured(data)
+
+  // With only one kind of project, there is nothing to tell apart
+  if (!featured.length || !others.length) {
+    return (
+      <div className="projects-grid">
+        {data.map((project) => (
+          <ProjectCard data={project} key={project.id} />
+        ))}
+      </div>
+    )
+  }
+
   return (
-    <div className="projects-grid">
-      {data.map((project) => (
-        <ProjectCard data={project} admin={admin} key={project.id} />
-      ))}
+    <div className="flex flex-col gap-16">
+      <section className="flex flex-col gap-6" aria-labelledby="featured">
+        <h2 id="featured" className="projects-heading">
+          Featured
+        </h2>
+        <div className="projects-grid">
+          {featured.map((project) => (
+            <ProjectCard data={project} key={project.id} />
+          ))}
+        </div>
+      </section>
+      <section className="flex flex-col gap-6" aria-labelledby="more-projects">
+        <h2 id="more-projects" className="projects-heading">
+          More projects
+        </h2>
+        <div className="flex flex-col">
+          {others.map((project) => (
+            <ProjectRow data={project} key={project.id} />
+          ))}
+        </div>
+      </section>
     </div>
   )
 }

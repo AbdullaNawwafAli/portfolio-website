@@ -2,7 +2,10 @@ import { describe, expect, test } from "bun:test"
 import { createEducationSchema } from "@/features/Hero/features/EducationSheet/schemas/createEducationSchema"
 import { createWorkSchema } from "@/features/Hero/features/WorkSheet/schemas/createWorkSchema"
 import { createWorkApiSchema } from "@/features/Hero/features/WorkSheet/schemas/workApiSchema"
-import { createProjectApiSchema } from "@/features/Projects/schemas/projectApiSchema"
+import {
+  createProjectApiSchema,
+  updateFeaturedApiSchema,
+} from "@/features/Projects/schemas/projectApiSchema"
 
 const work = {
   companyName: "Acme",
@@ -17,12 +20,19 @@ const project = {
   description: "A site",
   startDate: "2024-01-01T00:00:00.000Z",
   finishDate: "2024-02-01T00:00:00.000Z",
-  order: 0,
+  liveUrl: "https://example.com",
+  sourceUrl: null,
   featured: true,
   media: [
-    { cloudinaryId: "a", type: "img", description: "d", alt: "a", order: 0 },
+    {
+      cloudinaryId: "a",
+      type: "img",
+      description: "",
+      alt: "a",
+      isThumbnail: true,
+    },
   ],
-  tags: ["React"],
+  tags: [{ text: "React", skillId: null }],
 }
 
 describe("finish dates", () => {
@@ -95,10 +105,50 @@ describe("project body", () => {
     expect(parsed.finishDate).toEqual(new Date("2024-02-01T00:00:00.000Z"))
   })
 
+  const isValid = (changes: object) =>
+    createProjectApiSchema.safeParse({ ...project, ...changes }).success
+  const [photo] = project.media
+
   test("needs a Cloudinary id on every media item", () => {
-    const media = [{ type: "img", description: "d", alt: "a", order: 0 }]
-    expect(
-      createProjectApiSchema.safeParse({ ...project, media }).success
-    ).toBe(false)
+    expect(isValid({ media: [{ ...photo, cloudinaryId: undefined }] })).toBe(
+      false
+    )
+  })
+
+  test("needs exactly one thumbnail", () => {
+    expect(isValid({ media: [photo, photo] })).toBe(false)
+    expect(isValid({ media: [{ ...photo, isThumbnail: false }] })).toBe(false)
+    expect(isValid({ media: [photo, { ...photo, isThumbnail: false }] })).toBe(
+      true
+    )
+  })
+
+  test("saves a blank caption as none", () => {
+    const [media] = createProjectApiSchema.parse(project).media
+    expect(media.description).toBeNull()
+  })
+
+  test("only takes web links", () => {
+    expect(isValid({ sourceUrl: "https://github.com/a/b" })).toBe(true)
+    for (const sourceUrl of ["javascript:alert(1)", "example.com", ""]) {
+      expect(isValid({ sourceUrl })).toBe(false)
+    }
+  })
+
+  test("can't finish before it starts", () => {
+    expect(isValid({ finishDate: "2023-01-01T00:00:00.000Z" })).toBe(false)
+  })
+})
+
+describe("featured order", () => {
+  const isValid = (ids: string[]) =>
+    updateFeaturedApiSchema.safeParse({ ids }).success
+  const ids = Array.from({ length: 6 }, () => crypto.randomUUID())
+
+  test("takes up to five different projects", () => {
+    expect(isValid([])).toBe(true)
+    expect(isValid(ids.slice(0, 5))).toBe(true)
+    expect(isValid(ids)).toBe(false)
+    expect(isValid([ids[0], ids[0]])).toBe(false)
   })
 })

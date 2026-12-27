@@ -21,6 +21,7 @@ const routes = {
   education: await import("@/app/api/education/route"),
   skills: await import("@/app/api/skills/route"),
   projects: await import("@/app/api/projects/route"),
+  featured: await import("@/app/api/projects/featured/route"),
   upload: await import("@/app/api/cloudinary/file-upload/route"),
 }
 
@@ -46,7 +47,7 @@ afterEach(() => {
 
 describe("API writes", () => {
   test("covers every write handler", () => {
-    expect(writes).toHaveLength(15)
+    expect(writes).toHaveLength(16)
   })
 
   test.each(writes)("%s returns 401 when signed out", async (_, method, fn) => {

@@ -1,3 +1,4 @@
+import { FEATURED_LIMIT_MESSAGE } from "@/features/Projects/constants/featured"
 import {
   createProjectApiSchema,
   updateProjectApiSchema,
@@ -5,6 +6,7 @@ import {
 import {
   createProjectDb,
   deleteProjectDb,
+  FeaturedLimitError,
   getProjectsDb,
   updateProjectDb,
 } from "@/features/Projects/server/queries/projects"
@@ -13,6 +15,9 @@ import { deleteByIdSchema } from "@/schemas/apiSchemas"
 import { parseBody } from "@/server/api/parseBody"
 import { requireAdmin } from "@/server/api/requireAdmin"
 import { NextResponse } from "next/server"
+
+const featuredLimitReached = () =>
+  NextResponse.json({ message: FEATURED_LIMIT_MESSAGE }, { status: 409 })
 
 export async function GET() {
   try {
@@ -36,7 +41,9 @@ export async function POST(req: Request) {
     const created = await createProjectDb(data)
 
     return NextResponse.json(created, { status: 201 })
-  } catch {
+  } catch (error) {
+    if (error instanceof FeaturedLimitError) return featuredLimitReached()
+
     return NextResponse.json(
       { message: "Error creating project" },
       { status: 500 }
@@ -59,7 +66,9 @@ export async function PUT(req: Request) {
     await deleteCloudinaryFiles(updated.removedFiles)
 
     return NextResponse.json({ message: "Updated project successfully" })
-  } catch {
+  } catch (error) {
+    if (error instanceof FeaturedLimitError) return featuredLimitReached()
+
     return NextResponse.json(
       { message: "Error updating project" },
       { status: 500 }

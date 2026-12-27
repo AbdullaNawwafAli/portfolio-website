@@ -3,6 +3,7 @@ import {
   createProjectDataDto,
   deleteProjectDataDto,
   ProjectData,
+  updateFeaturedDataDto,
   updateProjectDataDto,
 } from "@/features/Projects/types/projectData"
 
@@ -23,7 +24,7 @@ export async function createProjectApi(value: createProjectDataDto) {
   })
 
   if (!res.ok) {
-    throw new Error("Failed to create project")
+    throw await toError(res, "Failed to create project. Please try again.")
   }
 
   return res.json()
@@ -55,7 +56,7 @@ export async function updateProjectApi(value: updateProjectDataDto) {
   })
 
   if (!res.ok) {
-    throw new Error("Failed to update project")
+    throw await toError(res, "Failed to update project. Please try again.")
   }
 
   return res.json()
@@ -73,4 +74,27 @@ export async function deleteProjectApi(value: deleteProjectDataDto) {
   }
 
   return res.json()
+}
+
+/** Features exactly these projects, in this order. */
+export async function updateFeaturedApi(value: updateFeaturedDataDto) {
+  const res = await fetch(apiUrl("/api/projects/featured"), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(value),
+  })
+
+  if (!res.ok) {
+    throw new Error("Failed to save featured projects")
+  }
+
+  return res.json()
+}
+
+/** A conflict explains what the Admin has to change, so its message is kept. */
+async function toError(res: Response, fallback: string) {
+  if (res.status !== 409) return new Error(fallback)
+
+  const body = await res.json().catch(() => null)
+  return new Error(body?.message ?? fallback)
 }

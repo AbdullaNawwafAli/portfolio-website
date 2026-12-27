@@ -1,4 +1,4 @@
-import ProjectCards from "@/features/Projects/components/ProjectCards"
+import AdminProjects from "@/features/Projects/features/AdminProjects/components/AdminProjects"
 import { getQueryClient } from "@/features/TanStackQuery/lib/getQueryClient"
 import createProjectsQueryOptions from "@/features/Projects/hooks/createProjectsQueryOptions"
 import { Button } from "@/ui/shadcn/button"
@@ -26,7 +26,7 @@ const AdminProjectsPage = async () => {
             <Link href={"/admin-projects/new-project"}>New Project</Link>
           </Button>
         </div>
-        <ProjectCards admin />
+        <AdminProjects />
       </PageLayoutWrapper>
     </HydrationBoundary>
   )
