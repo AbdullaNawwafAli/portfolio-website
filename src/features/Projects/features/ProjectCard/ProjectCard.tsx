@@ -1,12 +1,15 @@
-import ProjectTags from "@/features/Projects/components/ProjectTags"
 import { ProjectData } from "@/features/Projects/types/projectData"
 import { formatDateRange } from "@/utils/dateUtils"
+import { romanNumeral } from "@/utils/romanNumeral"
 import Link from "next/link"
 import type { ReactNode } from "react"
+import ProjectCardTags from "./ProjectCardTags"
 import ProjectCover from "./ProjectCover"
 
 interface ProjectCardProps {
   data: ProjectData
+  /** Its place among all the projects, from 1 */
+  number: number
   /** Where the card leads, when that isn't the public page */
   href?: string
   /** Buttons for the Admin, below everything else */
@@ -15,10 +18,22 @@ interface ProjectCardProps {
 
 const ProjectCard = ({
   data,
+  number,
   href = `/projects/${data.id}`,
   actions,
 }: ProjectCardProps) => (
   <article className="project-card group">
+    <div className="project-card-heading">
+      <span className="project-card-number" aria-hidden="true">
+        {romanNumeral(number)}
+      </span>
+      <h3 className="project-card-title">
+        {/* The after element makes the whole card clickable */}
+        <Link href={href} className="outline-none after:absolute after:inset-0">
+          {data.name}
+        </Link>
+      </h3>
+    </div>
     <div className="project-card-cover">
       <ProjectCover
         project={data}
@@ -26,22 +41,12 @@ const ProjectCard = ({
       />
     </div>
     <div className="project-card-body">
-      <div className="flex flex-col gap-1">
-        <h3 className="project-card-title">
-          {/* The after element makes the whole card clickable */}
-          <Link
-            href={href}
-            className="outline-none after:absolute after:inset-0"
-          >
-            {data.name}
-          </Link>
-        </h3>
+      <div className="project-card-details">
+        <ProjectCardTags tags={data.tags} />
         <p className="project-card-meta">
           {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
         </p>
       </div>
-      <p className="project-card-description">{data.description}</p>
-      <ProjectTags tags={data.tags} />
       {actions && <div className="project-card-actions">{actions}</div>}
     </div>
   </article>

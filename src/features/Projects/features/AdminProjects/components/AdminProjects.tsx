@@ -69,7 +69,7 @@ const AdminProjects = () => {
   const featuredIds = featured.map((project) => project.id)
   const isFull = featured.length >= MAX_FEATURED_PROJECTS
 
-  const renderCard = (project: ProjectData) => {
+  const renderCard = (project: ProjectData, number: number) => {
     const index = featuredIds.indexOf(project.id)
     const isFeatured = index >= 0
 
@@ -77,6 +77,7 @@ const AdminProjects = () => {
       <ProjectCard
         key={project.id}
         data={project}
+        number={number}
         href={`/admin-projects/${project.id}`}
         actions={
           <>
@@ -144,7 +145,9 @@ const AdminProjects = () => {
         }
       >
         {featured.length > 0 && (
-          <div className="projects-grid">{featured.map(renderCard)}</div>
+          <div className="projects-grid">
+            {featured.map((project, i) => renderCard(project, i + 1))}
+          </div>
         )}
       </ProjectSection>
       {others.length > 0 && (
@@ -157,7 +160,11 @@ const AdminProjects = () => {
               : "Ongoing first, then the latest finished."
           }
         >
-          <div className="projects-grid">{others.map(renderCard)}</div>
+          <div className="projects-grid">
+            {others.map((project, i) =>
+              renderCard(project, featured.length + i + 1)
+            )}
+          </div>
         </ProjectSection>
       )}
     </div>

@@ -35,8 +35,8 @@ const FeaturedProjects = () => {
         </Button>
       </div>
       <div className="projects-grid">
-        {data.map((project) => (
-          <ProjectCard data={project} key={project.id} />
+        {data.map((project, index) => (
+          <ProjectCard data={project} number={index + 1} key={project.id} />
         ))}
       </div>
     </section>

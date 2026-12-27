@@ -6,25 +6,24 @@
   @apply flex flex-col gap-14;
 }
 
+/* Wider gaps than the page's columns, to keep a name apart from the next card's number */
 .projects-grid {
-  @apply column-grid gap-y-10 lg:grid-cols-4;
+  @apply grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-4;
 }
 
-/* Every card is the same size: four to a row on desktop, two on tablets */
+/* Every card is the same size: four to a row on desktop, two on tablets. Its heading,
+   picture and text share their rows with the cards beside it, so that the pictures
+   stay level when a name wraps. */
 .project-card {
-  @apply relative col-span-full flex min-w-0 flex-col gap-3 md:col-span-5 lg:col-span-1;
+  @apply relative row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0.5;
 }
 
 .project-card-cover {
-  @apply relative h-52 overflow-hidden rounded-md bg-muted lg:aspect-4/3 lg:h-auto;
+  @apply relative h-52 overflow-hidden rounded-none bg-muted lg:aspect-4/3 lg:h-auto;
 
   /* An edge, so that dark screenshots don't fade into the page */
   &::after {
-    @apply pointer-events-none absolute inset-0 rounded-[inherit] border border-foreground/15 transition-colors duration-300 content-[""];
-  }
-
-  .project-card:hover &::after {
-    @apply border-brand;
+    @apply pointer-events-none absolute inset-0 border border-foreground/15 content-[""];
   }
 
   .project-card:has(a:focus-visible) & {
@@ -32,29 +31,59 @@
   }
 }
 
+/* The number on the left and the name on the right, above the picture */
+.project-card-heading {
+  @apply flex min-w-0 justify-between gap-4 self-end;
+  /* Level with the name's last line, and so with the other numbers in the row */
+  align-items: last baseline;
+}
+
+.project-card-number {
+  @apply shrink-0 text-xl leading-tight font-medium text-brand lg:text-lg lg:leading-tight;
+}
+
 .project-card-body {
   @apply flex min-w-0 flex-col gap-2.5;
 }
 
 .project-card-image {
-  @apply size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover:scale-103;
+  @apply size-full object-cover;
 }
 
 .project-card-title {
-  @apply text-xl leading-tight font-semibold text-foreground lg:text-lg lg:leading-tight decoration-1 underline-offset-4 wrap-anywhere group-hover:underline;
+  @apply min-w-0 text-right text-2xl leading-tight font-bold text-brand lg:text-xl lg:leading-tight decoration-1 underline-offset-4 wrap-anywhere group-hover:underline;
+}
+
+/* The tags on the left and the dates on the right, below the picture. In a narrow
+   card, the dates go below the tags. */
+.project-card-details {
+  @apply flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 pt-1;
+}
+
+.project-card-tags {
+  @apply relative flex min-w-0 flex-[1_1_7rem] gap-2 overflow-hidden;
+
+  > li {
+    @apply shrink-0;
+  }
+
+  /* Cut short when even one tag doesn't fit */
+  > li:first-child {
+    @apply min-w-0 shrink;
+  }
+
+  > [data-hidden] {
+    @apply invisible absolute;
+  }
 }
 
 .project-card-meta {
-  @apply text-sm text-muted-foreground tabular-nums;
+  @apply ml-auto shrink-0 font-small-caps text-base leading-snug font-medium tracking-wide text-muted-foreground tabular-nums;
 }
 
-.project-card-description {
-  @apply line-clamp-2 max-w-prose text-pretty;
-}
-
-/* Above the link that covers the whole card */
+/* Above the link that covers the whole card, and level across each row */
 .project-card-actions {
-  @apply relative z-1 flex w-fit max-w-full flex-wrap items-center gap-1;
+  @apply relative z-1 mt-auto flex w-fit max-w-full flex-wrap items-center gap-1;
 }
 
 .project-view {
@@ -75,7 +104,7 @@
 
 /* Tall enough to lead the page, while the controls below stay in view */
 .project-media-frame {
-  @apply flex h-[clamp(15rem,min(62vw,62svh),46rem)] items-center justify-center overflow-hidden rounded-md border bg-muted/30;
+  @apply flex h-[clamp(15rem,min(62vw,62svh),46rem)] items-center justify-center overflow-hidden border bg-muted/30;
 }
 
 .project-media-item {
@@ -96,7 +125,7 @@
 }
 
 .project-media-thumb {
-  @apply relative h-16 w-24 overflow-hidden rounded-sm border border-transparent bg-muted p-0 opacity-60 transition-[opacity,border-color] hover:opacity-100;
+  @apply relative h-16 w-24 overflow-hidden rounded-none border border-transparent bg-muted p-0 opacity-60 transition-[opacity,border-color] hover:opacity-100;
 
   &[aria-current="true"] {
     @apply border-brand opacity-100;
@@ -104,7 +133,7 @@
 }
 
 .project-media-thumb-play {
-  @apply absolute right-1 bottom-1 grid size-6 place-content-center rounded-sm bg-background/80 text-foreground;
+  @apply absolute right-1 bottom-1 grid size-6 place-content-center bg-background/80 text-foreground;
 }
 
 .media-item {
@@ -112,7 +141,7 @@
 }
 
 .media-item-preview {
-  @apply flex aspect-3/2 w-full shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground sm:w-48 sm:self-start;
+  @apply flex aspect-3/2 w-full shrink-0 items-center justify-center overflow-hidden bg-muted text-muted-foreground sm:w-48 sm:self-start;
 
   & img {
     @apply size-full object-cover;

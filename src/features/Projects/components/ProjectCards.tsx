@@ -57,17 +57,27 @@ const ProjectCards = () => {
           id="others"
           title={featured.length > 0 ? "More projects" : "All projects"}
         >
-          <ProjectGrid projects={others} />
+          <ProjectGrid projects={others} firstNumber={featured.length + 1} />
         </ProjectSection>
       )}
     </div>
   )
 }
 
-const ProjectGrid = ({ projects }: { projects: ProjectData[] }) => (
+interface ProjectGridProps {
+  projects: ProjectData[]
+  /** The first card's number, when it carries on from another grid */
+  firstNumber?: number
+}
+
+const ProjectGrid = ({ projects, firstNumber = 1 }: ProjectGridProps) => (
   <div className="projects-grid">
-    {projects.map((project) => (
-      <ProjectCard data={project} key={project.id} />
+    {projects.map((project, index) => (
+      <ProjectCard
+        data={project}
+        number={firstNumber + index}
+        key={project.id}
+      />
     ))}
   </div>
 )

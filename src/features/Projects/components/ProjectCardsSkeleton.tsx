@@ -5,9 +5,12 @@ const ProjectCardsSkeleton = () => (
   <div className="projects-grid">
     {[...Array(MAX_FEATURED_PROJECTS).keys()].map((key) => (
       <div className="project-card" key={key}>
+        <Skeleton className="my-1 ml-auto h-5 w-3/5 rounded-none" />
         <Skeleton className="project-card-cover" />
-        <Skeleton className="h-7 w-3/5" />
-        <Skeleton className="h-5 w-2/5" />
+        <div className="flex justify-between gap-4 pt-1">
+          <Skeleton className="h-6 w-1/4 rounded-none" />
+          <Skeleton className="h-6 w-2/5 rounded-none" />
+        </div>
       </div>
     ))}
   </div>
