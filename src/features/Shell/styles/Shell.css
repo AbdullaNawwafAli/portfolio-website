@@ -200,6 +200,48 @@
   }
 }
 
+/* The button's branch variant: a branch in the button's own colour grows along its bottom,
+   in place of an underline */
+.branch-link {
+  --branch-cut: 100%;
+  --branch-time: 200ms;
+  @apply relative underline-offset-4;
+
+  &::after {
+    @apply pointer-events-none absolute inset-x-0 -bottom-0.75 h-3 bg-current print:hidden forced-colors:hidden;
+    content: "";
+    mask: url("/underline-branch.svg") center / 100% 100% no-repeat;
+    /* Cut back to where it starts */
+    clip-path: inset(0 var(--branch-cut) 0 0);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: clip-path var(--branch-time) cubic-bezier(0.3, 0, 0.2, 1);
+    }
+  }
+
+  &:is(:focus-visible, :active) {
+    @apply branch-link-grown;
+  }
+
+  /* Not on touch screens, where it would stay after a tap */
+  @media (hover: hover) {
+    &:hover {
+      @apply branch-link-grown;
+    }
+  }
+}
+
+@utility branch-link-grown {
+  --branch-cut: 0%;
+  --branch-time: 350ms;
+  @apply forced-colors:underline;
+}
+
+/* Grows from the right, for an arrow that points left */
+.branch-link-reverse::after {
+  scale: -1 1;
+}
+
 .footer-container {
   @apply flex flex-wrap justify-between gap-x-6 gap-y-1 pt-16 text-sm text-muted-foreground;
 }

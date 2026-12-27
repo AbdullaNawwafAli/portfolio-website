@@ -42,8 +42,8 @@ const ProjectPage = async ({ params }: ProjectPageProps) => {
           <PageHeaderTypography>{project.name}</PageHeaderTypography>
           <Button
             asChild
-            variant="link"
-            className="px-0 text-base font-semibold has-[>svg]:px-0"
+            variant="branch"
+            className="branch-link-reverse px-0 text-base font-semibold has-[>svg]:px-0"
           >
             <Link href="/projects">
               <ArrowLeft /> All projects

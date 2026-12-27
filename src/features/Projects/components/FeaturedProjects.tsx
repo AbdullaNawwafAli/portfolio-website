@@ -26,7 +26,7 @@ const FeaturedProjects = () => {
         </h2>
         <Button
           asChild
-          variant="link"
+          variant="branch"
           className="px-0 text-base font-semibold has-[>svg]:px-0"
         >
           <Link href="/projects">
