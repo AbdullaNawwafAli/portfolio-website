@@ -1,5 +1,5 @@
 import { Button } from "@/ui/shadcn/button"
-import { ArrowDown, ArrowUp } from "lucide-react"
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react"
 
 type Direction = "up" | "down"
 
@@ -24,11 +24,20 @@ interface MoveButtonsProps {
   name: string
   index: number
   count: number
+  /** For items that run across the page rather than down it */
+  horizontal?: boolean
   onMove: (to: number, direction: Direction) => void
 }
 
-/** Moves a row up or down a list that the Admin can reorder */
-const MoveButtons = ({ id, name, index, count, onMove }: MoveButtonsProps) => (
+/** Moves an item up or down a list that the Admin can reorder */
+const MoveButtons = ({
+  id,
+  name,
+  index,
+  count,
+  horizontal,
+  onMove,
+}: MoveButtonsProps) => (
   <>
     <Button
       type="button"
@@ -38,9 +47,9 @@ const MoveButtons = ({ id, name, index, count, onMove }: MoveButtonsProps) => (
       className="pointer-coarse:size-11"
       disabled={index === 0}
       onClick={() => onMove(index - 1, "up")}
-      aria-label={`Move ${name} up`}
+      aria-label={`Move ${name} ${horizontal ? "earlier" : "up"}`}
     >
-      <ArrowUp />
+      {horizontal ? <ArrowLeft /> : <ArrowUp />}
     </Button>
     <Button
       type="button"
@@ -50,9 +59,9 @@ const MoveButtons = ({ id, name, index, count, onMove }: MoveButtonsProps) => (
       className="pointer-coarse:size-11"
       disabled={index === count - 1}
       onClick={() => onMove(index + 1, "down")}
-      aria-label={`Move ${name} down`}
+      aria-label={`Move ${name} ${horizontal ? "later" : "down"}`}
     >
-      <ArrowDown />
+      {horizontal ? <ArrowRight /> : <ArrowDown />}
     </Button>
   </>
 )

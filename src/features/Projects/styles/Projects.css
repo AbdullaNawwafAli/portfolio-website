@@ -2,36 +2,38 @@
   @apply flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2;
 }
 
-.projects-heading {
-  @apply text-2xl font-semibold text-foreground;
+.project-sections {
+  @apply flex flex-col gap-14;
 }
 
-/* Rows alternate a wide and a narrow project: 6 + 4 columns, then 4 + 6. One
-   left over at the end gets the whole row. */
 .projects-grid {
-  @apply column-grid gap-y-12;
+  @apply column-grid gap-y-10;
 }
 
+/* Every card is the same size: five to a row on desktop, two on tablets */
 .project-card {
-  @apply relative col-span-full flex min-w-0 flex-col gap-3 md:col-span-4;
-
-  &:nth-child(4n + 1),
-  &:nth-child(4n) {
-    @apply md:col-span-6;
-  }
-
-  &:nth-child(odd):last-child {
-    @apply md:col-span-full;
-
-    /* Taller, because so wide a picture would lose too much of its height */
-    & .project-card-cover {
-      @apply md:h-[clamp(20rem,40vw,36rem)];
-    }
-  }
+  @apply relative col-span-full flex min-w-0 flex-col gap-3 md:col-span-5 lg:col-span-2;
 }
 
 .project-card-cover {
-  @apply h-64 overflow-hidden rounded-md bg-muted md:h-[clamp(16rem,30vw,28rem)];
+  @apply relative h-52 overflow-hidden rounded-md bg-muted lg:aspect-4/3 lg:h-auto;
+
+  /* An edge, so that dark screenshots don't fade into the page */
+  &::after {
+    @apply pointer-events-none absolute inset-0 rounded-[inherit] border border-foreground/15 transition-colors duration-300 content-[""];
+  }
+
+  .project-card:hover &::after {
+    @apply border-brand;
+  }
+
+  .project-card:has(a:focus-visible) & {
+    @apply ring-[3px] ring-ring/50;
+  }
+}
+
+.project-card-body {
+  @apply flex min-w-0 flex-col gap-2.5;
 }
 
 .project-card-image {
@@ -39,23 +41,20 @@
 }
 
 .project-card-title {
-  @apply text-xl font-semibold text-foreground decoration-2 underline-offset-4 wrap-anywhere group-hover:underline;
+  @apply text-xl leading-tight font-semibold text-foreground lg:text-lg lg:leading-tight decoration-1 underline-offset-4 wrap-anywhere group-hover:underline;
 }
 
 .project-card-meta {
   @apply text-sm text-muted-foreground tabular-nums;
 }
 
-.project-row {
-  @apply relative column-grid gap-y-3 border-t py-6 last:pb-0;
+.project-card-description {
+  @apply line-clamp-2 max-w-prose text-pretty;
 }
 
-.project-row-cover {
-  @apply col-span-full aspect-3/2 overflow-hidden rounded-md bg-muted md:col-span-3 lg:col-span-2;
-}
-
-.project-row-info {
-  @apply col-span-full flex min-w-0 flex-col gap-3 md:col-span-7 md:pl-4;
+/* Above the link that covers the whole card */
+.project-card-actions {
+  @apply relative z-1 flex w-fit max-w-full flex-wrap items-center gap-1;
 }
 
 .project-view {
@@ -106,19 +105,6 @@
 
 .project-media-thumb-play {
   @apply absolute right-1 bottom-1 grid size-6 place-content-center rounded-sm bg-background/80 text-foreground;
-}
-
-.admin-project {
-  @apply rounded-none border-0 border-t border-border px-0 py-3 last:border-b;
-
-  /* On a phone, a row of buttons would leave no room for the name */
-  & [data-slot="item-actions"]:has(> :nth-child(2)) {
-    @apply max-sm:basis-full max-sm:justify-end;
-  }
-}
-
-.admin-project-image {
-  @apply h-16 w-24 translate-y-0! self-center! bg-muted;
 }
 
 .media-item {

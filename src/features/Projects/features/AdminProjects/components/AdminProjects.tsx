@@ -1,7 +1,11 @@
 "use client"
+import ProjectCardsSkeleton from "@/features/Projects/components/ProjectCardsSkeleton"
+import ProjectSection from "@/features/Projects/components/ProjectSection"
 import ProjectsLoadError from "@/features/Projects/components/ProjectsLoadError"
 import { MAX_FEATURED_PROJECTS } from "@/features/Projects/constants/featured"
+import ProjectCard from "@/features/Projects/features/ProjectCard/ProjectCard"
 import createProjectsQueryOptions from "@/features/Projects/hooks/createProjectsQueryOptions"
+import type { ProjectData } from "@/features/Projects/types/projectData"
 import { splitFeatured } from "@/features/Projects/utils/featuredProjects"
 import MoveButtons, { focusMoveButton } from "@/ui/MoveButtons"
 import { Button } from "@/ui/shadcn/button"
@@ -13,15 +17,12 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/ui/shadcn/empty"
-import { ItemGroup } from "@/ui/shadcn/item"
-import { Skeleton } from "@/ui/shadcn/skeleton"
 import { moveItem } from "@/utils/moveItem"
 import { useQuery } from "@tanstack/react-query"
-import { Folder, Star, X } from "lucide-react"
+import { Folder, Star, StarOff } from "lucide-react"
 import Link from "next/link"
 import { useLayoutEffect, useRef, useState } from "react"
 import useSaveFeatured from "../hooks/useSaveFeatured"
-import AdminProjectItem from "./AdminProjectItem"
 
 const AdminProjects = () => {
   const { data, isPending, isError, isFetching, refetch } = useQuery(
@@ -30,22 +31,14 @@ const AdminProjects = () => {
   const { mutate: saveFeatured } = useSaveFeatured()
   const [announcement, setAnnouncement] = useState("")
 
-  // The rows only move on a later render, which is when focus can follow
+  // The cards only move on a later render, which is when focus can follow
   const restoreFocus = useRef<(() => void) | null>(null)
   useLayoutEffect(() => {
     restoreFocus.current?.()
     restoreFocus.current = null
   }, [data])
 
-  if (isPending) {
-    return (
-      <div className="flex flex-col gap-4">
-        {[...Array(4).keys()].map((key) => (
-          <Skeleton className="h-20" key={key} />
-        ))}
-      </div>
-    )
-  }
+  if (isPending) return <ProjectCardsSkeleton />
 
   if (isError) {
     return <ProjectsLoadError onRetry={refetch} isRetrying={isFetching} />
@@ -76,29 +69,45 @@ const AdminProjects = () => {
   const featuredIds = featured.map((project) => project.id)
   const isFull = featured.length >= MAX_FEATURED_PROJECTS
 
-  return (
-    <div className="flex flex-col gap-12">
-      <p className="sr-only" role="status">
-        {announcement}
-      </p>
-      <section className="flex flex-col gap-4" aria-labelledby="featured">
-        <div className="flex flex-col gap-1">
-          <h2
-            id="featured"
-            tabIndex={-1}
-            className="projects-heading outline-none"
-          >
-            Featured, {featured.length} of {MAX_FEATURED_PROJECTS}
-          </h2>
-          <p className="text-muted-foreground">
-            Shown first, and on the home page, in this order.
-          </p>
-        </div>
-        {featured.length > 0 ? (
-          <ItemGroup>
-            {featured.map((project, index) => (
-              <AdminProjectItem project={project} key={project.id}>
+  const renderCard = (project: ProjectData) => {
+    const index = featuredIds.indexOf(project.id)
+    const isFeatured = index >= 0
+
+    return (
+      <ProjectCard
+        key={project.id}
+        data={project}
+        href={`/admin-projects/${project.id}`}
+        actions={
+          <>
+            <Button
+              id={featureButtonId(project.id)}
+              variant="outline"
+              size="sm"
+              className="pointer-coarse:h-11"
+              disabled={isFull && !isFeatured}
+              onClick={() => {
+                restoreFocus.current = () =>
+                  document.getElementById(featureButtonId(project.id))?.focus()
+                setAnnouncement(
+                  `${project.name} is ${isFeatured ? "no longer" : "now"} featured`
+                )
+                saveFeatured(
+                  isFeatured
+                    ? featuredIds.filter((id) => id !== project.id)
+                    : [...featuredIds, project.id]
+                )
+              }}
+              aria-label={`${isFeatured ? "Unfeature" : "Feature"} ${project.name}`}
+              aria-describedby={isFeatured ? undefined : "others-description"}
+            >
+              {isFeatured ? <StarOff /> : <Star />}
+              {isFeatured ? "Unfeature" : "Feature"}
+            </Button>
+            {isFeatured && (
+              <div className="flex gap-1">
                 <MoveButtons
+                  horizontal
                   id={project.id}
                   name={project.name}
                   index={index}
@@ -112,67 +121,49 @@ const AdminProjects = () => {
                     saveFeatured(moveItem(featuredIds, index, to))
                   }}
                 />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="pointer-coarse:size-11"
-                  onClick={() => {
-                    restoreFocus.current = () =>
-                      document.getElementById("featured")?.focus()
-                    setAnnouncement(`${project.name} is no longer featured`)
-                    saveFeatured(featuredIds.filter((id) => id !== project.id))
-                  }}
-                  aria-label={`Remove ${project.name} from featured`}
-                >
-                  <X />
-                </Button>
-              </AdminProjectItem>
-            ))}
-          </ItemGroup>
-        ) : (
-          <p className="border-y py-6">
-            Nothing is featured yet. Choose Feature on a project below.
-          </p>
+              </div>
+            )}
+          </>
+        }
+      />
+    )
+  }
+
+  return (
+    <div className="project-sections">
+      <p className="sr-only" role="status">
+        {announcement}
+      </p>
+      <ProjectSection
+        id="featured"
+        title={`Featured, ${featured.length} of ${MAX_FEATURED_PROJECTS}`}
+        description={
+          featured.length > 0
+            ? "Shown first, and on the home page, in this order."
+            : "Nothing is featured yet. Choose Feature on a project below."
+        }
+      >
+        {featured.length > 0 && (
+          <div className="projects-grid">{featured.map(renderCard)}</div>
         )}
-      </section>
+      </ProjectSection>
       {others.length > 0 && (
-        <section className="flex flex-col gap-4" aria-labelledby="others">
-          <div className="flex flex-col gap-1">
-            <h2 id="others" className="projects-heading">
-              Other projects
-            </h2>
-            <p className="text-muted-foreground" id="others-description">
-              {isFull
-                ? `${MAX_FEATURED_PROJECTS} projects are featured. Remove one to feature another.`
-                : "Ongoing first, then the latest finished."}
-            </p>
-          </div>
-          <ItemGroup>
-            {others.map((project) => (
-              <AdminProjectItem project={project} key={project.id}>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="pointer-coarse:h-11"
-                  disabled={isFull}
-                  onClick={() => {
-                    restoreFocus.current = () =>
-                      focusMoveButton(project.id, "up")
-                    setAnnouncement(`${project.name} is now featured`)
-                    saveFeatured([...featuredIds, project.id])
-                  }}
-                  aria-label={`Feature ${project.name}`}
-                  aria-describedby="others-description"
-                >
-                  <Star /> Feature
-                </Button>
-              </AdminProjectItem>
-            ))}
-          </ItemGroup>
-        </section>
+        <ProjectSection
+          id="others"
+          title="More projects"
+          description={
+            isFull
+              ? `${MAX_FEATURED_PROJECTS} projects are featured. Unfeature one to feature another.`
+              : "Ongoing first, then the latest finished."
+          }
+        >
+          <div className="projects-grid">{others.map(renderCard)}</div>
+        </ProjectSection>
       )}
     </div>
   )
 }
+
+const featureButtonId = (id: string) => `${id}-feature`
 
 export default AdminProjects
