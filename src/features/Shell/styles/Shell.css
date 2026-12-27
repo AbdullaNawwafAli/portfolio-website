@@ -187,8 +187,32 @@
   }
 }
 
+/* A small branch grows out of the label when the link is pointed at */
 .menu-link {
-  @apply -mx-1 flex h-12 justify-start px-1 md:-mx-2 md:px-2 text-xl font-semibold aria-[current=page]:text-brand forced-colors:aria-[current=page]:underline;
+  @apply -mx-1 flex h-12 justify-start px-1 text-xl font-semibold hover:bg-transparent aria-[current=page]:text-brand md:-mx-2 md:px-2 dark:hover:bg-transparent forced-colors:aria-[current=page]:underline;
+
+  &::after {
+    @apply h-6 w-12 shrink-0 bg-brand forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none;
+    content: "";
+    mask: url("/branch.svg") center / contain no-repeat;
+    /* Cut back to where it starts */
+    clip-path: inset(0 100% 0 0);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: clip-path 350ms cubic-bezier(0.3, 0, 0.2, 1);
+    }
+  }
+
+  &:focus-visible::after {
+    clip-path: inset(0);
+  }
+
+  /* Not on touch screens, where it would stay after a tap */
+  @media (hover: hover) {
+    &:hover::after {
+      clip-path: inset(0);
+    }
+  }
 }
 
 .footer-container {
