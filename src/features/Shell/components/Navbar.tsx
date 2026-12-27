@@ -1,4 +1,4 @@
-import BookMenu from "@/features/Shell/components/BookMenu"
+import NavMenu from "@/features/Shell/components/NavMenu"
 import Link from "next/link"
 import { ReactNode } from "react"
 
@@ -19,7 +19,7 @@ const Navbar = ({ children, admin = false }: NavBarProps) => (
       </Link>
 
       <div className="navbar-menu">
-        <BookMenu admin={admin} />
+        <NavMenu admin={admin} />
       </div>
     </header>
 
