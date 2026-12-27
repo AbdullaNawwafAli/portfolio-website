@@ -22,32 +22,34 @@ const ProjectCard = ({
   href = `/projects/${data.id}`,
   actions,
 }: ProjectCardProps) => (
-  <article className="project-card group">
-    <div className="project-card-heading">
-      <span className="project-card-number" aria-hidden="true">
-        {romanNumeral(number)}
-      </span>
-      <h3 className="project-card-title">
-        {/* The after element makes the whole card clickable */}
-        <Link href={href} className="outline-none after:absolute after:inset-0">
-          {data.name}
-        </Link>
-      </h3>
-    </div>
-    <div className="project-card-cover">
-      <ProjectCover
-        project={data}
-        sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
-      />
-    </div>
-    <div className="project-card-body">
-      <div className="project-card-details">
-        <ProjectCardTags tags={data.tags} />
-        <p className="project-card-meta">
-          {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
-        </p>
+  <article className="project-card">
+    <div className="project-card-content">
+      <div className="project-card-heading">
+        <span className="project-card-number" aria-hidden="true">
+          {romanNumeral(number)}
+        </span>
+        <h3 className="project-card-title">
+          {/* The after element makes the whole card clickable */}
+          <Link href={href} className="project-card-link">
+            {data.name}
+          </Link>
+        </h3>
       </div>
-      {actions && <div className="project-card-actions">{actions}</div>}
+      <div className="project-card-cover">
+        <ProjectCover
+          project={data}
+          sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
+        />
+      </div>
+      <div className="project-card-body">
+        <div className="project-card-details">
+          <ProjectCardTags tags={data.tags} />
+          <p className="project-card-meta">
+            {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
+          </p>
+        </div>
+        {actions && <div className="project-card-actions">{actions}</div>}
+      </div>
     </div>
   </article>
 )

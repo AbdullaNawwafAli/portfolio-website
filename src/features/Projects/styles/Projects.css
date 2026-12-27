@@ -15,7 +15,74 @@
    picture and text share their rows with the cards beside it, so that the pictures
    stay level when a name wraps. */
 .project-card {
+  --shrink: 1;
+  --branch-reach: 0%;
+  --hover-time: 200ms;
   @apply relative row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0.5;
+
+  /* Branches that grow out of its bottom left and top right corners while it is pointed
+     at. They reach past its edges, inside the gaps between cards, to stay clear of the
+     text. */
+  &::before,
+  &::after {
+    @apply pointer-events-none absolute -bottom-2.5 -left-3 h-16 w-29 bg-brand print:hidden forced-colors:hidden;
+    content: "";
+    mask: url("/card-branch.svg") center / contain no-repeat;
+    /* Cut back to the corner they start from */
+    clip-path: circle(var(--branch-reach) at 8px calc(100% - 8px));
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: clip-path var(--hover-time) cubic-bezier(0.3, 0, 0.2, 1);
+    }
+  }
+
+  &::after {
+    @apply -top-2.5 -right-3 bottom-auto left-auto;
+    scale: -1 -1;
+  }
+
+  /* The skeleton's cards have no link, and stay as they are. A press counts too, so that
+     touch screens respond while the finger is down. */
+  &:has(.project-card-link:is(:focus-visible, :active)) {
+    @apply project-card-held;
+  }
+
+  /* Not on touch screens, where it would stay after a tap */
+  @media (hover: hover) {
+    &:has(.project-card-link):hover {
+      @apply project-card-held;
+    }
+  }
+}
+
+@utility project-card-held {
+  --branch-reach: 130%;
+  --hover-time: 350ms;
+
+  @media (prefers-reduced-motion: no-preference) {
+    --shrink: 0.95;
+  }
+}
+
+/* Shrinks inside the card, which keeps its size so that the pointer stays on it */
+.project-card-content {
+  @apply row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0.5;
+  scale: var(--shrink);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: scale var(--hover-time) cubic-bezier(0.3, 0, 0.2, 1);
+  }
+}
+
+/* The after element makes the whole card clickable. It goes above the picture, and makes
+   up for the shrinking. */
+.project-card-link {
+  @apply outline-none after:absolute after:z-1;
+
+  &::after {
+    content: "";
+    inset: calc((1 - 1 / var(--shrink)) * 50%);
+  }
 }
 
 .project-card-cover {
@@ -39,7 +106,7 @@
 }
 
 .project-card-number {
-  @apply shrink-0 text-xl leading-tight font-medium text-brand lg:text-lg lg:leading-tight;
+  @apply shrink-0 text-xl leading-tight font-medium text-foreground lg:text-lg lg:leading-tight;
 }
 
 .project-card-body {
@@ -51,7 +118,7 @@
 }
 
 .project-card-title {
-  @apply min-w-0 text-right text-2xl leading-tight font-bold text-brand lg:text-xl lg:leading-tight decoration-1 underline-offset-4 wrap-anywhere group-hover:underline;
+  @apply min-w-0 text-right text-2xl leading-tight font-bold text-foreground lg:text-xl lg:leading-tight wrap-anywhere;
 }
 
 /* The tags on the left and the dates on the right, below the picture. In a narrow
