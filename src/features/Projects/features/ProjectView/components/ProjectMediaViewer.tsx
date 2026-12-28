@@ -116,7 +116,7 @@ const MediaCarousel = ({ media }: { media: ProjectMediaData[] }) => {
                       item={item}
                       width={2000}
                       height={1500}
-                      sizes="(min-width: 1024px) 70vw, 100vw"
+                      sizes="(min-width: 1024px) 60vw, 100vw"
                       className="project-media-item"
                       preload={index === startIndex}
                     />
@@ -128,7 +128,7 @@ const MediaCarousel = ({ media }: { media: ProjectMediaData[] }) => {
         </CarouselContent>
         {(hasMany || caption || isImage) && (
           <div className="project-media-bar">
-            <p className="project-media-caption">{caption}</p>
+            {caption && <p className="project-media-caption">{caption}</p>}
             <div className="ml-auto flex shrink-0 items-center gap-2">
               {hasMany && (
                 <p

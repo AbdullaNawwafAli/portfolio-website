@@ -5,19 +5,12 @@ import type { ReactNode } from "react"
 
 interface ProjectHeadingProps {
   project: Pick<ProjectData, "name" | "startDate" | "finishDate">
-  /** A link above the name */
-  backLink?: ReactNode
-  /** Buttons for the Admin */
-  actions?: ReactNode
+  /** On the right, level with the name */
+  actions: ReactNode
 }
 
-const ProjectHeading = ({
-  project,
-  backLink,
-  actions,
-}: ProjectHeadingProps) => (
+const ProjectHeading = ({ project, actions }: ProjectHeadingProps) => (
   <div className="project-heading">
-    {backLink}
     <div className="projects-header">
       <PageHeaderTypography className="text-3xl md:text-5xl lg:text-6xl">
         {project.name}

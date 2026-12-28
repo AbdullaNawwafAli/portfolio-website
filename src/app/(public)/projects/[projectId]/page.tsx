@@ -47,11 +47,11 @@ const ProjectPage = async ({ params }: ProjectPageProps) => {
       <PageLayoutWrapper>
         <ProjectHeading
           project={project}
-          backLink={
+          actions={
             <Button
               asChild
               variant="branch"
-              className="branch-link-reverse w-fit px-0 text-base font-semibold has-[>svg]:px-0"
+              className="branch-link-reverse px-0 text-base font-semibold has-[>svg]:px-0"
             >
               <Link href="/projects">
                 <ArrowLeft /> All projects
