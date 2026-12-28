@@ -2,7 +2,6 @@
 import ProjectTags from "@/features/Projects/components/ProjectTags"
 import createProjectByIdQueryOption from "@/features/Projects/hooks/createProjectByIdQueryOption"
 import { Button } from "@/ui/shadcn/button"
-import { formatDateRange } from "@/utils/dateUtils"
 import { useQuery } from "@tanstack/react-query"
 import { CodeXml, ExternalLink } from "lucide-react"
 
@@ -22,31 +21,26 @@ const ProjectInfo = ({ projectId }: ProjectInfoProps) => {
 
   return (
     <div className="project-view-info">
+      {(data.liveUrl || data.sourceUrl) && (
+        <div className="project-view-links">
+          {data.liveUrl && (
+            <Button asChild className="bio-action project-live-link">
+              <a href={data.liveUrl} target="_blank" rel="noreferrer">
+                <ExternalLink /> Live site
+              </a>
+            </Button>
+          )}
+          {data.sourceUrl && (
+            <Button asChild variant="outline" className="bio-action">
+              <a href={data.sourceUrl} target="_blank" rel="noreferrer">
+                <CodeXml /> Source code
+              </a>
+            </Button>
+          )}
+        </div>
+      )}
       <p className="project-view-description">{data.description}</p>
-      <div className="project-view-details">
-        <p className="text-lg text-muted-foreground tabular-nums">
-          {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
-        </p>
-        {(data.liveUrl || data.sourceUrl) && (
-          <div className="flex flex-wrap gap-2">
-            {data.liveUrl && (
-              <Button asChild className="pointer-coarse:h-11">
-                <a href={data.liveUrl} target="_blank" rel="noreferrer">
-                  <ExternalLink /> Live site
-                </a>
-              </Button>
-            )}
-            {data.sourceUrl && (
-              <Button asChild variant="outline" className="pointer-coarse:h-11">
-                <a href={data.sourceUrl} target="_blank" rel="noreferrer">
-                  <CodeXml /> Source code
-                </a>
-              </Button>
-            )}
-          </div>
-        )}
-        <ProjectTags tags={data.tags} />
-      </div>
+      <ProjectTags tags={data.tags} />
     </div>
   )
 }

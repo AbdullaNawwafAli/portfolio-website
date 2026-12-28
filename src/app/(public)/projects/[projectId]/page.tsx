@@ -1,9 +1,11 @@
+import ProjectHeading from "@/features/Projects/features/ProjectView/components/ProjectHeading"
 import ProjectInfo from "@/features/Projects/features/ProjectView/components/ProjectInfo"
 import ProjectMediaViewer from "@/features/Projects/features/ProjectView/components/ProjectMediaViewer"
+import ProjectPager from "@/features/Projects/features/ProjectView/components/ProjectPager"
 import createProjectByIdQueryOption from "@/features/Projects/hooks/createProjectByIdQueryOption"
+import createProjectsQueryOptions from "@/features/Projects/hooks/createProjectsQueryOptions"
 import { getQueryClient } from "@/features/TanStackQuery/lib/getQueryClient"
 import { Button } from "@/ui/shadcn/button"
-import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 import { ArrowLeft } from "lucide-react"
@@ -35,25 +37,33 @@ const ProjectPage = async ({ params }: ProjectPageProps) => {
   )
   if (!project) notFound()
 
+  // For the links to the other projects, which are left out if this fails
+  await queryClient.prefetchQuery(
+    createProjectsQueryOptions({ staleTime: 1000 * 60 * 5 })
+  )
+
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <PageLayoutWrapper>
-        <div className="projects-header">
-          <PageHeaderTypography>{project.name}</PageHeaderTypography>
-          <Button
-            asChild
-            variant="branch"
-            className="branch-link-reverse px-0 text-base font-semibold has-[>svg]:px-0"
-          >
-            <Link href="/projects">
-              <ArrowLeft /> All projects
-            </Link>
-          </Button>
-        </div>
+        <ProjectHeading
+          project={project}
+          backLink={
+            <Button
+              asChild
+              variant="branch"
+              className="branch-link-reverse w-fit px-0 text-base font-semibold has-[>svg]:px-0"
+            >
+              <Link href="/projects">
+                <ArrowLeft /> All projects
+              </Link>
+            </Button>
+          }
+        />
         <div className="project-view">
           <ProjectMediaViewer projectId={projectId} />
           <ProjectInfo projectId={projectId} />
         </div>
+        <ProjectPager projectId={projectId} basePath="/projects" />
       </PageLayoutWrapper>
     </HydrationBoundary>
   )

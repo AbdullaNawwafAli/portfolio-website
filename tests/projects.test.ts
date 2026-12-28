@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { ProjectData } from "@/features/Projects/types/projectData"
 import { withFeatured } from "@/features/Projects/utils/featuredProjects"
+import { getNeighbours } from "@/features/Projects/utils/getNeighbours"
 import { addMedia, removeMedia } from "@/features/Projects/utils/projectMedia"
 import { moveItem } from "@/utils/moveItem"
 import { romanNumeral } from "@/utils/romanNumeral"
@@ -48,6 +49,14 @@ test("shows a new featured order the way the database sorts it", () => {
   const two = withFeatured(projects, ["recent", "old"])
   expect(ids(two).slice(0, 2)).toEqual(["recent", "old"])
   expect(two.map((p) => p.featuredPosition)).toEqual([1, 2, null, null])
+})
+
+test("finds the projects on either side", () => {
+  const [a, b, c] = [{ id: "a" }, { id: "b" }, { id: "c" }]
+  expect(getNeighbours([a, b, c], "b")).toEqual({ previous: a, next: c })
+  expect(getNeighbours([a, b, c], "a")).toEqual({ next: b })
+  expect(getNeighbours([a, b, c], "c")).toEqual({ previous: b })
+  expect(getNeighbours([a, b, c], "gone")).toEqual({})
 })
 
 test("moves an item either way", () => {
