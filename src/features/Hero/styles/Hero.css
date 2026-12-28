@@ -21,8 +21,44 @@
     32%,
     var(--intro-height) - 2 * var(--intro-padding)
   );
-  @apply flex w-full flex-col justify-center gap-10 md:gap-14;
+  @apply relative flex w-full flex-col justify-center gap-8 md:gap-10;
   padding-block: var(--intro-padding);
+}
+
+/* The branches that project cards show while they are pointed at, but larger and always
+   out, at the hero's top left and bottom right corners. They run right along the top and
+   bottom of the content, and up its sides in the padding of .content, clear of the text. */
+.intro-container::before,
+.intro-container::after {
+  @apply pointer-events-none absolute h-16 w-29 bg-brand md:h-28 md:w-50.75 print:hidden forced-colors:hidden;
+  content: "";
+  mask: url("/card-branch.svg") center / contain no-repeat;
+
+  /* Grow once from the corner they start from, as the page loads */
+  @media (prefers-reduced-motion: no-preference) {
+    animation: intro-branch-grow 700ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
+  }
+}
+
+.intro-container::before {
+  @apply top-16 -left-4 md:top-13 md:-left-7;
+  scale: 1 -1;
+}
+
+.intro-container::after {
+  @apply -right-4 bottom-16 md:-right-7 md:bottom-13;
+  scale: -1 1;
+}
+
+/* The corner is at 8 56 in the 116 by 64 image */
+@keyframes intro-branch-grow {
+  from {
+    clip-path: circle(0% at 6.9% 87.5%);
+  }
+
+  to {
+    clip-path: circle(130% at 6.9% 87.5%);
+  }
 }
 
 .intro-main {
@@ -64,8 +100,10 @@
   @apply mt-6 -ml-3 flex flex-wrap gap-1;
 }
 
+/* A silver branch grows around the icon while it is pointed at */
 .intro-link {
-  @apply size-12 rounded-full [&_svg:not([class*='size-'])]:size-6;
+  --icon-branch-color: var(--silver);
+  @apply icon-branch size-12 rounded-full [&_svg:not([class*='size-'])]:size-6;
 }
 
 /* The photo sits inside a crescent, which sets the overall size */
@@ -116,8 +154,7 @@
   }
 }
 
-/* Divides the description from the buttons. The images are those on the edges
-   of the page, in Shell.css. */
+/* Divides the description from the buttons */
 .intro-ornament {
   @apply h-7 w-full;
   background: url("/cover-middle-bottom.svg") center / contain no-repeat;

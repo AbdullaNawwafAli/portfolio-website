@@ -5,17 +5,6 @@
   background: url("/stars.svg");
 }
 
-/* Gold branches in the page's four corners, behind the content and sized to fit in the
-   padding of .content. Their gold is a copy of --gold, which an image file can't read. */
-.content::after {
-  @apply pointer-events-none absolute inset-0.5 -z-1 opacity-75 print:hidden forced-colors:hidden;
-  content: "";
-  /* Draws only the corners of the image */
-  border: solid transparent;
-  border-width: 110px 140px;
-  border-image: url("/cover-corners.svg") 220 280;
-}
-
 .navbar-container {
   @apply column-grid items-center;
 }
@@ -33,8 +22,8 @@
   @apply pointer-events-none absolute inset-0 -z-1 bg-background print:hidden;
   clip-path: inset(0);
 
-  /* Clear at the top of the page, to show the gold corners behind it, and filled once
-     content scrolls under it. Browsers without this always have the fill. */
+  /* Clear at the top of the page, and filled once content scrolls under it. Browsers
+     without this always have the fill. */
   @supports (animation-timeline: scroll()) {
     opacity: 0;
     animation: header-fill linear both;
@@ -69,10 +58,60 @@
   @apply col-span-2 flex items-center justify-end md:col-span-7 lg:col-span-8;
 }
 
+/* How far round the icon the branch below has grown. Registered so that it can be
+   animated; without that, the branch appears at once. */
+@property --ring-reach {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* For icon buttons: a branch grows around the icon while it is pointed at, in place of a
+   filled background. It is gold unless --icon-branch-color says otherwise. */
+@utility icon-branch {
+  @apply relative hover:bg-transparent hover:text-foreground dark:hover:bg-transparent;
+
+  &::before {
+    --ring-reach: 0deg;
+    @apply pointer-events-none absolute top-1/2 left-1/2 size-14 -translate-1/2 print:hidden forced-colors:hidden;
+    content: "";
+    background: var(--icon-branch-color, var(--brand));
+    /* The branch, and a wedge that opens clockwise from where it starts */
+    mask:
+      url("/icon-branch.svg") center / contain no-repeat,
+      conic-gradient(
+        from 180deg,
+        #000 var(--ring-reach),
+        transparent var(--ring-reach)
+      );
+    mask-composite: intersect;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: --ring-reach 200ms cubic-bezier(0.3, 0, 0.2, 1);
+    }
+  }
+
+  &:is(:focus-visible, :active)::before {
+    @apply icon-branch-grown;
+  }
+
+  /* Not on touch screens, where it would stay after a tap */
+  @media (hover: hover) {
+    &:hover::before {
+      @apply icon-branch-grown;
+    }
+  }
+}
+
+@utility icon-branch-grown {
+  --ring-reach: 360deg;
+  transition-duration: 450ms;
+}
+
 /* As tall as the logo's row, which the hero's height allows for. The ::after makes
    it easier to tap without making it taller. */
 .menu-toggle {
-  @apply relative -mr-1 text-brand after:absolute after:-inset-1 hover:bg-transparent hover:text-foreground dark:hover:bg-transparent;
+  @apply icon-branch -mr-1 rounded-full text-brand after:absolute after:-inset-1;
 }
 
 /* Lucide's menu icon: its outer lines turn into an X while the menu is open */
