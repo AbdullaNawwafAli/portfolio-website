@@ -154,13 +154,13 @@
   }
 }
 
-/* Floats around the page's header, with a gap at the top and sides. The gap, border and
-   padding add up to the padding of .content, so that its logo and close button cover the
-   header's. The page keeps its place when its scrollbar is hidden, and so does this. */
+/* Floats around the page's header, with a small gap at the top and sides. The gap, border
+   and padding add up to the padding of .content, so that its logo and close button cover
+   the header's. The page keeps its place when its scrollbar is hidden, and so does this. */
 .menu-panel {
-  --gap: --spacing(3);
+  --gap: --spacing(1);
   --page-padding: --spacing(5);
-  @apply gap-6 overflow-x-hidden overflow-y-auto border pb-6;
+  @apply gap-10 overflow-x-hidden overflow-y-auto border pb-12;
   top: var(--gap);
   right: calc(var(--gap) + var(--removed-body-scroll-bar-size, 0px));
   left: var(--gap);
@@ -213,7 +213,7 @@
 
 /* A small branch grows out of the label when the link is pointed at */
 .menu-link {
-  @apply -mx-1 flex h-12 justify-start px-1 text-xl font-semibold hover:bg-transparent aria-[current=page]:text-brand md:-mx-2 md:px-2 dark:hover:bg-transparent forced-colors:aria-[current=page]:underline;
+  @apply -mx-1 flex h-14 justify-start px-1 text-xl font-semibold hover:bg-transparent aria-[current=page]:text-brand md:-mx-2 md:px-2 dark:hover:bg-transparent forced-colors:aria-[current=page]:underline;
 
   &::after {
     @apply h-6 w-12 shrink-0 bg-brand forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none;
