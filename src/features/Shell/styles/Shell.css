@@ -284,3 +284,62 @@
 .footer-container {
   @apply flex flex-wrap justify-between gap-x-6 gap-y-1 pt-16 text-sm text-muted-foreground;
 }
+
+/* A tint over the whole page, the header and an open menu included, while the next page
+   loads. The page stays visible through it, but can't be clicked. */
+.page-loader {
+  @apply fixed inset-0 z-60 flex items-center justify-center bg-background/80 px-5 print:hidden forced-colors:bg-[Canvas];
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: page-loader-tint 150ms linear;
+  }
+}
+
+@keyframes page-loader-tint {
+  from {
+    opacity: 0;
+  }
+}
+
+.page-loader-mark {
+  @apply flex w-full max-w-80 flex-col gap-4 md:max-w-md;
+}
+
+/* Used as masks so that they take the brand colour */
+.page-loader-logo,
+.page-loader-branch {
+  @apply block w-full bg-brand forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none;
+}
+
+.page-loader-logo {
+  @apply aspect-[271/44];
+  mask: url("/navBarSVG.svg") center / contain no-repeat;
+}
+
+.page-loader-branch {
+  @apply aspect-[116/25];
+  mask: url("/underline-branch.svg") center / contain no-repeat;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: page-loader-grow 2.4s infinite;
+  }
+}
+
+/* Grows from the left, holds, fades, and starts again for as long as the page takes */
+@keyframes page-loader-grow {
+  from {
+    clip-path: inset(0 100% 0 0);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  60%,
+  80% {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+
+  to {
+    clip-path: inset(0);
+    opacity: 0;
+  }
+}

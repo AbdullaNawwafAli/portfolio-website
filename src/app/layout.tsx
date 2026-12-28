@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import "./globals.css"
 import { alegreya, alegreyaSC, cinzel } from "@/lib/fonts"
 import QueryProvider from "@/features/TanStackQuery/components/QueryProvider"
+import PageLoader from "@/features/Shell/components/PageLoader"
 import Stars from "@/features/Shell/components/Stars"
 import { Toaster } from "@/ui/shadcn/sonner"
 
@@ -30,6 +31,7 @@ export default function RootLayout({
           <Toaster />
           <Stars />
           <div className="content">{children}</div>
+          <PageLoader />
         </QueryProvider>
       </body>
     </html>
