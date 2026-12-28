@@ -6,6 +6,7 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from "@/ui/shadcn/input-group"
+import { cn } from "@/utils/shadcn"
 
 interface FormInputGroupTextAreaProps extends FormControlProps {
   maxLength?: number
@@ -24,11 +25,10 @@ const FormInputGroupTextArea = ({
           id={field.name}
           name={field.name}
           value={field.state.value}
-          onBlur={field.handleBlur}
           onChange={(e) => field.handleChange(e.target.value)}
           placeholder={props.placeholder}
           rows={6}
-          className="min-h-24 resize-none"
+          className={cn("min-h-24 resize-none", props.className)}
           aria-invalid={isInvalid}
         />
         {maxLength && (

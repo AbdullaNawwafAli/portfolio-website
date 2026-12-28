@@ -197,20 +197,77 @@
   &[aria-current="true"] {
     @apply border-brand opacity-100;
   }
+
+  &[data-invalid] {
+    @apply border-destructive opacity-100;
+  }
 }
 
 .project-media-thumb-play {
   @apply absolute right-1 bottom-1 grid size-6 place-content-center bg-background/80 text-foreground;
 }
 
-.media-item {
-  @apply flex flex-col gap-4 border-t border-input/50 py-5 last:border-b sm:flex-row;
+.project-media-thumb-mark {
+  @apply absolute top-1 grid size-6 place-content-center bg-background/80 text-foreground;
+
+  [data-invalid] > &.right-1 {
+    @apply text-destructive;
+  }
 }
 
-.media-item-preview {
-  @apply flex aspect-3/2 w-full shrink-0 items-center justify-center overflow-hidden bg-muted text-muted-foreground sm:w-48 sm:self-start;
+/* The form is laid out like the project page it makes: the media, then the description
+   beside the details, on the same columns */
+.project-form {
+  @apply flex flex-col gap-10;
 
-  & img {
-    @apply size-full object-cover;
+  /* Keeps what the keyboard moves to clear of the save bar */
+  & :is(a, button, input, textarea) {
+    scroll-margin-bottom: 6rem;
   }
+}
+
+.project-form-columns {
+  @apply column-grid gap-y-8;
+}
+
+.project-form-main {
+  @apply col-span-full min-w-0 lg:col-span-6;
+}
+
+.project-form-side {
+  @apply col-span-full flex min-w-0 flex-col gap-6 lg:col-span-3 lg:col-start-8;
+}
+
+/* Set like the page title it becomes */
+.project-form-name {
+  @apply h-auto py-2 font-heading text-2xl leading-tight font-bold text-brand md:text-4xl;
+  font-variant-ligatures: none;
+}
+
+.project-form-frame {
+  @apply h-[clamp(14rem,min(62vw,50svh),32rem)] data-dropping:border-brand;
+}
+
+/* The strip scrolls, while the button that adds to it stays in view */
+.project-form-strip {
+  @apply mt-3 flex gap-2;
+
+  & > .project-media-strip {
+    @apply mt-0 min-w-0;
+  }
+}
+
+.project-form-drop {
+  @apply relative min-h-[clamp(16rem,40svh,24rem)] rounded-none border border-input bg-muted/30 transition-colors hover:bg-muted/60 data-dropping:border-brand data-dropping:bg-muted data-invalid:border-destructive;
+}
+
+/* Stays at the bottom of the screen, and reaches its edges like the site's header */
+.project-form-bar {
+  @apply sticky bottom-0 z-10 -mx-5 flex justify-end gap-2 border-t bg-background px-5 py-3 md:-mx-7.5 md:px-7.5;
+  padding-bottom: max(--spacing(3), env(safe-area-inset-bottom));
+}
+
+/* Above the save bar, so that a message about a failed save doesn't cover its buttons */
+body:has(.project-form-bar) [data-sonner-toaster][data-y-position="bottom"] {
+  bottom: 5.5rem;
 }

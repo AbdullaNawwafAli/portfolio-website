@@ -1,49 +1,92 @@
 "use client"
 import ProjectMediaImage from "@/features/Projects/components/ProjectMediaImage"
-import { convertToBase64 } from "@/utils/fileUtils"
+import { getVideoPosterUrl, getVideoUrl } from "@/utils/cloudinaryUrls"
+import { cn } from "@/utils/shadcn"
 import { Film, ImageIcon } from "lucide-react"
 import Image from "next/image"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import type { ProjectMediaFormItem } from "./ProjectMediaField"
 
-const ProjectMediaPreview = ({ item }: { item: ProjectMediaFormItem }) => {
-  const [preview, setPreview] = useState<string>()
-  const { file, type, cloudinaryId } = item
+// One link per file, kept until the Admin leaves the site. It only points at the file
+// on their device, so it takes up no memory.
+const fileUrls = new WeakMap<File, string>()
 
-  useEffect(() => {
-    if (!file || type !== "img") return
-    let cancelled = false
-    convertToBase64(file).then(
-      (url) => {
-        if (!cancelled) setPreview(url)
-      },
-      // Without a preview the icon stays, and saving still works
-      () => {}
+function getFileUrl(file: File) {
+  const url = fileUrls.get(file) ?? URL.createObjectURL(file)
+  fileUrls.set(file, url)
+  return url
+}
+
+interface ProjectMediaPreviewProps {
+  item: ProjectMediaFormItem
+  /** Fills the frame, with controls for a video, rather than the strip */
+  large?: boolean
+}
+
+const ProjectMediaPreview = ({ item, large }: ProjectMediaPreviewProps) => {
+  // Some formats can be uploaded but not shown by the browser
+  const [hasFailed, setHasFailed] = useState(false)
+  const { file, type, cloudinaryId } = item
+  const className = large ? "project-media-item" : "size-full object-cover"
+  const alt = large ? item.alt : ""
+
+  if (hasFailed) {
+    const Icon = type === "vid" ? Film : ImageIcon
+    return (
+      <span className="flex size-full min-w-0 items-center justify-center gap-2 px-3 text-sm text-muted-foreground">
+        <Icon className="size-5 shrink-0" />
+        {large && (
+          <span className="truncate">{file?.name ?? "No preview"}</span>
+        )}
+      </span>
     )
-    return () => {
-      cancelled = true
-    }
-  }, [file, type])
+  }
+
+  if (type === "vid" && (large || file)) {
+    return (
+      <video
+        controls={large}
+        muted={!large}
+        playsInline
+        preload={cloudinaryId ? "none" : "metadata"}
+        poster={cloudinaryId && getVideoPosterUrl(cloudinaryId)}
+        src={
+          cloudinaryId ? getVideoUrl(cloudinaryId) : file && getFileUrl(file)
+        }
+        aria-label={alt || undefined}
+        aria-hidden={!large || undefined}
+        className={cn(className, !large && "pointer-events-none")}
+        onError={() => setHasFailed(true)}
+      />
+    )
+  }
+
+  const size = large
+    ? { width: 1500, height: 1000 }
+    : { width: 192, height: 128 }
+
+  if (cloudinaryId) {
+    return (
+      <ProjectMediaImage
+        item={{ cloudinaryId, type, alt }}
+        sizes={large ? "(min-width: 1024px) 60vw, 100vw" : undefined}
+        className={className}
+        {...size}
+      />
+    )
+  }
 
   return (
-    <div className="media-item-preview">
-      {cloudinaryId ? (
-        <ProjectMediaImage
-          item={{ cloudinaryId, type, alt: "" }}
-          width={384}
-          height={256}
-        />
-      ) : preview ? (
-        <Image src={preview} alt="" width={384} height={256} unoptimized />
-      ) : type === "vid" ? (
-        <span className="flex max-w-full items-center gap-2 px-3 text-sm">
-          <Film className="size-4 shrink-0" />
-          <span className="truncate">{file?.name}</span>
-        </span>
-      ) : (
-        <ImageIcon className="size-5" />
-      )}
-    </div>
+    file && (
+      <Image
+        src={getFileUrl(file)}
+        alt={alt}
+        unoptimized
+        className={className}
+        onError={() => setHasFailed(true)}
+        {...size}
+      />
+    )
   )
 }
 

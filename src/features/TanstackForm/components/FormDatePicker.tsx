@@ -7,6 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/ui/shadcn/popover"
 import { Button } from "@/ui/shadcn/button"
 import { X } from "lucide-react"
 import { Calendar } from "@/ui/shadcn/calendar"
+import { cn } from "@/utils/shadcn"
 
 interface FormDatePickerProps extends FormControlProps {
   /** For optional dates: adds a button that empties the field */
@@ -35,8 +36,10 @@ const FormDatePicker = ({
               type="button"
               variant="outline"
               id={field.name}
-              className="flex-1 justify-start font-normal"
-              onBlur={field.handleBlur}
+              className={cn(
+                "flex-1 justify-start font-normal",
+                props.className
+              )}
               aria-invalid={isInvalid}
               disabled={disabled}
             >
@@ -64,6 +67,7 @@ const FormDatePicker = ({
             type="button"
             variant="outline"
             size="icon"
+            className={props.className}
             aria-label={`Clear ${props.label.toLowerCase()}`}
             onClick={() => field.handleChange(undefined)}
           >

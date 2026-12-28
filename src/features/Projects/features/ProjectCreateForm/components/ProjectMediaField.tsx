@@ -15,12 +15,21 @@ import {
   FieldLegend,
   FieldSet,
 } from "@/ui/shadcn/field"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/ui/shadcn/empty"
 import { Input } from "@/ui/shadcn/input"
 import { moveItem } from "@/utils/moveItem"
-import { Plus } from "lucide-react"
-import { type ReactNode, useRef } from "react"
+import { CircleAlert, Images, Plus, Star } from "lucide-react"
+import { type DragEvent, type ReactNode, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { toast } from "sonner"
+import ProjectMediaPreview from "./ProjectMediaPreview"
 
 export interface ProjectMediaFormItem {
   key: string
@@ -43,11 +52,19 @@ export interface MediaItemActions {
 interface ProjectMediaFieldProps {
   items: ProjectMediaFormItem[]
   onChange: (items: ProjectMediaFormItem[]) => void
+  /** The key of the item being edited */
+  selectedKey: string | undefined
+  onSelect: (key: string) => void
   errors?: Array<{ message?: string } | undefined>
+  /** Marks the items that still need alt text, once a save was refused */
+  showMissing: boolean
+  /** The item's fields and buttons */
   renderItem: (index: number, actions: MediaItemActions) => ReactNode
 }
 
 export const altInputId = (key: string) => `media-${key}-alt`
+
+export const isMissingAlt = (item: ProjectMediaFormItem) => !item.alt.trim()
 
 const toFormItem = (file: File): ProjectMediaFormItem => ({
   key: crypto.randomUUID(),
@@ -59,14 +76,21 @@ const toFormItem = (file: File): ProjectMediaFormItem => ({
   isThumbnail: false,
 })
 
+const hasFiles = (e: DragEvent) => e.dataTransfer.types.includes("Files")
+
 const ProjectMediaField = ({
   items,
   onChange,
+  selectedKey,
+  onSelect,
   errors,
+  showMissing,
   renderItem,
 }: ProjectMediaFieldProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [isDropping, setIsDropping] = useState(false)
   const hasErrors = !!errors?.length
+  const selected = items.find((item) => item.key === selectedKey) ?? items[0]
 
   const addFiles = (files: File[]) => {
     const added = files
@@ -77,12 +101,42 @@ const ProjectMediaField = ({
     }
     if (!added.length) return
 
-    flushSync(() => onChange(addMedia(items, added)))
+    flushSync(() => {
+      onChange(addMedia(items, added))
+      onSelect(added[0].key)
+    })
     document.getElementById(altInputId(added[0].key))?.focus()
   }
 
+  const addButtonProps = {
+    id: "add-media",
+    type: "button",
+    variant: "outline",
+    onClick: () => fileInputRef.current?.click(),
+    "aria-invalid": hasErrors,
+    "aria-describedby": hasErrors ? "media-error" : undefined,
+  } as const
+
   return (
-    <FieldSet className="gap-4">
+    <FieldSet
+      className="min-w-0 gap-4"
+      onDragOver={(e) => {
+        if (!hasFiles(e)) return
+        e.preventDefault()
+        setIsDropping(true)
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setIsDropping(false)
+        }
+      }}
+      onDrop={(e) => {
+        if (!hasFiles(e)) return
+        e.preventDefault()
+        setIsDropping(false)
+        addFiles([...e.dataTransfer.files])
+      }}
+    >
       <FieldContent>
         <FieldLegend variant="label" className="mb-0">
           Photos and videos
@@ -92,27 +146,6 @@ const ProjectMediaField = ({
           project everywhere else.
         </FieldDescription>
       </FieldContent>
-
-      {items.length > 0 && (
-        <ul>
-          {items.map((item, index) => (
-            <li key={item.key} className="media-item">
-              {renderItem(index, {
-                onMove: (to, direction) => {
-                  flushSync(() => onChange(moveItem(items, index, to)))
-                  focusMoveButton(item.key, direction)
-                },
-                onRemove: () => {
-                  flushSync(() => onChange(removeMedia(items, index)))
-                  document.getElementById("add-media")?.focus()
-                },
-                onChooseThumbnail: () =>
-                  onChange(chooseThumbnail(items, index)),
-              })}
-            </li>
-          ))}
-        </ul>
-      )}
 
       <Input
         ref={fileInputRef}
@@ -127,20 +160,141 @@ const ProjectMediaField = ({
           addFiles(files)
         }}
       />
-      <Button
-        id="add-media"
-        type="button"
-        variant="outline"
-        className="self-start pointer-coarse:h-11"
-        onClick={() => fileInputRef.current?.click()}
-        aria-invalid={hasErrors}
-        aria-describedby={hasErrors ? "media-error" : undefined}
-      >
-        <Plus /> Add photos or videos
-      </Button>
+
+      {selected ? (
+        <div className="project-form-columns">
+          <div className="project-form-main">
+            <div
+              className="project-media-frame project-form-frame"
+              data-dropping={isDropping || undefined}
+            >
+              <ProjectMediaPreview key={selected.key} item={selected} large />
+            </div>
+            <div className="project-form-strip">
+              <ul className="project-media-strip no-scrollbar">
+                {items.map((item, index) => (
+                  <MediaThumb
+                    key={item.key}
+                    item={item}
+                    index={index}
+                    isSelected={item === selected}
+                    isMissing={showMissing && isMissingAlt(item)}
+                    onSelect={() => onSelect(item.key)}
+                  />
+                ))}
+              </ul>
+              <Button
+                {...addButtonProps}
+                className="my-1 h-16 w-24 shrink-0"
+                aria-label="Add photos or videos"
+              >
+                <Plus /> Add
+              </Button>
+            </div>
+          </div>
+
+          {/* All of them stay on the page, so that none loses its errors */}
+          {items.map((item, index) => (
+            <div
+              key={item.key}
+              className="project-form-side"
+              hidden={item !== selected}
+            >
+              {renderItem(index, {
+                onMove: (to, direction) => {
+                  flushSync(() => onChange(moveItem(items, index, to)))
+                  focusMoveButton(item.key, direction)
+                },
+                onRemove: () => {
+                  const next = removeMedia(items, index)
+                  flushSync(() => {
+                    onChange(next)
+                    const neighbour = next[Math.min(index, next.length - 1)]
+                    if (neighbour) onSelect(neighbour.key)
+                  })
+                  document.getElementById("add-media")?.focus()
+                },
+                onChooseThumbnail: () =>
+                  onChange(chooseThumbnail(items, index)),
+              })}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <Empty
+          className="project-form-drop"
+          data-dropping={isDropping || undefined}
+          data-invalid={hasErrors || undefined}
+        >
+          <EmptyHeader>
+            <EmptyMedia>
+              <Images className="size-8 text-muted-foreground" />
+            </EmptyMedia>
+            <EmptyTitle>Add photos and videos</EmptyTitle>
+            <EmptyDescription>
+              Drop files here, or choose them from your device.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            {/* The after element makes the whole area clickable */}
+            <Button
+              {...addButtonProps}
+              className="after:absolute after:inset-0 pointer-coarse:h-11"
+            >
+              Choose files
+            </Button>
+          </EmptyContent>
+        </Empty>
+      )}
       <FieldError id="media-error" errors={errors} />
     </FieldSet>
   )
 }
+
+interface MediaThumbProps {
+  item: ProjectMediaFormItem
+  index: number
+  isSelected: boolean
+  isMissing: boolean
+  onSelect: () => void
+}
+
+const MediaThumb = ({
+  item,
+  index,
+  isSelected,
+  isMissing,
+  onSelect,
+}: MediaThumbProps) => (
+  <li className="shrink-0">
+    <Button
+      type="button"
+      variant="ghost"
+      className="project-media-thumb"
+      data-invalid={isMissing || undefined}
+      onClick={onSelect}
+      aria-current={isSelected}
+      aria-label={[
+        `Edit ${item.alt.trim() || `item ${index + 1}`}`,
+        item.isThumbnail && "thumbnail",
+        isMissing && "needs alt text",
+      ]
+        .filter(Boolean)
+        .join(", ")}
+    >
+      <ProjectMediaPreview item={item} />
+      {item.isThumbnail && (
+        <span className="project-media-thumb-mark left-1">
+          <Star className="size-3.5 fill-current" />
+        </span>
+      )}
+      {isMissing && (
+        <span className="project-media-thumb-mark right-1">
+          <CircleAlert className="size-3.5" />
+        </span>
+      )}
+    </Button>
+  </li>
+)
 
 export default ProjectMediaField

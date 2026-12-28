@@ -5,6 +5,8 @@ export interface FormControlProps {
   description?: string
   type?: string
   placeholder?: string
+  /** For the control itself, where it takes one */
+  className?: string
 }
 
 export interface FormBaseProps extends FormControlProps {
@@ -23,6 +25,10 @@ import {
   FieldLabel,
 } from "@/ui/shadcn/field"
 
+/**
+ * A field's label, control and error. Controls don't call handleBlur, because it removes
+ * the error of a refused save, and what is below then moves just as it is clicked.
+ */
 const FormBase = ({
   label,
   description,

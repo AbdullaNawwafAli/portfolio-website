@@ -1,7 +1,6 @@
 import ProjectForm from "@/features/Projects/features/ProjectCreateForm/components/ProjectForm"
 import createProjectByIdQueryOption from "@/features/Projects/hooks/createProjectByIdQueryOption"
 import { getQueryClient } from "@/features/TanStackQuery/lib/getQueryClient"
-import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 import { notFound } from "next/navigation"
 
@@ -19,7 +18,6 @@ const EditProjectPage = async ({ params }: EditProjectPageProps) => {
 
   return (
     <PageLayoutWrapper>
-      <PageHeaderTypography>Edit Project</PageHeaderTypography>
       <ProjectForm data={project} />
     </PageLayoutWrapper>
   )

@@ -108,7 +108,7 @@ const ProjectTagsField = ({
             <li key={tag.text} className="max-w-full">
               <Badge
                 variant="secondary"
-                className="max-w-full gap-1.5 border-input py-1 pr-1 text-sm"
+                className="max-w-full gap-1.5 rounded-none border-input py-1 pr-1 text-sm"
               >
                 <SkillLogo cloudinaryId={logoOf(tag.skillId)} />
                 <span className="truncate">{tag.text}</span>
@@ -116,7 +116,7 @@ const ProjectTagsField = ({
                   type="button"
                   variant="ghost"
                   size="icon-xs"
-                  className="rounded-full hover:bg-input/50 pointer-coarse:size-9"
+                  className="hover:bg-input/50 pointer-coarse:size-11"
                   onClick={() => {
                     onChange(tags.filter((other) => other !== tag))
                     addButtonRef.current?.focus()
@@ -199,9 +199,11 @@ const ProjectTagsField = ({
                 </CommandGroup>
               )}
               {canCreate && (
-                <CommandGroup heading="New tag">
+                // Always shown, as the search is compared with its name from one letter ago
+                <CommandGroup heading="New tag" forceMount>
                   <CommandItem
                     value="create-tag"
+                    forceMount
                     keywords={[newTag]}
                     onSelect={() => toggle({ text: newTag, skillId: null })}
                   >

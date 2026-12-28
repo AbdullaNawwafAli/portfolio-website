@@ -1,5 +1,6 @@
 "use client"
 
+import DiscardChangesDialog from "@/features/Hero/features/EntrySheet/components/DiscardChangesDialog"
 import { focusFirstInvalid } from "@/features/Hero/features/EntrySheet/utils/focusFirstInvalid"
 import { MAX_FEATURED_PROJECTS } from "@/features/Projects/constants/featured"
 import { createProjectSchema } from "@/features/Projects/features/ProjectCreateForm/schemas/createProjectSchema"
@@ -19,30 +20,31 @@ import { uploadFileToCloudinaryApi } from "@/services/cloudinary"
 import MoveButtons from "@/ui/MoveButtons"
 import { Badge } from "@/ui/shadcn/badge"
 import { Button } from "@/ui/shadcn/button"
-import { Card, CardContent, CardFooter } from "@/ui/shadcn/card"
 import { Checkbox } from "@/ui/shadcn/checkbox"
 import {
   Field,
   FieldContent,
   FieldDescription,
   FieldError,
-  FieldGroup,
   FieldLabel,
 } from "@/ui/shadcn/field"
 import { Input } from "@/ui/shadcn/input"
+import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
+import { getThumbnail } from "@/features/Projects/utils/projectMedia"
 import { fromUtcDate, toUtcDate } from "@/utils/dateUtils"
 import { convertToBase64 } from "@/utils/fileUtils"
+import { useStore } from "@tanstack/react-form"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Trash } from "lucide-react"
+import { ArrowLeft, Trash } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useRef, useState } from "react"
+import { type MouseEvent, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import ProjectMediaField, {
   altInputId,
+  isMissingAlt,
   type ProjectMediaFormItem,
 } from "./ProjectMediaField"
-import ProjectMediaPreview from "./ProjectMediaPreview"
 import ProjectTagsField from "./ProjectTagsField"
 
 const formId = "project-form"
@@ -130,12 +132,24 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
     })),
   }))
 
+  // The item that is open for editing, and first the one that leads the project page
+  const [selectedMediaKey, setSelectedMediaKey] = useState<string | undefined>(
+    () => getThumbnail(defaultValues.media)?.key
+  )
+
   const form = useAppForm({
     defaultValues,
     validators: { onSubmit: createProjectSchema },
     // Otherwise an error that no longer applies would block saving
     canSubmitWhenInvalid: true,
-    onSubmitInvalid: () => focusFirstInvalid(formId),
+    onSubmitInvalid: ({ value, formApi }) => {
+      // Errors from an earlier try stop the form before it checks what was added since
+      formApi.validateSync("submit")
+      // Only the open item's fields can be seen and take focus
+      const incomplete = value.media.find(isMissingAlt)
+      if (incomplete) setSelectedMediaKey(incomplete.key)
+      focusFirstInvalid(formId)
+    },
     onSubmit: async ({ value }) => {
       try {
         await saveProject({
@@ -159,34 +173,166 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
     },
   })
 
+  const isDirty = useStore(form.store, (state) => !state.isDefaultValue)
+  const wasRefused = useStore(
+    form.store,
+    (state) => state.submissionAttempts > 0
+  )
+
+  useEffect(() => {
+    if (!isDirty) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [isDirty])
+
+  const [isLeaving, setIsLeaving] = useState(false)
+  const leaveLink = useRef<HTMLAnchorElement>(null)
+  const confirmLeaving = (e: MouseEvent<HTMLAnchorElement>) => {
+    // Opening the link in a new tab loses nothing
+    if (!isDirty || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    leaveLink.current = e.currentTarget
+    setIsLeaving(true)
+  }
+
   return (
-    <Card className="w-full max-w-3xl">
+    <>
+      <div className="projects-header">
+        <PageHeaderTypography>
+          {data ? "Edit Project" : "New Project"}
+        </PageHeaderTypography>
+        <Button
+          asChild
+          variant="branch"
+          className="branch-link-reverse px-0 text-base font-semibold has-[>svg]:px-0 pointer-coarse:h-11"
+        >
+          <Link href={returnHref} onClick={confirmLeaving}>
+            <ArrowLeft /> {data ? "Back to project" : "All projects"}
+          </Link>
+        </Button>
+      </div>
+
       <form
         id={formId}
+        className="project-form"
         noValidate
         onSubmit={(e) => {
           e.preventDefault()
           form.handleSubmit()
         }}
       >
-        <CardContent>
-          <FieldGroup>
-            <form.AppField name="name">
-              {(field) => <field.Input label="Name" />}
-            </form.AppField>
+        <form.AppField name="name">
+          {(field) => (
+            <field.Input label="Name" className="project-form-name" />
+          )}
+        </form.AppField>
 
+        {/* Not in array mode, which misses changes that keep the length */}
+        <form.Field name="media">
+          {(field) => (
+            <ProjectMediaField
+              items={field.state.value}
+              onChange={field.handleChange}
+              selectedKey={selectedMediaKey}
+              onSelect={setSelectedMediaKey}
+              errors={field.state.meta.errors}
+              showMissing={wasRefused}
+              renderItem={(index, actions) => {
+                const item = field.state.value[index]
+                const name = item.alt.trim() || `item ${index + 1}`
+
+                return (
+                  <>
+                    <form.Field name={`media[${index}].alt`}>
+                      {(alt) => (
+                        <MediaTextInput
+                          id={altInputId(item.key)}
+                          label="Alt text"
+                          placeholder="What it shows"
+                          maxLength={50}
+                          value={alt.state.value}
+                          onChange={alt.handleChange}
+                          errors={alt.state.meta.errors}
+                        />
+                      )}
+                    </form.Field>
+                    <form.Field name={`media[${index}].description`}>
+                      {(caption) => (
+                        <MediaTextInput
+                          id={`media-${item.key}-caption`}
+                          label="Caption (optional)"
+                          maxLength={255}
+                          value={caption.state.value}
+                          onChange={caption.handleChange}
+                          errors={caption.state.meta.errors}
+                        />
+                      )}
+                    </form.Field>
+                    <div className="flex flex-wrap items-center gap-1">
+                      {item.isThumbnail ? (
+                        <Badge className="mr-auto h-8 rounded-none px-3 text-sm">
+                          Thumbnail
+                        </Badge>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="mr-auto pointer-coarse:h-11"
+                          onClick={actions.onChooseThumbnail}
+                          aria-label={`Use ${name} as thumbnail`}
+                        >
+                          Use as thumbnail
+                        </Button>
+                      )}
+                      <MoveButtons
+                        horizontal
+                        id={item.key}
+                        name={name}
+                        index={index}
+                        count={field.state.value.length}
+                        onMove={actions.onMove}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="pointer-coarse:size-11"
+                        onClick={actions.onRemove}
+                        aria-label={`Remove ${name}`}
+                      >
+                        <Trash />
+                      </Button>
+                    </div>
+                  </>
+                )
+              }}
+            />
+          )}
+        </form.Field>
+
+        <div className="project-form-columns">
+          <div className="project-form-main">
             <form.AppField name="description">
               {(field) => (
                 <field.InputGroupTextArea
                   label="Description"
+                  className="lg:min-h-64"
                   maxLength={1024}
                 />
               )}
             </form.AppField>
-
-            <div className="grid items-start gap-7 sm:grid-cols-2 sm:gap-4">
+          </div>
+          <div className="project-form-side">
+            <div className="grid items-start gap-6 sm:grid-cols-2 sm:gap-4 lg:grid-cols-1 lg:gap-6 xl:grid-cols-2 xl:gap-4">
               <form.AppField name="startDate">
-                {(field) => <field.DatePicker label="Start date" />}
+                {(field) => (
+                  <field.DatePicker
+                    label="Start date"
+                    className="pointer-coarse:h-11"
+                  />
+                )}
               </form.AppField>
               <form.Subscribe selector={(state) => state.values.startDate}>
                 {(startDate) => (
@@ -194,6 +340,7 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
                     {(field) => (
                       <field.DatePicker
                         label="Finish date"
+                        className="pointer-coarse:h-11"
                         placeholder="Present"
                         earliest={startDate}
                         clearable
@@ -204,12 +351,13 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
               </form.Subscribe>
             </div>
 
-            <div className="grid items-start gap-7 sm:grid-cols-2 sm:gap-4">
+            <div className="grid items-start gap-6 sm:grid-cols-2 sm:gap-4 lg:grid-cols-1 lg:gap-6">
               <form.AppField name="liveUrl">
                 {(field) => (
                   <field.Input
                     label="Live site (optional)"
                     type="url"
+                    className="pointer-coarse:h-11"
                     placeholder="https://"
                   />
                 )}
@@ -219,96 +367,12 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
                   <field.Input
                     label="Source code (optional)"
                     type="url"
+                    className="pointer-coarse:h-11"
                     placeholder="https://"
                   />
                 )}
               </form.AppField>
             </div>
-
-            {/* Not in array mode, which misses changes that keep the length */}
-            <form.Field name="media">
-              {(field) => (
-                <ProjectMediaField
-                  items={field.state.value}
-                  onChange={field.handleChange}
-                  errors={field.state.meta.errors}
-                  renderItem={(index, actions) => {
-                    const item = field.state.value[index]
-                    const name = item.alt.trim() || `item ${index + 1}`
-
-                    return (
-                      <>
-                        <ProjectMediaPreview item={item} />
-                        <div className="flex min-w-0 flex-1 flex-col gap-4">
-                          <form.Field name={`media[${index}].alt`}>
-                            {(alt) => (
-                              <MediaTextInput
-                                id={altInputId(item.key)}
-                                label="Alt text"
-                                placeholder="What it shows"
-                                maxLength={50}
-                                value={alt.state.value}
-                                onChange={alt.handleChange}
-                                onBlur={alt.handleBlur}
-                                errors={alt.state.meta.errors}
-                              />
-                            )}
-                          </form.Field>
-                          <form.Field name={`media[${index}].description`}>
-                            {(caption) => (
-                              <MediaTextInput
-                                id={`media-${item.key}-caption`}
-                                label="Caption (optional)"
-                                maxLength={255}
-                                value={caption.state.value}
-                                onChange={caption.handleChange}
-                                onBlur={caption.handleBlur}
-                                errors={caption.state.meta.errors}
-                              />
-                            )}
-                          </form.Field>
-                          <div className="flex flex-wrap items-center gap-1">
-                            {item.isThumbnail ? (
-                              <Badge className="mr-auto h-8 px-3 text-sm">
-                                Thumbnail
-                              </Badge>
-                            ) : (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="mr-auto pointer-coarse:h-11"
-                                onClick={actions.onChooseThumbnail}
-                                aria-label={`Use ${name} as thumbnail`}
-                              >
-                                Use as thumbnail
-                              </Button>
-                            )}
-                            <MoveButtons
-                              id={item.key}
-                              name={name}
-                              index={index}
-                              count={field.state.value.length}
-                              onMove={actions.onMove}
-                            />
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className="pointer-coarse:size-11"
-                              onClick={actions.onRemove}
-                              aria-label={`Remove ${name}`}
-                            >
-                              <Trash />
-                            </Button>
-                          </div>
-                        </div>
-                      </>
-                    )
-                  }}
-                />
-              )}
-            </form.Field>
 
             <form.Field name="tags">
               {(field) => (
@@ -328,6 +392,7 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
                   <Field orientation="horizontal" data-disabled={isDisabled}>
                     <Checkbox
                       id="featured"
+                      className="relative after:absolute after:-inset-3.5"
                       checked={field.state.value}
                       disabled={isDisabled}
                       onBlur={field.handleBlur}
@@ -348,16 +413,19 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
                 )
               }}
             </form.Field>
-          </FieldGroup>
-        </CardContent>
-        <CardFooter className="justify-end gap-2 pt-10">
+          </div>
+        </div>
+
+        <div className="project-form-bar">
           <Button
             variant="outline"
             type="button"
             className="pointer-coarse:h-11"
             asChild
           >
-            <Link href={returnHref}>Cancel</Link>
+            <Link href={returnHref} onClick={confirmLeaving}>
+              Cancel
+            </Link>
           </Button>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
@@ -374,9 +442,16 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
               </Button>
             )}
           </form.Subscribe>
-        </CardFooter>
+        </div>
       </form>
-    </Card>
+
+      <DiscardChangesDialog
+        open={isLeaving}
+        onKeepEditing={() => setIsLeaving(false)}
+        onDiscard={() => router.push(returnHref)}
+        onClosed={() => leaveLink.current?.focus()}
+      />
+    </>
   )
 }
 
@@ -387,7 +462,6 @@ interface MediaTextInputProps {
   maxLength: number
   value: string
   onChange: (value: string) => void
-  onBlur: () => void
   errors: Array<{ message?: string } | undefined>
 }
 

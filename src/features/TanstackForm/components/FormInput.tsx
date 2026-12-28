@@ -13,10 +13,10 @@ const FormInput = (props: FormControlProps) => {
         name={field.name}
         type={props.type || "text"}
         value={field.state.value}
-        onBlur={field.handleBlur}
         onChange={(e) => field.handleChange(e.target.value)}
         aria-invalid={isInvalid}
         placeholder={props.placeholder}
+        className={props.className}
         autoComplete="off"
       />
     </FormBase>
