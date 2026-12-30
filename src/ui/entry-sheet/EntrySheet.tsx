@@ -1,24 +1,8 @@
 "use client"
+import DiscardChangesDialog from "@/ui/DiscardChangesDialog"
+import { useUnsavedChangesWarning } from "@/ui/form/useUnsavedChangesWarning"
 import { Button } from "@/ui/shadcn/button"
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/ui/shadcn/empty"
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/ui/shadcn/sheet"
-import ChevronOrnamentIcon from "@/ui/icons/ChevronOrnamentIcon"
-import CrescentIcon from "@/ui/icons/CrescentIcon"
+import { Sheet, SheetContent, SheetTrigger } from "@/ui/shadcn/sheet"
 import { Skeleton } from "@/ui/shadcn/skeleton"
 import {
   type QueryKey,
@@ -26,38 +10,30 @@ import {
   useQueryClient,
   type UseQueryOptions,
 } from "@tanstack/react-query"
-import { ChevronRight, CircleAlert, type LucideIcon, Plus } from "lucide-react"
-import {
-  type ComponentType,
-  type ReactNode,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react"
+import { ChevronRight } from "lucide-react"
+import { type ComponentType, useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { toast } from "sonner"
-import useDeferredDelete from "./useDeferredDelete"
+import EntryList, { type EntryListProps } from "./EntryList"
+import EntryLoadError from "./EntryLoadError"
+import { FormHeader, ListHeader } from "./EntrySheetHeaders"
+import EntryUndo from "./EntryUndo"
 import type { EntryFormProps } from "./types"
-import DiscardChangesDialog from "@/ui/DiscardChangesDialog"
-import EntryActions from "./EntryActions"
+import useDeferredDelete from "./useDeferredDelete"
 
-interface EntrySheetProps<T extends { id: string }> {
-  title: string
-  /** What one entry is called, in lower case: "work entry" */
-  noun: string
-  /** Shown while there are no entries */
-  Icon: LucideIcon
+interface EntrySheetProps<T extends { id: string }> extends Pick<
+  EntryListProps<T>,
+  | "title"
+  | "noun"
+  | "Icon"
+  | "getName"
+  | "renderCard"
+  | "isOngoing"
+  | "displayMode"
+> {
   queryOptions: UseQueryOptions<T[], Error, T[]> & { queryKey: QueryKey }
   deleteEntry: (id: string) => Promise<unknown>
-  getName: (entry: T) => string
-  /** The actions are left out for visitors */
-  renderCard: (entry: T, actions: ReactNode) => ReactNode
   Form: ComponentType<EntryFormProps<T>>
-  /** For entries with dates: lists them on a timeline, marking the Ongoing ones */
-  isOngoing?: (entry: T) => boolean
-  /** For visitors: nothing can be changed */
-  displayMode?: boolean
 }
 
 type View<T> = { mode: "list" } | { mode: "form"; entry?: T }
@@ -65,7 +41,17 @@ type View<T> = { mode: "list" } | { mode: "form"; entry?: T }
 /** Where leaving the form leads */
 type Destination = "list" | "closed"
 
-/** A sheet listing entries, which the Admin can add, edit and delete */
+/**
+ * A button that opens a sheet of entries, which the Admin can add, edit and
+ * delete. The sheet shows either the list or the form.
+ *
+ * - Changes of view use flushSync, so that what gets focus next is on the page.
+ * - Going back to the list restores its scroll position and focuses the Edit
+ *   button of the entry, or the Add button without one.
+ * - Leaving a form with unsaved changes asks first. Escape goes back one step
+ *   instead of closing the whole sheet.
+ * - Only the form has a description, so the list opts out of aria-describedby.
+ */
 const EntrySheet = <T extends { id: string }>({
   title,
   noun,
@@ -108,17 +94,11 @@ const EntrySheet = <T extends { id: string }>({
   const editedEntry = isForm ? view.entry : undefined
   const hasUnsavedChanges = open && isForm && isDirty
 
-  useEffect(() => {
-    if (!hasUnsavedChanges) return
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
-    window.addEventListener("beforeunload", warn)
-    return () => window.removeEventListener("beforeunload", warn)
-  }, [hasUnsavedChanges])
+  useUnsavedChangesWarning(hasUnsavedChanges)
 
   const findEntry = (id: string) =>
     bodyRef.current?.querySelector<HTMLElement>(`[data-entry-id="${id}"]`)
 
-  /** Focuses an entry's Edit button, or the Add button without an entry */
   const focusInList = (id?: string) => {
     const target =
       (id && findEntry(id)?.querySelector<HTMLElement>("[data-entry-edit]")) ||
@@ -129,7 +109,6 @@ const EntrySheet = <T extends { id: string }>({
   const openForm = (entry?: T) => {
     listScroll.current = bodyRef.current?.scrollTop ?? 0
     lastEditedId.current = entry?.id
-    // Rendered at once, so that there is a field to focus
     flushSync(() => {
       setSavedId(null)
       setIsDirty(false)
@@ -156,7 +135,6 @@ const EntrySheet = <T extends { id: string }>({
     focusInList(lastEditedId.current)
   }
 
-  /** Asks first when there is something to lose */
   const requestLeave = (destination: Destination) => {
     if (isSaving) return
     if (!hasUnsavedChanges) return leaveForm(destination)
@@ -202,85 +180,6 @@ const EntrySheet = <T extends { id: string }>({
     focusInList(entry.id)
   }
 
-  const list = (
-    <>
-      {isPending && <Skeleton className="h-40 shrink-0" />}
-      {isError && (
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <CircleAlert />
-            </EmptyMedia>
-            <EmptyTitle>{title} could not be loaded</EmptyTitle>
-            <EmptyDescription>
-              {displayMode
-                ? "Please refresh the page."
-                : "Check your connection, then try again."}
-            </EmptyDescription>
-          </EmptyHeader>
-          {!displayMode && (
-            <EmptyContent>
-              <Button
-                variant="outline"
-                onClick={() => refetch()}
-                disabled={isFetching}
-              >
-                {isFetching ? "Retrying..." : "Retry"}
-              </Button>
-            </EmptyContent>
-          )}
-        </Empty>
-      )}
-      {entries?.length === 0 && (
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Icon />
-            </EmptyMedia>
-            <EmptyTitle>No {title.toLowerCase()} added yet</EmptyTitle>
-            {!displayMode && (
-              <EmptyDescription>
-                What you add here is shown on your home page.
-              </EmptyDescription>
-            )}
-          </EmptyHeader>
-          {!displayMode && (
-            <EmptyContent>
-              <Button data-entry-add onClick={() => openForm()}>
-                <Plus /> Add your first {noun}
-              </Button>
-            </EmptyContent>
-          )}
-        </Empty>
-      )}
-      {entries && entries.length > 0 && (
-        <ul className="entry-list" data-timeline={isOngoing ? "" : undefined}>
-          {entries.map((entry) => (
-            <li
-              key={entry.id}
-              className="entry-item"
-              data-entry-id={entry.id}
-              data-saved={entry.id === savedId || undefined}
-              data-ongoing={isOngoing?.(entry) || undefined}
-            >
-              {isOngoing && <CrescentIcon className="entry-marker" />}
-              {renderCard(
-                entry,
-                displayMode ? null : (
-                  <EntryActions
-                    name={getName(entry)}
-                    onEdit={() => openForm(entry)}
-                    onDelete={() => handleDelete(entry)}
-                  />
-                )
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
-  )
-
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetTrigger asChild>
@@ -293,68 +192,30 @@ const EntrySheet = <T extends { id: string }>({
         side="right"
         showCloseButton={false}
         className="entry-sheet sm:max-w-xl"
-        // Only the form has a description
         {...(!isForm && { "aria-describedby": undefined })}
         onEscapeKeyDown={(e) => {
           if (!isForm) return
-          // Escape goes back one step instead of closing the whole sheet
           e.preventDefault()
           requestLeave("list")
         }}
       >
         {isForm ? (
-          <SheetHeader className="flex-row items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="-ml-2 text-brand pointer-coarse:-ml-3 pointer-coarse:size-11"
-              onClick={() => requestLeave("list")}
-              disabled={isSaving}
-              aria-label={`Back to ${title.toLowerCase()}`}
-            >
-              <ChevronOrnamentIcon className="size-7 -scale-x-100" />
-            </Button>
-            <SheetTitle className="entry-sheet-title">
-              {editedEntry ? `Edit ${getName(editedEntry)}` : `New ${noun}`}
-            </SheetTitle>
-            <SheetDescription className="sr-only">
-              Fill in the details, then save.
-            </SheetDescription>
-            <Button
-              type="submit"
-              form={formId}
-              size="sm"
-              className="pointer-coarse:h-11"
-              disabled={isSaving}
-            >
-              {isSaving ? "Saving..." : "Save"}
-            </Button>
-          </SheetHeader>
+          <FormHeader
+            listTitle={title}
+            heading={
+              editedEntry ? `Edit ${getName(editedEntry)}` : `New ${noun}`
+            }
+            formId={formId}
+            isSaving={isSaving}
+            onBack={() => requestLeave("list")}
+          />
         ) : (
-          <SheetHeader className="flex-row items-center gap-2">
-            <SheetClose asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="-ml-2 text-brand pointer-coarse:-ml-3 pointer-coarse:size-11"
-                aria-label="Close"
-              >
-                <ChevronOrnamentIcon className="size-7" />
-              </Button>
-            </SheetClose>
-            <SheetTitle className="entry-sheet-title">{title}</SheetTitle>
-            {!displayMode && !!entries?.length && (
-              <Button
-                size="sm"
-                className="ml-auto pointer-coarse:h-11"
-                data-entry-add
-                onClick={() => openForm()}
-                aria-label={`New ${noun}`}
-              >
-                New <Plus />
-              </Button>
-            )}
-          </SheetHeader>
+          <ListHeader
+            title={title}
+            noun={noun}
+            canAdd={!displayMode && !!entries?.length}
+            onAdd={() => openForm()}
+          />
         )}
 
         <div ref={bodyRef} className="hero-sheet-body">
@@ -366,31 +227,42 @@ const EntrySheet = <T extends { id: string }>({
               onSave={handleSave}
             />
           ) : (
-            list
+            <>
+              {isPending && <Skeleton className="h-40 shrink-0" />}
+              {isError && (
+                <EntryLoadError
+                  title={title}
+                  displayMode={displayMode}
+                  isRetrying={isFetching}
+                  onRetry={() => refetch()}
+                />
+              )}
+              {entries && (
+                <EntryList
+                  title={title}
+                  noun={noun}
+                  Icon={Icon}
+                  entries={entries}
+                  savedId={savedId}
+                  getName={getName}
+                  renderCard={renderCard}
+                  isOngoing={isOngoing}
+                  displayMode={displayMode}
+                  onAdd={() => openForm()}
+                  onEdit={openForm}
+                  onDelete={handleDelete}
+                />
+              )}
+            </>
           )}
         </div>
 
         {!displayMode && (
-          // In the sheet because it is modal: a toast outside it can't be used
-          <div role="status" className="entry-undo-region">
-            {undoable && (
-              <div className="entry-undo">
-                <span className="min-w-0 wrap-anywhere">
-                  {getName(undoable)} deleted
-                </span>
-                <Button
-                  ref={undoRef}
-                  variant="outline"
-                  size="sm"
-                  className="pointer-coarse:h-11"
-                  onClick={handleUndo}
-                  aria-label={`Undo deleting ${getName(undoable)}`}
-                >
-                  Undo
-                </Button>
-              </div>
-            )}
-          </div>
+          <EntryUndo
+            name={undoable ? getName(undoable) : undefined}
+            buttonRef={undoRef}
+            onUndo={handleUndo}
+          />
         )}
 
         <DiscardChangesDialog

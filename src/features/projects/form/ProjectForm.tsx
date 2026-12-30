@@ -1,51 +1,36 @@
 "use client"
 
-import DiscardChangesDialog from "@/ui/DiscardChangesDialog"
-import { focusFirstInvalid } from "@/ui/form/focusFirstInvalid"
-import { MAX_FEATURED_PROJECTS } from "@/features/projects/constants"
+import { createProjectApi, updateProjectApi } from "@/features/projects/api"
 import { createProjectSchema } from "@/features/projects/schemas"
-import {
-  createProjectsQueryOptions,
-  createProjectApi,
-  updateProjectApi,
-} from "@/features/projects/api"
-import {
+import type {
   createProjectDataDto,
   ProjectData,
-  ProjectMediaDto,
-  ProjectTagDto,
 } from "@/features/projects/types"
-import { useAppForm } from "@/ui/form/useAppForm"
-import { uploadFileToCloudinaryApi } from "@/services/cloudinary"
-import MoveButtons from "@/ui/MoveButtons"
-import { Badge } from "@/ui/shadcn/badge"
-import { Button } from "@/ui/shadcn/button"
-import { Checkbox } from "@/ui/shadcn/checkbox"
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@/ui/shadcn/field"
-import { Input } from "@/ui/shadcn/input"
-import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
 import { getThumbnail } from "@/features/projects/utils/projectMedia"
-import { fromUtcDate, toUtcDate } from "@/utils/dateUtils"
-import { convertToBase64 } from "@/utils/fileUtils"
+import DiscardChangesDialog from "@/ui/DiscardChangesDialog"
+import { focusFirstInvalid } from "@/ui/form/focusFirstInvalid"
+import { useAppForm } from "@/ui/form/useAppForm"
+import { Button } from "@/ui/shadcn/button"
+import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
+import { toUtcDate } from "@/utils/dateUtils"
 import { useStore } from "@tanstack/react-form"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeft, Trash } from "lucide-react"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { type MouseEvent, useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { toast } from "sonner"
+import FeaturedCheckbox from "./FeaturedCheckbox"
+import MediaItemButtons from "./MediaItemButtons"
+import MediaTextInput from "./MediaTextInput"
+import { toFormValues } from "./projectFormValues"
 import ProjectMediaField, {
   altInputId,
   isMissingAlt,
-  type ProjectMediaFormItem,
 } from "./ProjectMediaField"
 import ProjectTagsField from "./ProjectTagsField"
+import { useLeaveGuard } from "./useLeaveGuard"
+import { useMediaUpload } from "./useMediaUpload"
 
 const formId = "project-form"
 
@@ -54,45 +39,23 @@ interface ProjectFormProps {
   data?: ProjectData
 }
 
+/**
+ * The page for creating or editing a Project.
+ *
+ * - The media item open for editing starts as the thumbnail. A refused save
+ *   opens the first one without alt text, since only the open item's fields can
+ *   be seen and take focus.
+ * - Saving is allowed while there are errors, because one that no longer applies
+ *   would otherwise block it. A refused save is then validated once more, since
+ *   errors from an earlier try hide problems in what was added after it.
+ * - The media field isn't in array mode, which misses changes that keep the length.
+ */
 const ProjectForm = ({ data }: ProjectFormProps) => {
   const router = useRouter()
   const queryClient = useQueryClient()
   const returnHref = data ? `/admin-projects/${data.id}` : "/admin-projects"
 
-  const { data: featuredElsewhere = 0 } = useQuery(
-    createProjectsQueryOptions({
-      select: (projects) =>
-        projects.filter(
-          (project) =>
-            project.featuredPosition !== null && project.id !== data?.id
-        ).length,
-    })
-  )
-  const isFeaturedFull = featuredElsewhere >= MAX_FEATURED_PROJECTS
-
-  // Keeps what was uploaded, so that trying again after a failed save doesn't
-  // upload it twice
-  const uploadedIds = useRef(new Map<string, string>())
-  const uploadMediaItem = async (
-    item: ProjectMediaFormItem
-  ): Promise<ProjectMediaDto> => {
-    let cloudinaryId = item.cloudinaryId ?? uploadedIds.current.get(item.key)
-    if (!cloudinaryId) {
-      const { publicId } = await uploadFileToCloudinaryApi(
-        await convertToBase64(item.file as File),
-        { resource_type: item.type === "vid" ? "video" : "image" }
-      )
-      cloudinaryId = publicId as string
-      uploadedIds.current.set(item.key, cloudinaryId)
-    }
-    return {
-      cloudinaryId,
-      type: item.type,
-      description: item.description,
-      alt: item.alt,
-      isThumbnail: item.isThumbnail,
-    }
-  }
+  const uploadMediaItem = useMediaUpload()
 
   const { mutateAsync: saveProject } = useMutation({
     mutationFn: (value: createProjectDataDto) =>
@@ -109,30 +72,8 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
     },
   })
 
-  const [defaultValues] = useState(() => ({
-    name: data?.name ?? "",
-    description: data?.description ?? "",
-    startDate: data ? fromUtcDate(data.startDate) : undefined,
-    finishDate: data?.finishDate ? fromUtcDate(data.finishDate) : undefined,
-    liveUrl: data?.liveUrl ?? "",
-    sourceUrl: data?.sourceUrl ?? "",
-    featured: !!data?.featuredPosition,
-    media: (data?.media ?? []).map((item): ProjectMediaFormItem => ({
-      key: item.id,
-      file: undefined,
-      cloudinaryId: item.cloudinaryId,
-      type: item.type,
-      description: item.description ?? "",
-      alt: item.alt,
-      isThumbnail: item.isThumbnail,
-    })),
-    tags: (data?.tags ?? []).map(({ text, skillId }): ProjectTagDto => ({
-      text,
-      skillId,
-    })),
-  }))
+  const [defaultValues] = useState(() => toFormValues(data))
 
-  // The item that is open for editing, and first the one that leads the project page
   const [selectedMediaKey, setSelectedMediaKey] = useState<string | undefined>(
     () => getThumbnail(defaultValues.media)?.key
   )
@@ -140,12 +81,9 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
   const form = useAppForm({
     defaultValues,
     validators: { onSubmit: createProjectSchema },
-    // Otherwise an error that no longer applies would block saving
     canSubmitWhenInvalid: true,
     onSubmitInvalid: ({ value, formApi }) => {
-      // Errors from an earlier try stop the form before it checks what was added since
       formApi.validateSync("submit")
-      // Only the open item's fields can be seen and take focus
       const incomplete = value.media.find(isMissingAlt)
       if (incomplete) setSelectedMediaKey(incomplete.key)
       focusFirstInvalid(formId)
@@ -179,22 +117,7 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
     (state) => state.submissionAttempts > 0
   )
 
-  useEffect(() => {
-    if (!isDirty) return
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
-    window.addEventListener("beforeunload", warn)
-    return () => window.removeEventListener("beforeunload", warn)
-  }, [isDirty])
-
-  const [isLeaving, setIsLeaving] = useState(false)
-  const leaveLink = useRef<HTMLAnchorElement>(null)
-  const confirmLeaving = (e: MouseEvent<HTMLAnchorElement>) => {
-    // Opening the link in a new tab loses nothing
-    if (!isDirty || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
-    e.preventDefault()
-    leaveLink.current = e.currentTarget
-    setIsLeaving(true)
-  }
+  const { guardLink, dialogProps } = useLeaveGuard(isDirty)
 
   return (
     <>
@@ -207,7 +130,7 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
           variant="branch"
           className="branch-link-reverse px-0 text-base font-semibold has-[>svg]:px-0 pointer-coarse:h-11"
         >
-          <Link href={returnHref} onClick={confirmLeaving}>
+          <Link href={returnHref} onClick={guardLink}>
             <ArrowLeft /> {data ? "Back to project" : "All projects"}
           </Link>
         </Button>
@@ -228,7 +151,6 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
           )}
         </form.AppField>
 
-        {/* Not in array mode, which misses changes that keep the length */}
         <form.Field name="media">
           {(field) => (
             <ProjectMediaField
@@ -240,7 +162,6 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
               showMissing={wasRefused}
               renderItem={(index, actions) => {
                 const item = field.state.value[index]
-                const name = item.alt.trim() || `item ${index + 1}`
 
                 return (
                   <>
@@ -269,42 +190,12 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
                         />
                       )}
                     </form.Field>
-                    <div className="flex flex-wrap items-center gap-1">
-                      {item.isThumbnail ? (
-                        <Badge className="mr-auto h-8 rounded-none px-3 text-sm">
-                          Thumbnail
-                        </Badge>
-                      ) : (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="mr-auto pointer-coarse:h-11"
-                          onClick={actions.onChooseThumbnail}
-                          aria-label={`Use ${name} as thumbnail`}
-                        >
-                          Use as thumbnail
-                        </Button>
-                      )}
-                      <MoveButtons
-                        horizontal
-                        id={item.key}
-                        name={name}
-                        index={index}
-                        count={field.state.value.length}
-                        onMove={actions.onMove}
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="pointer-coarse:size-11"
-                        onClick={actions.onRemove}
-                        aria-label={`Remove ${name}`}
-                      >
-                        <Trash />
-                      </Button>
-                    </div>
+                    <MediaItemButtons
+                      item={item}
+                      index={index}
+                      count={field.state.value.length}
+                      actions={actions}
+                    />
                   </>
                 )
               }}
@@ -385,33 +276,14 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
             </form.Field>
 
             <form.Field name="featured">
-              {(field) => {
-                const isDisabled = isFeaturedFull && !field.state.value
-
-                return (
-                  <Field orientation="horizontal" data-disabled={isDisabled}>
-                    <Checkbox
-                      id="featured"
-                      className="relative after:absolute after:-inset-3.5"
-                      checked={field.state.value}
-                      disabled={isDisabled}
-                      onBlur={field.handleBlur}
-                      onCheckedChange={(checked) =>
-                        field.handleChange(checked === true)
-                      }
-                      aria-describedby="featured-description"
-                    />
-                    <FieldContent>
-                      <FieldLabel htmlFor="featured">Featured</FieldLabel>
-                      <FieldDescription id="featured-description">
-                        {isDisabled
-                          ? `${MAX_FEATURED_PROJECTS} projects are already featured. Remove one on the projects page first.`
-                          : "Shown first, and on the home page. Change the order on the projects page."}
-                      </FieldDescription>
-                    </FieldContent>
-                  </Field>
-                )
-              }}
+              {(field) => (
+                <FeaturedCheckbox
+                  projectId={data?.id}
+                  checked={field.state.value}
+                  onChange={field.handleChange}
+                  onBlur={field.handleBlur}
+                />
+              )}
             </form.Field>
           </div>
         </div>
@@ -423,7 +295,7 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
             className="pointer-coarse:h-11"
             asChild
           >
-            <Link href={returnHref} onClick={confirmLeaving}>
+            <Link href={returnHref} onClick={guardLink}>
               Cancel
             </Link>
           </Button>
@@ -446,48 +318,10 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
       </form>
 
       <DiscardChangesDialog
-        open={isLeaving}
-        onKeepEditing={() => setIsLeaving(false)}
+        {...dialogProps}
         onDiscard={() => router.push(returnHref)}
-        onClosed={() => leaveLink.current?.focus()}
       />
     </>
-  )
-}
-
-interface MediaTextInputProps {
-  id: string
-  label: string
-  placeholder?: string
-  maxLength: number
-  value: string
-  onChange: (value: string) => void
-  errors: Array<{ message?: string } | undefined>
-}
-
-const MediaTextInput = ({
-  id,
-  label,
-  errors,
-  onChange,
-  ...props
-}: MediaTextInputProps) => {
-  const isInvalid = errors.length > 0
-
-  return (
-    <Field data-invalid={isInvalid} className="gap-1.5">
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Input
-        id={id}
-        className="pointer-coarse:h-11"
-        autoComplete="off"
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={isInvalid}
-        aria-describedby={isInvalid ? `${id}-error` : undefined}
-        {...props}
-      />
-      <FieldError id={`${id}-error`} errors={errors} />
-    </Field>
   )
 }
 
