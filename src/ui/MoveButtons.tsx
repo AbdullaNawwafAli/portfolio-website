@@ -1,13 +1,13 @@
 import { Button } from "@/ui/shadcn/button"
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "lucide-react"
 
-type Direction = "up" | "down"
+export type Direction = "earlier" | "later"
 
 /** The id of a move button, for giving it focus. */
 const buttonId = (id: string, direction: Direction) => `${id}-move-${direction}`
 
 /**
- * Moving a row drops keyboard focus, so call this once it is in its new place.
+ * Moving an item drops keyboard focus, so call this once it is in its new place.
  * At either end of the list, the button for the other direction gets it.
  */
 export function focusMoveButton(id: string, direction: Direction) {
@@ -15,7 +15,8 @@ export function focusMoveButton(id: string, direction: Direction) {
     document.querySelector<HTMLButtonElement>(
       `#${CSS.escape(buttonId(id, d))}:not(:disabled)`
     )
-  const target = find(direction) ?? find(direction === "up" ? "down" : "up")
+  const target =
+    find(direction) ?? find(direction === "earlier" ? "later" : "earlier")
   target?.focus()
 }
 
@@ -25,44 +26,35 @@ interface MoveButtonsProps {
   name: string
   index: number
   count: number
-  /** For items that run across the page rather than down it */
-  horizontal?: boolean
   onMove: (to: number, direction: Direction) => void
 }
 
-/** Moves an item up or down a list that the Admin can reorder */
-const MoveButtons = ({
-  id,
-  name,
-  index,
-  count,
-  horizontal,
-  onMove,
-}: MoveButtonsProps) => (
+/** Moves an item along a list that the Admin can reorder */
+const MoveButtons = ({ id, name, index, count, onMove }: MoveButtonsProps) => (
   <>
     <Button
       type="button"
-      id={buttonId(id, "up")}
+      id={buttonId(id, "earlier")}
       variant="ghost"
       size="icon"
       className="pointer-coarse:size-11"
       disabled={index === 0}
-      onClick={() => onMove(index - 1, "up")}
-      aria-label={`Move ${name} ${horizontal ? "earlier" : "up"}`}
+      onClick={() => onMove(index - 1, "earlier")}
+      aria-label={`Move ${name} earlier`}
     >
-      {horizontal ? <ArrowLeft /> : <ArrowUp />}
+      <ArrowLeft />
     </Button>
     <Button
       type="button"
-      id={buttonId(id, "down")}
+      id={buttonId(id, "later")}
       variant="ghost"
       size="icon"
       className="pointer-coarse:size-11"
       disabled={index === count - 1}
-      onClick={() => onMove(index + 1, "down")}
-      aria-label={`Move ${name} ${horizontal ? "later" : "down"}`}
+      onClick={() => onMove(index + 1, "later")}
+      aria-label={`Move ${name} later`}
     >
-      {horizontal ? <ArrowRight /> : <ArrowDown />}
+      <ArrowRight />
     </Button>
   </>
 )

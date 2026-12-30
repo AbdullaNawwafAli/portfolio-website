@@ -8,7 +8,7 @@ import {
 } from "@/schemas/apiSchemas"
 
 /** A Tag of a Project. Its text can be as long as the name of a Skill. */
-export const projectTagSchema = z.object({
+const projectTagSchema = z.object({
   text: z
     .string()
     .trim()
@@ -17,7 +17,7 @@ export const projectTagSchema = z.object({
   skillId: z.uuid().nullable(),
 })
 
-export const projectMediaFields = z.object({
+const projectMediaFields = z.object({
   type: z.enum(["img", "vid"]),
   description: z
     .string()
@@ -47,10 +47,10 @@ const projectMediaFormItemSchema = projectMediaFields
   })
 
 /** Whether exactly one media item is the Thumbnail. */
-export const hasOneThumbnail = (media: { isThumbnail: boolean }[]) =>
+const hasOneThumbnail = (media: { isThumbnail: boolean }[]) =>
   media.filter((item) => item.isThumbnail).length === 1
 
-export const oneThumbnail = { message: "Choose one item as the thumbnail" }
+const oneThumbnail = { message: "Choose one item as the thumbnail" }
 
 /**
  * Whether the dates are in order. Missing dates are left to the other checks.
@@ -67,7 +67,7 @@ export const finishesAfterStart = ({
  * A link of a Project. Only web links are allowed, because these end up in an
  * href.
  */
-export const projectUrlSchema = z
+const projectUrlSchema = z
   .url({
     protocol: /^https?$/,
     hostname: z.regexes.domain,
@@ -83,7 +83,7 @@ const optionalUrlSchema = z.union([z.literal(""), projectUrlSchema], {
   error: "Enter a full link, such as https://example.com",
 })
 
-export const projectFields = z.object({
+const projectFields = z.object({
   name: z
     .string()
     .min(1, "Name is required")

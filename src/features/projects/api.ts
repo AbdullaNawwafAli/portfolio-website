@@ -19,11 +19,11 @@ const conflictOr = (fallback: string) => async (res: Response) => {
 }
 
 /** Fetches every Project, featured ones first. */
-export const getProjectsApi = () =>
+const getProjectsApi = () =>
   requestJson<ProjectData[]>(PATH, { failure: "Failed to get projects" })
 
 /** Fetches one Project, or null when there is none with this id. */
-export const getProjectByIdApi = (id: string) =>
+const getProjectByIdApi = (id: string) =>
   requestJson<ProjectData | null>(
     `${PATH}/project-by-id?id=${encodeURIComponent(id)}`,
     { failure: "Failed to fetch project" }

@@ -1,8 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useFieldContext } from "./useAppForm"
-import FormBase, { FormControlProps } from "./FormBase"
+import FormBase, { type FormControlProps, useControl } from "./FormBase"
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/shadcn/popover"
 import { Button } from "@/ui/shadcn/button"
 import { X } from "lucide-react"
@@ -24,12 +23,11 @@ const FormDatePicker = ({
   earliest,
   ...props
 }: FormDatePickerProps) => {
-  const field = useFieldContext<Date | undefined>()
+  const { field, isInvalid } = useControl<Date | undefined>()
   const [open, setOpen] = React.useState(false)
-  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
 
   return (
-    <FormBase {...props}>
+    <FormBase label={props.label}>
       <div className="flex gap-2">
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>

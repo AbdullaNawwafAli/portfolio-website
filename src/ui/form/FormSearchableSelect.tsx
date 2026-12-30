@@ -4,8 +4,7 @@ import { Button } from "@/ui/shadcn/button"
 import { cn } from "@/utils/shadcn"
 import { ChevronDown } from "lucide-react"
 import { useState } from "react"
-import { useFieldContext } from "./useAppForm"
-import FormBase, { type FormControlProps } from "./FormBase"
+import FormBase, { type FormControlProps, useControl } from "./FormBase"
 
 interface FormSearchableSelectProps extends FormControlProps {
   groups: readonly SearchableGroup[]
@@ -23,13 +22,12 @@ const FormSearchableSelect = ({
   emptyText,
   ...props
 }: FormSearchableSelectProps) => {
-  const field = useFieldContext<string>()
+  const { field, isInvalid } = useControl<string>()
   const [open, setOpen] = useState(false)
-  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
   const { value } = field.state
 
   return (
-    <FormBase {...props}>
+    <FormBase label={props.label}>
       <SearchablePopover
         modal
         open={open}

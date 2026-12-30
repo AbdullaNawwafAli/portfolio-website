@@ -42,7 +42,6 @@ const MediaItemButtons = ({
         </Button>
       )}
       <MoveButtons
-        horizontal
         id={item.key}
         name={name}
         index={index}

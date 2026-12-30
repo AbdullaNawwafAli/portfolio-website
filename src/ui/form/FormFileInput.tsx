@@ -1,5 +1,4 @@
-import { useFieldContext } from "./useAppForm"
-import FormBase, { FormControlProps } from "./FormBase"
+import FormBase, { type FormControlProps, useControl } from "./FormBase"
 import {
   InputGroup,
   InputGroupAddon,
@@ -16,12 +15,11 @@ interface FormFileInputProps extends FormControlProps {
 
 /** A file field, with a button that empties it. */
 const FormFileInput = ({ accept, ...props }: FormFileInputProps) => {
-  const field = useFieldContext<File | undefined>()
+  const { field, isInvalid } = useControl<File | undefined>()
   const inputRef = useRef<HTMLInputElement>(null)
-  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
 
   return (
-    <FormBase {...props}>
+    <FormBase label={props.label}>
       <InputGroup>
         <InputGroupInput
           id={field.name}

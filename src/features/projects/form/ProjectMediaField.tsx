@@ -6,7 +6,7 @@ import {
   chooseThumbnail,
   removeMedia,
 } from "@/features/projects/utils/projectMedia"
-import { focusMoveButton } from "@/ui/MoveButtons"
+import { type Direction, focusMoveButton } from "@/ui/MoveButtons"
 import { Button } from "@/ui/shadcn/button"
 import {
   FieldContent,
@@ -44,7 +44,7 @@ export interface ProjectMediaFormItem {
 }
 
 export interface MediaItemActions {
-  onMove: (to: number, direction: "up" | "down") => void
+  onMove: (to: number, direction: Direction) => void
   onRemove: () => void
   onChooseThumbnail: () => void
 }

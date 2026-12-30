@@ -50,7 +50,6 @@ const FeatureButtons = ({
       {isFeatured && (
         <div className="flex gap-1">
           <MoveButtons
-            horizontal
             id={id}
             name={name}
             index={index}

@@ -1,14 +1,12 @@
 import { Input } from "@/ui/shadcn/input"
-import { useFieldContext } from "./useAppForm"
-import FormBase, { FormControlProps } from "./FormBase"
+import FormBase, { type FormControlProps, useControl } from "./FormBase"
 
 /** A single-line text field. */
 const FormInput = (props: FormControlProps) => {
-  const field = useFieldContext<string>()
-  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
+  const { field, isInvalid } = useControl<string>()
 
   return (
-    <FormBase {...props}>
+    <FormBase label={props.label}>
       <Input
         id={field.name}
         name={field.name}

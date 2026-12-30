@@ -1,8 +1,9 @@
-import { ReactNode } from "react"
+import { Field, FieldContent, FieldError, FieldLabel } from "@/ui/shadcn/field"
+import type { ReactNode } from "react"
+import { useFieldContext } from "./useAppForm"
 
 export interface FormControlProps {
   label: string
-  description?: string
   type?: string
   placeholder?: string
   /** For browsers and password managers. Off by default. */
@@ -11,68 +12,32 @@ export interface FormControlProps {
   className?: string
 }
 
-export interface FormBaseProps extends FormControlProps {
+interface FormBaseProps {
+  label: string
   children: ReactNode
-  horizontal?: boolean
-  controlFirst?: boolean
 }
 
-import React from "react"
-import { useFieldContext } from "./useAppForm"
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@/ui/shadcn/field"
+/** The field a control belongs to, and whether to show it as invalid. */
+export const useControl = <T,>() => {
+  const field = useFieldContext<T>()
+  const { isTouched, isValid } = field.state.meta
+  return { field, isInvalid: isTouched && !isValid }
+}
 
 /**
  * A field's label, control and error. Controls don't call handleBlur, because it removes
  * the error of a refused save, and what is below then moves just as it is clicked.
  */
-const FormBase = ({
-  label,
-  description,
-  children,
-  controlFirst,
-  horizontal,
-}: FormBaseProps) => {
-  const field = useFieldContext()
-  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
-
-  const labelElement = (
-    <>
-      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
-      {description && <FieldDescription>{description}</FieldDescription>}
-    </>
-  )
-
-  const errorElement = isInvalid && (
-    <FieldError errors={field.state.meta.errors} />
-  )
+const FormBase = ({ label, children }: FormBaseProps) => {
+  const { field, isInvalid } = useControl()
 
   return (
-    <Field
-      data-invalid={isInvalid}
-      orientation={horizontal ? "horizontal" : undefined}
-    >
-      {controlFirst ? (
-        <>
-          <>
-            {children}
-            <FieldContent>
-              {labelElement} {errorElement}
-            </FieldContent>
-          </>
-        </>
-      ) : (
-        <>
-          <FieldContent>{labelElement}</FieldContent>
-          {children}
-          {errorElement}
-        </>
-      )}
+    <Field data-invalid={isInvalid}>
+      <FieldContent>
+        <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+      </FieldContent>
+      {children}
+      {isInvalid && <FieldError errors={field.state.meta.errors} />}
     </Field>
   )
 }

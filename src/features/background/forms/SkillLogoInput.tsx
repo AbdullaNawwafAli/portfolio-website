@@ -1,4 +1,4 @@
-import { useFieldContext } from "@/ui/form/useAppForm"
+import { useControl } from "@/ui/form/FormBase"
 import CloudinaryImage from "@/ui/CloudinaryImage"
 import { convertToBase64 } from "@/utils/fileUtils"
 import { ImagePlus } from "lucide-react"
@@ -22,9 +22,8 @@ const SkillLogoInput = ({
   savedLogoId,
   errorId,
 }: SkillLogoInputProps) => {
-  const field = useFieldContext<File | undefined>()
+  const { field, isInvalid } = useControl<File | undefined>()
   const file = field.state.value
-  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
   const [preview, setPreview] = useState<{ file: File; url: string }>()
 
   useEffect(() => {

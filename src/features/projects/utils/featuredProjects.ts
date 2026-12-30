@@ -5,7 +5,7 @@ const time = (date: Date | string | null) =>
   date ? new Date(date).getTime() : Infinity
 
 /** The same order as getProjectsDb, for showing a change before it is saved */
-export function compareProjects(a: ProjectData, b: ProjectData) {
+function compareProjects(a: ProjectData, b: ProjectData) {
   if (a.featuredPosition !== b.featuredPosition) {
     return (a.featuredPosition ?? Infinity) - (b.featuredPosition ?? Infinity)
   }

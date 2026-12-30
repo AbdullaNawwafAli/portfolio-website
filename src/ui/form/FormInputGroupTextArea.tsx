@@ -1,5 +1,4 @@
-import { useFieldContext } from "./useAppForm"
-import FormBase, { FormControlProps } from "./FormBase"
+import FormBase, { type FormControlProps, useControl } from "./FormBase"
 import {
   InputGroup,
   InputGroupAddon,
@@ -17,10 +16,9 @@ const FormInputGroupTextArea = ({
   maxLength,
   ...props
 }: FormInputGroupTextAreaProps) => {
-  const field = useFieldContext<string>()
-  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
+  const { field, isInvalid } = useControl<string>()
   return (
-    <FormBase {...props}>
+    <FormBase label={props.label}>
       <InputGroup>
         <InputGroupTextarea
           id={field.name}

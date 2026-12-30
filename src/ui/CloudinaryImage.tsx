@@ -1,7 +1,7 @@
 "use client"
 import { CldImage } from "next-cloudinary"
 
-export interface CloudinaryImageProps {
+interface CloudinaryImageProps {
   src: string
   alt: string
   width: number
