@@ -34,7 +34,17 @@ Bun installs packages and runs scripts; Next.js itself runs on Node.
 ## Structure
 
 - `src/app`: pages, split into `(public)` and `(secure)`, and API routes
-- `src/features`: features, each with its own components, hooks, services, schemas and queries
-- `src/ui`: shared components, with shadcn in `src/ui/shadcn`
-- `src/server/db`: database schema and migrations
+- `src/features`: one folder per feature: `auth`, `hero`, `work`, `education`, `skills`, `projects` and `shell`
+- `src/ui`: shared components, with shadcn in `src/ui/shadcn`, form fields in `src/ui/form` and the sheet for entries in `src/ui/entry-sheet`
+- `src/lib`, `src/utils`, `src/schemas`, `src/services`: other shared code
+- `src/server`: helpers for API routes, and the database schema and migrations in `src/server/db`
 - `docker`: development Dockerfile and Compose file
+
+In a feature, components sit next to these files:
+
+- `api.ts`: calls to the API and their TanStack Query options
+- `db.ts`: database queries, for the server only
+- `schemas.ts`: Zod schemas for the forms and the API
+- `types.ts`: types of the data
+
+Larger features group their components in folders, such as `admin`, `form` and `view`. Features don't contain other features.
