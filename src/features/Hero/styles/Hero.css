@@ -22,7 +22,8 @@
     var(--intro-height) - 2 * var(--intro-padding)
   );
   @apply relative flex w-full flex-col justify-center gap-6 md:gap-10;
-  padding-block: var(--intro-padding);
+  /* Less at the top, where the navbar adds its own space */
+  padding-block: 3rem var(--intro-padding);
 }
 
 /* The branches that project cards show while they are pointed at, but larger and always
@@ -41,7 +42,7 @@
 }
 
 .intro-container::before {
-  @apply top-12 -left-4 md:top-13 md:-left-7;
+  @apply top-4 -left-4 md:top-5 md:-left-7;
   scale: 1 -1;
 }
 
@@ -477,7 +478,8 @@
 
 /* Touch screens have no hover to reveal what can be edited */
 .editable-hint {
-  @apply absolute top-6 left-0 hidden text-sm text-muted-foreground;
+  /* On the right, clear of the corner branch */
+  @apply absolute top-4 right-0 hidden text-sm text-muted-foreground;
 
   @media (hover: none) {
     display: block;
