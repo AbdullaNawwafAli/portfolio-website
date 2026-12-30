@@ -1,4 +1,4 @@
-import { createDeferredDelete } from "@/ui/entry-sheet/deferredDelete"
+import { createDeferredDelete } from "@/features/background/sheet/deferredDelete"
 import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test"
 
 describe("deferred delete", () => {

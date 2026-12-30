@@ -23,16 +23,12 @@ import useDeferredDelete from "./useDeferredDelete"
 
 interface EntrySheetProps<T extends { id: string }> extends Pick<
   EntryListProps<T>,
-  | "title"
-  | "noun"
-  | "Icon"
-  | "getName"
-  | "renderCard"
-  | "isOngoing"
-  | "displayMode"
+  "title" | "noun" | "Icon" | "getName" | "renderCard" | "isOngoing" | "isAdmin"
 > {
-  queryOptions: UseQueryOptions<T[], Error, T[]> & { queryKey: QueryKey }
-  deleteEntry: (id: string) => Promise<unknown>
+  api: {
+    query: UseQueryOptions<T[], Error, T[]> & { queryKey: QueryKey }
+    remove: (id: string) => Promise<unknown>
+  }
   Form: ComponentType<EntryFormProps<T>>
 }
 
@@ -46,6 +42,7 @@ type Destination = "list" | "closed"
  * delete. The sheet shows either the list or the form.
  *
  * - Changes of view use flushSync, so that what gets focus next is on the page.
+ *   The form takes focus itself, as it may still have to load.
  * - Going back to the list restores its scroll position and focuses the Edit
  *   button of the entry, or the Add button without one.
  * - Leaving a form with unsaved changes asks first. Escape goes back one step
@@ -56,17 +53,15 @@ const EntrySheet = <T extends { id: string }>({
   title,
   noun,
   Icon,
-  queryOptions,
-  deleteEntry,
+  api,
   getName,
   renderCard,
   Form,
   isOngoing,
-  displayMode,
+  isAdmin,
 }: EntrySheetProps<T>) => {
   const queryClient = useQueryClient()
-  const { data, isPending, isError, isFetching, refetch } =
-    useQuery(queryOptions)
+  const { data, isPending, isError, isFetching, refetch } = useQuery(api.query)
 
   const [open, setOpen] = useState(false)
   const [view, setView] = useState<View<T>>({ mode: "list" })
@@ -84,8 +79,8 @@ const EntrySheet = <T extends { id: string }>({
   const focusBeforeDialog = useRef<HTMLElement | null>(null)
 
   const { undoable, hiddenIds, remove, undo } = useDeferredDelete<T>({
-    queryKey: queryOptions.queryKey,
-    deleteEntry,
+    queryKey: api.query.queryKey,
+    deleteEntry: api.remove,
     onError: () => toast.error(`Failed to delete ${noun}. Please try again.`),
   })
 
@@ -114,11 +109,7 @@ const EntrySheet = <T extends { id: string }>({
       setIsDirty(false)
       setView({ mode: "form", entry })
     })
-    if (!bodyRef.current) return
-    bodyRef.current.scrollTop = 0
-    bodyRef.current
-      .querySelector<HTMLElement>("input, textarea")
-      ?.focus({ preventScroll: true })
+    if (bodyRef.current) bodyRef.current.scrollTop = 0
   }
 
   const showList = () => {
@@ -155,7 +146,7 @@ const EntrySheet = <T extends { id: string }>({
     setIsSaving(true)
     try {
       const id = await request()
-      await queryClient.invalidateQueries({ queryKey: queryOptions.queryKey })
+      await queryClient.invalidateQueries({ queryKey: api.query.queryKey })
       showList()
       setSavedId(id)
       findEntry(id)?.scrollIntoView({ block: "nearest" })
@@ -213,7 +204,7 @@ const EntrySheet = <T extends { id: string }>({
           <ListHeader
             title={title}
             noun={noun}
-            canAdd={!displayMode && !!entries?.length}
+            canAdd={isAdmin && !!entries?.length}
             onAdd={() => openForm()}
           />
         )}
@@ -232,7 +223,7 @@ const EntrySheet = <T extends { id: string }>({
               {isError && (
                 <EntryLoadError
                   title={title}
-                  displayMode={displayMode}
+                  isAdmin={isAdmin}
                   isRetrying={isFetching}
                   onRetry={() => refetch()}
                 />
@@ -247,7 +238,7 @@ const EntrySheet = <T extends { id: string }>({
                   getName={getName}
                   renderCard={renderCard}
                   isOngoing={isOngoing}
-                  displayMode={displayMode}
+                  isAdmin={isAdmin}
                   onAdd={() => openForm()}
                   onEdit={openForm}
                   onDelete={handleDelete}
@@ -257,7 +248,7 @@ const EntrySheet = <T extends { id: string }>({
           )}
         </div>
 
-        {!displayMode && (
+        {isAdmin && (
           <EntryUndo
             name={undoable ? getName(undoable) : undefined}
             buttonRef={undoRef}

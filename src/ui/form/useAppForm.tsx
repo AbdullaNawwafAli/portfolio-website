@@ -9,7 +9,7 @@ import FormSearchableSelect from "./FormSearchableSelect"
 const { fieldContext, formContext, useFieldContext, useFormContext } =
   createFormHookContexts()
 
-const { useAppForm } = createFormHook({
+const { useAppForm, withFieldGroup } = createFormHook({
   fieldComponents: {
     Input: FormInput,
     InputGroupTextArea: FormInputGroupTextArea,
@@ -23,4 +23,4 @@ const { useAppForm } = createFormHook({
   formContext,
 })
 
-export { useAppForm, useFieldContext, useFormContext }
+export { useAppForm, useFieldContext, useFormContext, withFieldGroup }

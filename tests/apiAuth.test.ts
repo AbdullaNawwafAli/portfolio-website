@@ -2,18 +2,14 @@ import { afterEach, describe, expect, mock, test } from "bun:test"
 
 let session: { user?: { name: string } } | null = null
 const upload = mock(async () => ({ public_id: "uploaded" }))
-const deleteWorkDb = mock(async () => [] as { id: string }[])
+/** A delete that finds no row, which is the only query these tests may run */
+const deleteRow = mock(() => ({
+  where: () => ({ returning: async () => [] }),
+}))
 
 mock.module("@/features/auth/config", () => ({ auth: async () => session }))
 mock.module("@/lib/cloudinary", () => ({ default: { uploader: { upload } } }))
-// Any query reaching the database in these tests is a bug
-mock.module("@/server/db/drizzle", () => ({ db: {} }))
-mock.module("@/features/work/db", () => ({
-  deleteWorkDb,
-  getWorkDb: mock(),
-  createWorkDb: mock(),
-  updateWorkDb: mock(),
-}))
+mock.module("@/server/db/drizzle", () => ({ db: { delete: deleteRow } }))
 
 const routes = {
   bio: await import("@/app/api/bio/route"),
@@ -69,7 +65,7 @@ describe("API writes", () => {
     const body = { id: crypto.randomUUID() }
     const res = await routes.work.DELETE(request("DELETE", body))
     expect(res.status).toBe(404)
-    expect(deleteWorkDb).toHaveBeenCalledWith(body)
+    expect(deleteRow).toHaveBeenCalledTimes(1)
   })
 
   test("uploads only accept file data, not URLs or paths", async () => {

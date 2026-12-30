@@ -2,7 +2,7 @@ import CloudinaryImage from "@/ui/CloudinaryImage"
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/shadcn/card"
 import { Separator } from "@/ui/shadcn/separator"
 import type { ReactNode } from "react"
-import type { SkillGroupData } from "./types"
+import type { SkillGroupData } from "@/features/background/types"
 
 interface SkillGroupCardProps {
   data: SkillGroupData

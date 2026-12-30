@@ -1,9 +1,9 @@
 import HeroLayout from "@/features/hero/HeroLayout"
 import LocalTime from "@/features/hero/LocalTime"
 import { socialLinks } from "@/features/hero/socialLinks"
-import EducationSheet from "@/features/education/EducationSheet"
-import SkillsSheet from "@/features/skills/SkillsSheet"
-import WorkSheet from "@/features/work/WorkSheet"
+import EducationSheet from "@/features/background/EducationSheet"
+import SkillsSheet from "@/features/background/SkillsSheet"
+import WorkSheet from "@/features/background/WorkSheet"
 import type { updatedBioDataDto } from "@/features/hero/types"
 import type { BioField } from "@/features/hero/bioFields"
 import { Button } from "@/ui/shadcn/button"
@@ -174,9 +174,9 @@ const EditableHero = ({
         }
         background={
           <>
-            <WorkSheet />
-            <SkillsSheet />
-            <EducationSheet />
+            <WorkSheet isAdmin />
+            <SkillsSheet isAdmin />
+            <EducationSheet isAdmin />
           </>
         }
         contact={

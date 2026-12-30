@@ -26,8 +26,8 @@ export interface EntryListProps<T extends { id: string }> {
   renderCard: (entry: T, actions: ReactNode) => ReactNode
   /** For entries with dates: lists them on a timeline, marking the Ongoing ones */
   isOngoing?: (entry: T) => boolean
-  /** For visitors: nothing can be changed */
-  displayMode?: boolean
+  /** Adds the buttons to change the entries */
+  isAdmin: boolean
   onAdd: () => void
   onEdit: (entry: T) => void
   onDelete: (entry: T) => void
@@ -43,7 +43,7 @@ const EntryList = <T extends { id: string }>({
   getName,
   renderCard,
   isOngoing,
-  displayMode,
+  isAdmin,
   onAdd,
   onEdit,
   onDelete,
@@ -56,13 +56,13 @@ const EntryList = <T extends { id: string }>({
             <Icon />
           </EmptyMedia>
           <EmptyTitle>No {title.toLowerCase()} added yet</EmptyTitle>
-          {!displayMode && (
+          {isAdmin && (
             <EmptyDescription>
               What you add here is shown on your home page.
             </EmptyDescription>
           )}
         </EmptyHeader>
-        {!displayMode && (
+        {isAdmin && (
           <EmptyContent>
             <Button data-entry-add onClick={onAdd}>
               <Plus /> Add your first {noun}
@@ -86,7 +86,7 @@ const EntryList = <T extends { id: string }>({
           {isOngoing && <CrescentIcon className="entry-marker" />}
           {renderCard(
             entry,
-            displayMode ? null : (
+            isAdmin && (
               <EntryActions
                 name={getName(entry)}
                 onEdit={() => onEdit(entry)}

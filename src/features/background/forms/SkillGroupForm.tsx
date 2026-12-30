@@ -1,4 +1,7 @@
-import type { EntryFormProps } from "@/ui/entry-sheet/types"
+import { skillsApi } from "@/features/background/api"
+import { createSkillsSchema } from "@/features/background/schemas"
+import type { EntryFormProps } from "@/features/background/sheet/types"
+import type { SkillGroupData } from "@/features/background/types"
 import { focusFirstInvalid } from "@/ui/form/focusFirstInvalid"
 import { useAppForm } from "@/ui/form/useAppForm"
 import { uploadFileToCloudinaryApi } from "@/services/cloudinary"
@@ -6,19 +9,15 @@ import { Button } from "@/ui/shadcn/button"
 import {
   FieldDescription,
   FieldError,
-  FieldGroup,
   FieldLegend,
   FieldSet,
 } from "@/ui/shadcn/field"
 import { Input } from "@/ui/shadcn/input"
 import { convertToBase64 } from "@/utils/fileUtils"
-import { useStore } from "@tanstack/react-form"
 import { Plus, X } from "lucide-react"
-import { useLayoutEffect, useState } from "react"
+import { useState } from "react"
 import { flushSync } from "react-dom"
-import { createSkillsSchema } from "./schemas"
-import { createSkillsApi, updateSkillsApi } from "./api"
-import type { SkillGroupData } from "./types"
+import EntryForm from "./EntryForm"
 import SkillLogoInput from "./SkillLogoInput"
 
 interface SkillFormItem {
@@ -48,8 +47,6 @@ const nameId = (index: number) => `skills[${index}].skillName`
  * - A group needs at least one Skill, so a new one starts with a blank row.
  * - Saving is allowed while there are errors, because one that no longer
  *   applies would otherwise block it.
- * - Unsaved changes are reported in a layout effect, to be in time for the next
- *   key press, which may be Escape.
  */
 const SkillGroupForm = ({
   entry,
@@ -86,30 +83,16 @@ const SkillGroupForm = ({
               : (skill.skillLogoCloudinaryId as string),
           }))
         )
-        const skillGroup = { skillGroupName: value.skillGroupName, skills }
-
-        if (entry) {
-          await updateSkillsApi({ id: entry.id, updatedData: skillGroup })
-          return entry.id
-        }
-        const created = await createSkillsApi(skillGroup)
-        return created.id
+        return skillsApi.save(
+          { skillGroupName: value.skillGroupName, skills },
+          entry?.id
+        )
       }),
   })
 
-  const isDirty = useStore(form.store, (state) => !state.isDefaultValue)
-  useLayoutEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange])
-
   return (
-    <form
-      id={formId}
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault()
-        form.handleSubmit()
-      }}
-    >
-      <FieldGroup>
+    <form.AppForm>
+      <EntryForm formId={formId} onDirtyChange={onDirtyChange}>
         <form.AppField name="skillGroupName">
           {(field) => (
             <field.Input label="Skill Group" placeholder="e.g. Languages" />
@@ -219,8 +202,8 @@ const SkillGroupForm = ({
             </FieldSet>
           )}
         </form.Field>
-      </FieldGroup>
-    </form>
+      </EntryForm>
+    </form.AppForm>
   )
 }
 

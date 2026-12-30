@@ -3,9 +3,9 @@ import CloudinaryImage from "@/ui/CloudinaryImage"
 import { Button } from "@/ui/shadcn/button"
 import { toast } from "sonner"
 import Link from "next/link"
-import EducationSheet from "@/features/education/EducationSheet"
-import SkillsSheet from "@/features/skills/SkillsSheet"
-import WorkSheet from "@/features/work/WorkSheet"
+import EducationSheet from "@/features/background/EducationSheet"
+import SkillsSheet from "@/features/background/SkillsSheet"
+import WorkSheet from "@/features/background/WorkSheet"
 import HeroLayout from "./HeroLayout"
 import LocalTime from "./LocalTime"
 import { socialLinks } from "./socialLinks"
@@ -66,9 +66,9 @@ const HeroView = ({ bio }: { bio: BioData }) => {
       description={bio.heroDescription}
       background={
         <>
-          <WorkSheet displayMode />
-          <SkillsSheet displayMode />
-          <EducationSheet displayMode />
+          <WorkSheet isAdmin={false} />
+          <SkillsSheet isAdmin={false} />
+          <EducationSheet isAdmin={false} />
         </>
       }
       contact={

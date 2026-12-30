@@ -2,7 +2,7 @@ import { toLabel } from "@/lib/locations/locations"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/ui/shadcn/card"
 import { formatDateRange } from "@/utils/dateUtils"
 import type { ReactNode } from "react"
-import type { EducationData } from "./types"
+import type { EducationData } from "@/features/background/types"
 
 interface EducationCardProps {
   data: EducationData

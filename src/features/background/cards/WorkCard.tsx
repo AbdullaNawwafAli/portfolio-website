@@ -8,7 +8,7 @@ import {
 } from "@/ui/shadcn/card"
 import { formatDateRange } from "@/utils/dateUtils"
 import type { ReactNode } from "react"
-import type { WorkData } from "./types"
+import type { WorkData } from "@/features/background/types"
 
 interface WorkCardProps {
   data: WorkData

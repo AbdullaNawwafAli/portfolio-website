@@ -11,8 +11,8 @@ import { CircleAlert } from "lucide-react"
 
 interface EntryLoadErrorProps {
   title: string
-  /** For visitors, who are asked to refresh instead */
-  displayMode?: boolean
+  /** Visitors are asked to refresh instead of retrying */
+  isAdmin: boolean
   isRetrying: boolean
   onRetry: () => void
 }
@@ -20,7 +20,7 @@ interface EntryLoadErrorProps {
 /** Stands in for the entries when they could not be loaded. */
 const EntryLoadError = ({
   title,
-  displayMode,
+  isAdmin,
   isRetrying,
   onRetry,
 }: EntryLoadErrorProps) => (
@@ -31,12 +31,12 @@ const EntryLoadError = ({
       </EmptyMedia>
       <EmptyTitle>{title} could not be loaded</EmptyTitle>
       <EmptyDescription>
-        {displayMode
-          ? "Please refresh the page."
-          : "Check your connection, then try again."}
+        {isAdmin
+          ? "Check your connection, then try again."
+          : "Please refresh the page."}
       </EmptyDescription>
     </EmptyHeader>
-    {!displayMode && (
+    {isAdmin && (
       <EmptyContent>
         <Button variant="outline" onClick={onRetry} disabled={isRetrying}>
           {isRetrying ? "Retrying..." : "Retry"}

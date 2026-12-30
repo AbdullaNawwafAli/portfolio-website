@@ -133,11 +133,6 @@ export const createProjectApiSchema = projectFields
     message: finishTooEarly.message,
   })
 
-export const updateProjectApiSchema = z.object({
-  id: z.uuid(),
-  updatedData: createProjectApiSchema,
-})
-
 export const updateFeaturedApiSchema = z.object({
   ids: z
     .array(z.uuid())

@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test"
-import { createEducationSchema } from "@/features/education/schemas"
-import { createWorkSchema, createWorkApiSchema } from "@/features/work/schemas"
+import { createEducationSchema } from "@/features/background/schemas"
+import {
+  createWorkSchema,
+  createWorkApiSchema,
+} from "@/features/background/schemas"
 import {
   createProjectApiSchema,
   updateFeaturedApiSchema,

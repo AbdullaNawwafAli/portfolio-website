@@ -1,6 +1,6 @@
 "use client"
 
-import { createSkillsQueryOptions } from "@/features/skills/api"
+import { skillsApi } from "@/features/background/api"
 import SkillLogo from "@/features/projects/SkillLogo"
 import { projectsQuery } from "@/features/projects/api"
 import type { ProjectTagDto } from "@/features/projects/types"
@@ -57,7 +57,7 @@ const ProjectTagsField = ({
 }: ProjectTagsFieldProps) => {
   const [search, setSearch] = useState("")
   const addButtonRef = useRef<HTMLButtonElement>(null)
-  const skillGroups = useQuery(createSkillsQueryOptions())
+  const skillGroups = useQuery(skillsApi.query)
   const { data: projects } = useQuery(projectsQuery)
 
   const skills = skillGroups.data?.flatMap((group) => group.skills) ?? []

@@ -1,28 +1,24 @@
-import type { EntryFormProps } from "@/ui/entry-sheet/types"
+import { workApi } from "@/features/background/api"
+import { createWorkSchema } from "@/features/background/schemas"
+import type { EntryFormProps } from "@/features/background/sheet/types"
+import type { WorkData } from "@/features/background/types"
+import { focusFirstInvalid } from "@/ui/form/focusFirstInvalid"
+import { useAppForm } from "@/ui/form/useAppForm"
+import { Button } from "@/ui/shadcn/button"
+import { FieldDescription, FieldLegend, FieldSet } from "@/ui/shadcn/field"
+import { InputGroup, InputGroupTextarea } from "@/ui/shadcn/input-group"
+import { isComposing } from "@/utils/isComposing"
+import { Plus, X } from "lucide-react"
+import { useState } from "react"
+import { flushSync } from "react-dom"
+import { fromFormDates, toFormDates } from "./entryDates"
+import EntryDateFields from "./EntryDateFields"
+import EntryForm from "./EntryForm"
 import {
   fromFormLocation,
   LOCATION_FIELD,
   toFormLocation,
-} from "@/ui/entry-sheet/entryLocation"
-import { focusFirstInvalid } from "@/ui/form/focusFirstInvalid"
-import { useAppForm } from "@/ui/form/useAppForm"
-import { Button } from "@/ui/shadcn/button"
-import {
-  FieldDescription,
-  FieldGroup,
-  FieldLegend,
-  FieldSet,
-} from "@/ui/shadcn/field"
-import { InputGroup, InputGroupTextarea } from "@/ui/shadcn/input-group"
-import { fromUtcDate, toUtcDate } from "@/utils/dateUtils"
-import { isComposing } from "@/utils/isComposing"
-import { useStore } from "@tanstack/react-form"
-import { Plus, X } from "lucide-react"
-import { useLayoutEffect, useState } from "react"
-import { flushSync } from "react-dom"
-import { createWorkSchema } from "./schemas"
-import { createWorkApi, updateWorkApi } from "./api"
-import type { WorkData } from "./types"
+} from "./entryLocation"
 
 /** The id of a responsibility's text box, for giving it focus. */
 const rowId = (index: number) => `responsibilities[${index}]`
@@ -31,10 +27,7 @@ const rowId = (index: number) => `responsibilities[${index}]`
  * The fields for adding or editing a Work Entry.
  *
  * - Saving is allowed while there are errors, because one that no longer
- *   applies would otherwise block it. Changing the start date or Ongoing clears
- *   the finish date's error for the same reason.
- * - Unsaved changes are reported in a layout effect, to be in time for the next
- *   key press, which may be Escape.
+ *   applies would otherwise block it.
  * - In the responsibilities, Enter starts the next one and Backspace removes an
  *   empty one.
  */
@@ -49,9 +42,7 @@ const WorkForm = ({
     jobTitle: entry?.jobTitle ?? "",
     location: toFormLocation(entry),
     responsibilities: entry?.responsibilities ?? [],
-    startDate: entry ? fromUtcDate(entry.startDate) : undefined,
-    finishDate: entry?.finishDate ? fromUtcDate(entry.finishDate) : undefined,
-    isOngoing: !!entry && !entry.finishDate,
+    ...toFormDates(entry),
   }))
 
   const form = useAppForm({
@@ -59,48 +50,26 @@ const WorkForm = ({
     validators: { onSubmit: createWorkSchema },
     canSubmitWhenInvalid: true,
     onSubmitInvalid: () => focusFirstInvalid(formId),
-    onSubmit: ({ value: { isOngoing, location, ...value } }) =>
-      onSave(async () => {
-        const work = {
-          ...value,
-          ...fromFormLocation(location, entry),
-          startDate: toUtcDate(value.startDate as Date),
-          finishDate:
-            value.finishDate && !isOngoing ? toUtcDate(value.finishDate) : null,
-          responsibilities: value.responsibilities
-            .map((responsibility) => responsibility.trim())
-            .filter(Boolean),
-        }
-        if (entry) {
-          await updateWorkApi({ id: entry.id, updatedData: work })
-          return entry.id
-        }
-        const [created] = await createWorkApi(work)
-        return created.id
-      }),
+    onSubmit: ({ value }) =>
+      onSave(() =>
+        workApi.save(
+          {
+            companyName: value.companyName,
+            jobTitle: value.jobTitle,
+            responsibilities: value.responsibilities
+              .map((responsibility) => responsibility.trim())
+              .filter(Boolean),
+            ...fromFormLocation(value.location, entry),
+            ...fromFormDates(value),
+          },
+          entry?.id
+        )
+      ),
   })
 
-  const isDirty = useStore(form.store, (state) => !state.isDefaultValue)
-  const startDate = useStore(form.store, (state) => state.values.startDate)
-  const isOngoing = useStore(form.store, (state) => state.values.isOngoing)
-  useLayoutEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange])
-
-  const clearFinishError = () =>
-    form.setFieldMeta("finishDate", (meta) => ({
-      ...meta,
-      errorMap: { ...meta.errorMap, onSubmit: undefined },
-    }))
-
   return (
-    <form
-      id={formId}
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault()
-        form.handleSubmit()
-      }}
-    >
-      <FieldGroup>
+    <form.AppForm>
+      <EntryForm formId={formId} onDirtyChange={onDirtyChange}>
         <div className="entry-field-pair">
           <form.AppField name="companyName">
             {(field) => <field.Input label="Company Name" />}
@@ -112,32 +81,15 @@ const WorkForm = ({
         <form.AppField name="location">
           {(field) => <field.SearchableSelect {...LOCATION_FIELD} />}
         </form.AppField>
-        <div className="flex flex-col gap-3">
-          <div className="entry-field-pair">
-            <form.AppField
-              name="startDate"
-              listeners={{ onChange: clearFinishError }}
-            >
-              {(field) => <field.DatePicker label="Start Date" />}
-            </form.AppField>
-            <form.AppField name="finishDate">
-              {(field) => (
-                <field.DatePicker
-                  label="Finish Date"
-                  placeholder={isOngoing ? "Present" : undefined}
-                  disabled={isOngoing}
-                  earliest={startDate}
-                />
-              )}
-            </form.AppField>
-          </div>
-          <form.AppField
-            name="isOngoing"
-            listeners={{ onChange: clearFinishError }}
-          >
-            {(field) => <field.Checkbox label="I currently work here" />}
-          </form.AppField>
-        </div>
+        <EntryDateFields
+          form={form}
+          fields={{
+            startDate: "startDate",
+            finishDate: "finishDate",
+            isOngoing: "isOngoing",
+          }}
+          ongoingLabel="I currently work here"
+        />
 
         <form.Field name="responsibilities" mode="array">
           {(field) => {
@@ -232,8 +184,8 @@ const WorkForm = ({
             )
           }}
         </form.Field>
-      </FieldGroup>
-    </form>
+      </EntryForm>
+    </form.AppForm>
   )
 }
 

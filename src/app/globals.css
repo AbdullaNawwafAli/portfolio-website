@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "../features/shell/Shell.css";
 @import "../features/hero/Hero.css";
-@import "../ui/entry-sheet/EntrySheet.css";
+@import "../features/background/sheet/EntrySheet.css";
 @import "../features/projects/Projects.css";
 
 /* <html> always has the dark class, which keeps the shadcn dark styles on */
