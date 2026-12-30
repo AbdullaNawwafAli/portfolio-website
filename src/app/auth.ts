@@ -1,15 +1,16 @@
+import { isAdminLogin } from "@/features/AdminLogin/server/utils/isAdminLogin"
 import NextAuth from "next-auth"
-import GitHub from "next-auth/providers/github"
+import Credentials from "next-auth/providers/credentials"
 
 export const { auth, handlers, signIn, signOut } = NextAuth({
-  providers: [GitHub],
-  callbacks: {
-    // Only the GitHub account named in ALLOWED_GITHUB_USERNAME may sign in
-    async signIn({ profile }) {
-      const allowedGitHubUsername = process.env.ALLOWED_GITHUB_USERNAME
-      if (!allowedGitHubUsername) return false
-
-      return profile?.login?.toString() === allowedGitHubUsername
-    },
-  },
+  pages: { signIn: "/admin-login" },
+  providers: [
+    Credentials({
+      credentials: { name: {}, password: { type: "password" } },
+      authorize: (credentials) =>
+        isAdminLogin(credentials)
+          ? { id: "admin", name: process.env.ADMIN_NAME }
+          : null,
+    }),
+  ],
 })

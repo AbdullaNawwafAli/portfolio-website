@@ -1,5 +1,5 @@
 "use client"
-import GithubLogoutButton from "@/features/AdminLogin/components/GithubLogoutButton"
+import LogoutButton from "@/features/AdminLogin/components/LogoutButton"
 import { Button } from "@/ui/shadcn/button"
 import {
   Sheet,
@@ -116,7 +116,7 @@ const NavMenu = ({ admin = false }: NavMenuProps) => {
 
         {admin && (
           <SheetFooter className="border-t px-0 pt-4 pb-0">
-            <GithubLogoutButton />
+            <LogoutButton />
           </SheetFooter>
         )}
       </SheetContent>

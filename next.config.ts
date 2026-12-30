@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
 
+  // Its log of each server action would include the admin's password
+  logging: { serverFunctions: false },
+
   // Improve file watching for WSL2 and CSS hot reload
   webpack: (config, { dev, isServer }) => {
     if (dev && !isServer) {

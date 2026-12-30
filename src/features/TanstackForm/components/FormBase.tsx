@@ -5,6 +5,8 @@ export interface FormControlProps {
   description?: string
   type?: string
   placeholder?: string
+  /** For browsers and password managers. Off by default. */
+  autoComplete?: string
   /** For the control itself, where it takes one */
   className?: string
 }

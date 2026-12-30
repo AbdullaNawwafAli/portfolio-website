@@ -1,4 +1,4 @@
-import GithubLoginButton from "@/features/AdminLogin/components/GithubLoginButton"
+import LoginForm from "@/features/AdminLogin/components/LoginForm"
 import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 
@@ -9,7 +9,7 @@ const AdminLoginPage = () => {
       <p className="text-xl md:text-2xl">
         IDENTIFY THYSELF! WHAT&apos;S THE SECRET PHRASE?
       </p>
-      <GithubLoginButton />
+      <LoginForm />
     </PageLayoutWrapper>
   )
 }

@@ -15,7 +15,7 @@ bun run docker:up      # starts the app and the database
 bun run db:migrate     # in a second terminal, on first run
 ```
 
-Open <http://localhost:3000>. Sign in at `/admin-login` with the GitHub account named in `ALLOWED_GITHUB_USERNAME`.
+Open <http://localhost:3000>. Sign in at `/admin-login` with the `ADMIN_NAME` and `ADMIN_PASSWORD` from your `.env`.
 
 Bun installs packages and runs scripts; Next.js itself runs on Node.
 

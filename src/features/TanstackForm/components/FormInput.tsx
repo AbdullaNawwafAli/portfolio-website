@@ -17,7 +17,7 @@ const FormInput = (props: FormControlProps) => {
         aria-invalid={isInvalid}
         placeholder={props.placeholder}
         className={props.className}
-        autoComplete="off"
+        autoComplete={props.autoComplete ?? "off"}
       />
     </FormBase>
   )

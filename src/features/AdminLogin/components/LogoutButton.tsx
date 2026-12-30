@@ -2,7 +2,7 @@
 import { Button } from "@/ui/shadcn/button"
 import { logout } from "@/features/AdminLogin/server/actions/auth"
 
-const GithubLogoutButton = () => {
+const LogoutButton = () => {
   return (
     <Button
       variant="ghost"
@@ -14,4 +14,4 @@ const GithubLogoutButton = () => {
   )
 }
 
-export default GithubLogoutButton
+export default LogoutButton
