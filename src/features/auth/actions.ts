@@ -1,6 +1,6 @@
 "use server"
 
-import { signIn, signOut } from "@/app/auth"
+import { signIn, signOut } from "./config"
 import { AuthError } from "next-auth"
 import type { LoginData } from "./schemas"
 

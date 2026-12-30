@@ -1,4 +1,4 @@
-import { auth } from "@/app/auth"
+import { isAdmin } from "@/features/auth/isAdmin"
 import { NextResponse } from "next/server"
 
 /**
@@ -6,8 +6,7 @@ import { NextResponse } from "next/server"
  * request comes from the signed-in admin.
  */
 export async function requireAdmin() {
-  const session = await auth()
-  if (session?.user) return null
+  if (await isAdmin()) return null
 
   return NextResponse.json({ message: "Unauthorized" }, { status: 401 })
 }

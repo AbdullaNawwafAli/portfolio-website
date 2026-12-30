@@ -1,3 +1,3 @@
-import { handlers } from "@/app/auth"
+import { handlers } from "@/features/auth/config"
 
 export const { GET, POST } = handlers

@@ -4,7 +4,7 @@ let session: { user?: { name: string } } | null = null
 const upload = mock(async () => ({ public_id: "uploaded" }))
 const deleteWorkDb = mock(async () => [] as { id: string }[])
 
-mock.module("@/app/auth", () => ({ auth: async () => session }))
+mock.module("@/features/auth/config", () => ({ auth: async () => session }))
 mock.module("@/lib/cloudinary", () => ({ default: { uploader: { upload } } }))
 // Any query reaching the database in these tests is a bug
 mock.module("@/server/db/drizzle", () => ({ db: {} }))

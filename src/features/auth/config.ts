@@ -1,4 +1,4 @@
-import { isAdminLogin } from "@/features/auth/isAdminLogin"
+import { isAdminLogin } from "./isAdminLogin"
 import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 
