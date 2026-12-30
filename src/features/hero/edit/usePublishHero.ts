@@ -1,18 +1,9 @@
 import { bioQuery, createBioApi } from "@/features/hero/api"
-import { uploadFileToCloudinaryApi } from "@/services/cloudinary"
-import { convertToBase64 } from "@/utils/fileUtils"
+import { uploadFile } from "@/lib/cloudinary"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { toast } from "sonner"
 import { draftToBio, uploadOnce, type HeroDraft } from "./heroDraft"
-
-/** Uploads a file and returns its Cloudinary id. */
-const uploadFile = async (file: File): Promise<string> => {
-  const { publicId } = await uploadFileToCloudinaryApi(
-    await convertToBase64(file)
-  )
-  return publicId
-}
 
 /**
  * Creates the Bio from a finished draft. Caching the new Bio swaps the set up
@@ -20,7 +11,7 @@ const uploadFile = async (file: File): Promise<string> => {
  */
 export default function usePublishHero() {
   const queryClient = useQueryClient()
-  const [upload] = useState(() => uploadOnce(uploadFile))
+  const [upload] = useState(() => uploadOnce((file) => uploadFile(file)))
 
   return useMutation({
     mutationFn: async (draft: HeroDraft) => {

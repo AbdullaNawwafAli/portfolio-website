@@ -1,5 +1,5 @@
 import { syncSkillTags } from "@/features/projects/tagsDb"
-import { CloudinaryFile } from "@/server/cloudinary/deleteCloudinaryFiles"
+import { CloudinaryFile } from "@/server/cloudinary"
 import { db } from "@/server/db/drizzle"
 import {
   educationTable,

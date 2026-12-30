@@ -8,7 +8,9 @@ const deleteRow = mock(() => ({
 }))
 
 mock.module("@/features/auth/config", () => ({ auth: async () => session }))
-mock.module("@/lib/cloudinary", () => ({ default: { uploader: { upload } } }))
+mock.module("cloudinary", () => ({
+  v2: { config: () => {}, uploader: { upload } },
+}))
 mock.module("@/server/db/drizzle", () => ({ db: { delete: deleteRow } }))
 
 const routes = {

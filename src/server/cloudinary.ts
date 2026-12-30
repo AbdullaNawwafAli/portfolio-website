@@ -1,4 +1,19 @@
-import cloudinary from "@/lib/cloudinary"
+import { v2 as cloudinary, type UploadApiOptions } from "cloudinary"
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_CLOUD_KEY,
+  api_secret: process.env.CLOUDINARY_CLOUD_SECRET,
+})
+
+/** Uploads the content of a file and returns the id it got. */
+export async function uploadToCloudinary(
+  base64File: string,
+  params: UploadApiOptions
+) {
+  const { public_id } = await cloudinary.uploader.upload(base64File, params)
+  return public_id
+}
 
 export interface CloudinaryFile {
   cloudinaryId: string

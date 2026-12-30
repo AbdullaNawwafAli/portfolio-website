@@ -1,6 +1,5 @@
 import type { ProjectMediaDto } from "@/features/projects/types"
-import { uploadFileToCloudinaryApi } from "@/services/cloudinary"
-import { convertToBase64 } from "@/utils/fileUtils"
+import { uploadFile } from "@/lib/cloudinary"
 import { useRef } from "react"
 import type { ProjectMediaFormItem } from "./ProjectMediaField"
 
@@ -15,11 +14,10 @@ export function useMediaUpload() {
   return async (item: ProjectMediaFormItem): Promise<ProjectMediaDto> => {
     let cloudinaryId = item.cloudinaryId ?? uploadedIds.current.get(item.key)
     if (!cloudinaryId) {
-      const { publicId } = await uploadFileToCloudinaryApi(
-        await convertToBase64(item.file as File),
-        { resource_type: item.type === "vid" ? "video" : "image" }
+      cloudinaryId = await uploadFile(
+        item.file as File,
+        item.type === "vid" ? "video" : "image"
       )
-      cloudinaryId = publicId
       uploadedIds.current.set(item.key, cloudinaryId)
     }
     return {

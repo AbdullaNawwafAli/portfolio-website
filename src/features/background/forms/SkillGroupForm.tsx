@@ -4,7 +4,7 @@ import type { EntryFormProps } from "@/features/background/sheet/types"
 import type { SkillGroupData } from "@/features/background/types"
 import { focusFirstInvalid } from "@/ui/form/focusFirstInvalid"
 import { useAppForm } from "@/ui/form/useAppForm"
-import { uploadFileToCloudinaryApi } from "@/services/cloudinary"
+import { uploadFile } from "@/lib/cloudinary"
 import { Button } from "@/ui/shadcn/button"
 import {
   FieldDescription,
@@ -13,7 +13,6 @@ import {
   FieldSet,
 } from "@/ui/shadcn/field"
 import { Input } from "@/ui/shadcn/input"
-import { convertToBase64 } from "@/utils/fileUtils"
 import { Plus, X } from "lucide-react"
 import { useState } from "react"
 import { flushSync } from "react-dom"
@@ -79,7 +78,7 @@ const SkillGroupForm = ({
             id: skill.id,
             skillName: skill.skillName,
             skillLogoCloudinaryId: skill.skillLogo
-              ? await uploadLogo(skill.skillLogo)
+              ? await uploadFile(skill.skillLogo)
               : (skill.skillLogoCloudinaryId as string),
           }))
         )
@@ -205,14 +204,6 @@ const SkillGroupForm = ({
       </EntryForm>
     </form.AppForm>
   )
-}
-
-/** Uploads a logo and returns its Cloudinary id. */
-const uploadLogo = async (file: File): Promise<string> => {
-  const { publicId } = await uploadFileToCloudinaryApi(
-    await convertToBase64(file)
-  )
-  return publicId
 }
 
 export default SkillGroupForm

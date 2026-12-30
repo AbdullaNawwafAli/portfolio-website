@@ -1,6 +1,6 @@
 import type { ProjectMediaData } from "@/features/projects/types"
 import CloudinaryImage from "@/ui/CloudinaryImage"
-import { getVideoPosterUrl } from "@/utils/cloudinaryUrls"
+import { getVideoPosterUrl } from "@/lib/cloudinary"
 import Image from "next/image"
 
 interface ProjectMediaImageProps {

@@ -1,8 +1,5 @@
 import { deleteByIdSchema } from "@/schemas/apiSchemas"
-import {
-  type CloudinaryFile,
-  deleteCloudinaryFiles,
-} from "@/server/cloudinary/deleteCloudinaryFiles"
+import { type CloudinaryFile, deleteCloudinaryFiles } from "@/server/cloudinary"
 import { NextResponse } from "next/server"
 import z from "zod"
 import { adminRoute, notFoundResponse, publicRoute } from "./routes"

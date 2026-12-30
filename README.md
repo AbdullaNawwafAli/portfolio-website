@@ -33,11 +33,11 @@ Bun installs packages and runs scripts; Next.js itself runs on Node.
 
 ## Structure
 
-- `src/app`: pages, split into `(public)` and `(secure)`, and API routes
-- `src/features`: one folder per feature: `auth`, `hero`, `work`, `education`, `skills`, `projects` and `shell`
-- `src/ui`: shared components, with shadcn in `src/ui/shadcn`, form fields in `src/ui/form` and the sheet for entries in `src/ui/entry-sheet`
-- `src/lib`, `src/utils`, `src/schemas`, `src/services`: other shared code
-- `src/server`: helpers for API routes, and the database schema and migrations in `src/server/db`
+- `src/app`: pages, in `(site)`, and API routes
+- `src/features`: one folder per feature: `auth`, `hero`, `background` (work, education and skills), `projects` and `shell`
+- `src/ui`: shared components, with shadcn in `src/ui/shadcn` and form fields in `src/ui/form`
+- `src/lib`, `src/utils`, `src/schemas`: other shared code
+- `src/server`: code that never reaches the browser: helpers for API routes, Cloudinary, and the database schema and migrations in `src/server/db`
 - `docker`: development Dockerfile and Compose file
 
 In a feature, components sit next to these files:
@@ -47,4 +47,12 @@ In a feature, components sit next to these files:
 - `schemas.ts`: Zod schemas for the forms and the API
 - `types.ts`: types of the data
 
-Larger features group their components in folders, such as `admin`, `form` and `view`. Features don't contain other features.
+Larger features group their components in folders, such as `list`, `form` and `view`. Features don't contain other features.
+
+## Visitors and the Admin
+
+Both use the same pages. A page asks `isAdmin()` from `src/features/auth/isAdmin.ts` and passes the answer down as the `isAdmin` prop, which adds the controls.
+
+- The prop only decides what is shown. Every change goes through `adminRoute` or `crudRoutes`, which check the session again.
+- Pages that are only for the Admin call `requireAdminPage()`, and are also listed in `src/proxy.ts`.
+- Editors and forms are loaded with `next/dynamic`, so that Visitors don't download them.

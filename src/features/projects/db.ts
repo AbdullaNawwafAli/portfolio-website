@@ -6,7 +6,7 @@ import {
   updateFeaturedDataDto,
   updateProjectDataDto,
 } from "./types"
-import { CloudinaryFile } from "@/server/cloudinary/deleteCloudinaryFiles"
+import { CloudinaryFile } from "@/server/cloudinary"
 import { db, type Transaction } from "@/server/db/drizzle"
 import {
   projectsMediaTable,

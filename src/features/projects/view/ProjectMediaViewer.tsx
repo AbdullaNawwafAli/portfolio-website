@@ -13,7 +13,7 @@ import {
 } from "@/ui/shadcn/carousel"
 import { Button } from "@/ui/shadcn/button"
 import { Dialog, DialogTrigger } from "@/ui/shadcn/dialog"
-import { getVideoPosterUrl, getVideoUrl } from "@/utils/cloudinaryUrls"
+import { getVideoPosterUrl, getVideoUrl } from "@/lib/cloudinary"
 import { romanNumeral } from "@/utils/romanNumeral"
 import { useQuery } from "@tanstack/react-query"
 import { Maximize2 } from "lucide-react"

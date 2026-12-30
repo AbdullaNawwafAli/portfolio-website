@@ -10,6 +10,7 @@
 ## Structure
 
 - Give each feature one folder in `src/features`, laid out as described in the README. Don't nest features.
+- Visitors and the Admin share pages and components: add the Admin's controls with an `isAdmin` prop instead of making a second version. Check the session on the server for every change, as the README explains.
 - Put code that several features use in `src/ui`, `src/lib`, `src/utils` or `src/schemas`, not inside one of them.
 
 ## Comments

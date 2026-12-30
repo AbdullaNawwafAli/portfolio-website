@@ -1,8 +1,7 @@
 import type { BioData } from "@/features/hero/types"
-import { overwriteFileToCloudinaryApi } from "@/services/cloudinary"
+import { replaceFile } from "@/lib/cloudinary"
 import CloudinaryImage from "@/ui/CloudinaryImage"
 import { Button } from "@/ui/shadcn/button"
-import { convertToBase64 } from "@/utils/fileUtils"
 import { useMutation } from "@tanstack/react-query"
 import Link from "next/link"
 import { useState } from "react"
@@ -30,11 +29,7 @@ const SavedHero = ({ bio }: { bio: BioData }) => {
   const updateField = useUpdateBioField()
 
   const replacePhoto = useMutation({
-    mutationFn: async (photo: File) =>
-      overwriteFileToCloudinaryApi({
-        bioPictureCloudinaryId,
-        base64File: await convertToBase64(photo),
-      }),
+    mutationFn: (photo: File) => replaceFile(bioPictureCloudinaryId, photo),
     onSuccess: () => {
       toast("Hero Photo Changed Successfully")
       setImgVersion(Date.now())
@@ -45,11 +40,7 @@ const SavedHero = ({ bio }: { bio: BioData }) => {
   })
 
   const replaceResume = useMutation({
-    mutationFn: async (resume: File) =>
-      overwriteFileToCloudinaryApi({
-        resumePdfCloudinaryId,
-        base64File: await convertToBase64(resume),
-      }),
+    mutationFn: (resume: File) => replaceFile(resumePdfCloudinaryId, resume),
     onSuccess: () => {
       toast("Resume PDF changed Successfully")
       setPdfVersion(Date.now())
