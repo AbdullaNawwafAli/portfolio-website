@@ -1,0 +1,201 @@
+/* The Work, Skills and Education sheets */
+.entry-sheet {
+  /* The usual navy border is too faint for the thin rules here */
+  --border: color-mix(in oklab, var(--navy), var(--ice) 20%);
+  /* The dividers space the header, list and footer apart */
+  @apply gap-0;
+
+  /* Thin double rules, as in print. Under 3px the two lines merge into one. */
+  [data-slot="sheet-header"] {
+    border-bottom: 3px double var(--input);
+  }
+}
+
+/* The same on the list and the form, so it doesn't change size between them */
+.entry-sheet-title {
+  @apply min-w-0 flex-1 text-[1.75rem] leading-tight font-bold wrap-anywhere text-brand;
+}
+
+.entry-list {
+  --entry-gap: 2.5rem;
+  @apply flex flex-col pt-2;
+  gap: var(--entry-gap);
+}
+
+/* Printed straight on the page: a card without its box */
+.entry-card {
+  @apply gap-3 rounded-none border-0 bg-transparent py-0 shadow-none;
+
+  [data-slot="card-header"] {
+    @apply gap-0.5;
+  }
+
+  :is([data-slot="card-header"], [data-slot="card-content"]) {
+    @apply px-0;
+  }
+}
+
+/* The dates sit at the right of the title, or below it when they don't fit */
+.entry-heading {
+  @apply flex min-w-0 flex-wrap items-baseline justify-between gap-x-4;
+}
+
+.entry-title {
+  @apply text-2xl leading-tight font-bold wrap-anywhere text-brand;
+}
+
+.entry-meta {
+  @apply text-base leading-snug wrap-anywhere;
+}
+
+.entry-place {
+  @apply mt-0.5 block text-lg leading-snug font-medium text-foreground;
+}
+
+.entry-dates {
+  @apply font-small-caps text-base leading-snug font-medium tracking-wide tabular-nums;
+}
+
+.entry-responsibilities {
+  @apply list-disc space-y-1 pl-4 leading-normal wrap-anywhere marker:text-brand;
+}
+
+/* Two per row, or three when the card is wide enough. Flex rather than grid, so
+   a last row that isn't full is centered. */
+.entry-skills {
+  --columns: 2;
+  --column-gap: 0.75rem;
+  @apply flex flex-wrap justify-center gap-y-4 @sm:[--columns:3];
+  column-gap: var(--column-gap);
+}
+
+.entry-skill {
+  @apply flex min-w-0 flex-none flex-col gap-1 text-center leading-snug;
+  width: calc(
+    (100% - (var(--columns) - 1) * var(--column-gap)) / var(--columns)
+  );
+}
+
+.entry-skill-logo {
+  @apply flex h-16 items-center justify-center;
+}
+
+.entry-skill-name {
+  @apply font-medium wrap-anywhere;
+}
+
+.entry-item {
+  @apply relative;
+
+  /* Points out where a saved entry ended up in the list */
+  &[data-saved] > .entry-card {
+    --tint: color-mix(in oklab, var(--brand) 25%, var(--background));
+    animation: entry-saved 2s ease-out;
+  }
+}
+
+/* Work and Education: each entry hangs off a line by its crescent, which is
+   level with the entry's title */
+[data-timeline] > .entry-item {
+  --marker: 1.25rem;
+  --marker-top: 0.3125rem;
+  @apply pl-8;
+
+  /* Runs on to the next crescent, across the gap between entries */
+  &:not(:last-child)::before {
+    @apply absolute w-px bg-border;
+    content: "";
+    left: calc(var(--marker) / 2);
+    top: calc(var(--marker-top) + var(--marker) + 0.375rem);
+    bottom: calc(0.375rem - var(--entry-gap) - var(--marker-top));
+  }
+}
+
+.entry-marker {
+  --crescent-base: var(--muted-foreground);
+  --crescent-tips: var(--muted-foreground);
+  @apply absolute left-0;
+  top: var(--marker-top);
+  width: var(--marker);
+  height: var(--marker);
+
+  [data-ongoing] > & {
+    --crescent-base: var(--brand);
+    --crescent-tips: var(--brand);
+  }
+}
+
+@keyframes entry-saved {
+  0%,
+  40% {
+    background: var(--tint);
+    box-shadow: 0 0 0 0.5rem var(--tint);
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 0.5rem transparent;
+  }
+}
+
+/* Pulled out by the buttons' own padding so the icons line up with the title
+   and the edge of the page */
+.entry-actions {
+  @apply -mt-[0.1875rem] -mr-2.5 ml-2 flex pointer-coarse:-mt-[0.4375rem];
+}
+
+.entry-action {
+  @apply text-muted-foreground pointer-coarse:size-11;
+
+  /* The usual hover fill is too faint here */
+  &:hover {
+    @apply text-foreground;
+    background: color-mix(in oklab, var(--input) 50%, transparent);
+  }
+}
+
+.entry-undo-region {
+  /* Always on the page so that it is announced, but no space while empty */
+  @apply px-4 pb-4 empty:pb-0;
+}
+
+.entry-undo {
+  @apply flex items-center justify-between gap-4 rounded-md border border-input py-2 pr-2 pl-4 text-sm;
+}
+
+/* A Work Entry's responsibilities and a Skill Group's Skills, one per row */
+.entry-rows {
+  @apply flex flex-col gap-3;
+}
+
+.entry-row-remove {
+  @apply shrink-0 text-muted-foreground hover:text-foreground pointer-coarse:size-11;
+}
+
+.skill-logo {
+  @apply relative flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden border border-input text-muted-foreground transition-colors hover:text-foreground pointer-coarse:size-11;
+
+  &:hover {
+    background: color-mix(in oklab, var(--input) 50%, transparent);
+  }
+
+  &:has(:focus-visible) {
+    @apply border-ring ring-[3px] ring-ring/50;
+  }
+
+  &:has([aria-invalid="true"]) {
+    @apply border-destructive;
+  }
+
+  img {
+    @apply size-6 object-contain;
+  }
+}
+
+/* Short fields sit side by side when the sheet is wide enough */
+.entry-field-pair {
+  @apply grid items-start gap-x-4 gap-y-7 @md/field-group:grid-cols-2;
+}
+
+.hero-sheet-body {
+  @apply no-scrollbar flex h-full flex-col gap-4 overflow-y-auto p-4;
+}

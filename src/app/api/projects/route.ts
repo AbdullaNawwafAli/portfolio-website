@@ -1,15 +1,15 @@
-import { FEATURED_LIMIT_MESSAGE } from "@/features/Projects/constants/featured"
+import { FEATURED_LIMIT_MESSAGE } from "@/features/projects/constants"
 import {
   createProjectApiSchema,
   updateProjectApiSchema,
-} from "@/features/Projects/schemas/projectApiSchema"
+} from "@/features/projects/schemas"
 import {
   createProjectDb,
   deleteProjectDb,
   FeaturedLimitError,
   getProjectsDb,
   updateProjectDb,
-} from "@/features/Projects/server/queries/projects"
+} from "@/features/projects/db"
 import { deleteCloudinaryFiles } from "@/server/cloudinary/deleteCloudinaryFiles"
 import { deleteByIdSchema } from "@/schemas/apiSchemas"
 import { parseBody } from "@/server/api/parseBody"

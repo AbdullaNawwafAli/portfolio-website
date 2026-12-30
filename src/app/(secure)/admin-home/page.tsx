@@ -1,10 +1,10 @@
-import AdminHero from "@/features/Hero/features/AdminHero/components/AdminHero"
-import { getQueryClient } from "@/features/TanStackQuery/lib/getQueryClient"
-import createBioQueryOptions from "@/features/Hero/hooks/createBioQueryOptions"
+import AdminHero from "@/features/hero/admin/AdminHero"
+import { getQueryClient } from "@/lib/query/getQueryClient"
+import { createBioQueryOptions } from "@/features/hero/api"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
-import createEducationQueryOptions from "@/features/Hero/features/EducationSheet/hooks/createEducationQueryOptions"
-import createSkillsQueryOptions from "@/features/Hero/features/SkillSheet/hooks/createSkillsQueryOptions"
-import createWorkQueryOptions from "@/features/Hero/features/WorkSheet/hooks/createWorkQueryOptions"
+import { createEducationQueryOptions } from "@/features/education/api"
+import { createSkillsQueryOptions } from "@/features/skills/api"
+import { createWorkQueryOptions } from "@/features/work/api"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 
 // Content is edited in the admin pages, so never freeze it at build time

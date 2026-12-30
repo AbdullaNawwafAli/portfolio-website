@@ -1,4 +1,4 @@
-import { countFitting } from "@/features/Projects/utils/countFitting"
+import { countFitting } from "@/features/projects/utils/countFitting"
 import { describe, expect, test } from "bun:test"
 
 const options = { available: 100, gap: 10, indicatorWidth: 20 }

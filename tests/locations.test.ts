@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { DEFAULT_LOCATION } from "@/features/Hero/constants/greeting"
-import { findLocation, LOCATIONS } from "@/features/Hero/utils/locations"
+import { DEFAULT_LOCATION } from "@/features/hero/constants"
+import { findLocation, LOCATIONS } from "@/lib/locations/locations"
 import { withoutAccents } from "@/utils/textUtils"
 
 describe("the cities a Bio can be based in", () => {

@@ -1,5 +1,5 @@
-import { updateFeaturedApiSchema } from "@/features/Projects/schemas/projectApiSchema"
-import { updateFeaturedDb } from "@/features/Projects/server/queries/projects"
+import { updateFeaturedApiSchema } from "@/features/projects/schemas"
+import { updateFeaturedDb } from "@/features/projects/db"
 import { parseBody } from "@/server/api/parseBody"
 import { requireAdmin } from "@/server/api/requireAdmin"
 import { NextResponse } from "next/server"

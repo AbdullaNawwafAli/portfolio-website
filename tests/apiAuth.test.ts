@@ -8,7 +8,7 @@ mock.module("@/app/auth", () => ({ auth: async () => session }))
 mock.module("@/lib/cloudinary", () => ({ default: { uploader: { upload } } }))
 // Any query reaching the database in these tests is a bug
 mock.module("@/server/db/drizzle", () => ({ db: {} }))
-mock.module("@/features/Hero/features/WorkSheet/server/queries/work", () => ({
+mock.module("@/features/work/db", () => ({
   deleteWorkDb,
   getWorkDb: mock(),
   createWorkDb: mock(),

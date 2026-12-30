@@ -1,4 +1,4 @@
-import LoginForm from "@/features/AdminLogin/components/LoginForm"
+import LoginForm from "@/features/auth/LoginForm"
 import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 

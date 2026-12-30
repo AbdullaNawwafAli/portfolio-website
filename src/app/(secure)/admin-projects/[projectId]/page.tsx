@@ -1,11 +1,13 @@
-import ProjectActions from "@/features/Projects/features/ProjectView/components/ProjectActions"
-import ProjectHeading from "@/features/Projects/features/ProjectView/components/ProjectHeading"
-import ProjectInfo from "@/features/Projects/features/ProjectView/components/ProjectInfo"
-import ProjectMediaViewer from "@/features/Projects/features/ProjectView/components/ProjectMediaViewer"
-import ProjectPager from "@/features/Projects/features/ProjectView/components/ProjectPager"
-import createProjectByIdQueryOption from "@/features/Projects/hooks/createProjectByIdQueryOption"
-import createProjectsQueryOptions from "@/features/Projects/hooks/createProjectsQueryOptions"
-import { getQueryClient } from "@/features/TanStackQuery/lib/getQueryClient"
+import ProjectActions from "@/features/projects/view/ProjectActions"
+import ProjectHeading from "@/features/projects/view/ProjectHeading"
+import ProjectInfo from "@/features/projects/view/ProjectInfo"
+import ProjectMediaViewer from "@/features/projects/view/ProjectMediaViewer"
+import ProjectPager from "@/features/projects/view/ProjectPager"
+import {
+  createProjectByIdQueryOption,
+  createProjectsQueryOptions,
+} from "@/features/projects/api"
+import { getQueryClient } from "@/lib/query/getQueryClient"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 import { notFound } from "next/navigation"

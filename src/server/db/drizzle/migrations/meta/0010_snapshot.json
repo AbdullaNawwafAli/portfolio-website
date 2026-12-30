@@ -257,12 +257,8 @@
           "name": "projects_media_project_id_projects_id_fk",
           "tableFrom": "projects_media",
           "tableTo": "projects",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -334,9 +330,7 @@
         "projects_featured_position_unique": {
           "name": "projects_featured_position_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "featured_position"
-          ]
+          "columns": ["featured_position"]
         }
       },
       "policies": {},
@@ -371,12 +365,8 @@
           "name": "projects_tags_relation_table_project_id_projects_id_fk",
           "tableFrom": "projects_tags_relation_table",
           "tableTo": "projects",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -384,12 +374,8 @@
           "name": "projects_tags_relation_table_tag_id_projects_tags_id_fk",
           "tableFrom": "projects_tags_relation_table",
           "tableTo": "projects_tags",
-          "columnsFrom": [
-            "tag_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tag_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -397,10 +383,7 @@
       "compositePrimaryKeys": {
         "projects_tags_relation_table_project_id_tag_id_pk": {
           "name": "projects_tags_relation_table_project_id_tag_id_pk",
-          "columns": [
-            "project_id",
-            "tag_id"
-          ]
+          "columns": ["project_id", "tag_id"]
         }
       },
       "uniqueConstraints": {},
@@ -454,12 +437,8 @@
           "name": "projects_tags_skill_id_skill_info_id_fk",
           "tableFrom": "projects_tags",
           "tableTo": "skill_info",
-          "columnsFrom": [
-            "skill_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["skill_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -469,9 +448,7 @@
         "projects_tags_skill_id_unique": {
           "name": "projects_tags_skill_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "skill_id"
-          ]
+          "columns": ["skill_id"]
         }
       },
       "policies": {},
@@ -521,12 +498,8 @@
           "name": "skill_info_skill_type_id_skill_type_id_fk",
           "tableFrom": "skill_info",
           "tableTo": "skill_type",
-          "columnsFrom": [
-            "skill_type_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["skill_type_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -631,10 +604,7 @@
     "public.mediaType": {
       "name": "mediaType",
       "schema": "public",
-      "values": [
-        "img",
-        "vid"
-      ]
+      "values": ["img", "vid"]
     }
   },
   "schemas": {},

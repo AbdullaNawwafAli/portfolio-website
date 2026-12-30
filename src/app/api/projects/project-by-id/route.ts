@@ -1,4 +1,4 @@
-import { getProjectByIdDb } from "@/features/Projects/server/queries/projects"
+import { getProjectByIdDb } from "@/features/projects/db"
 import { NextRequest, NextResponse } from "next/server"
 import z from "zod"
 

@@ -1,6 +1,6 @@
-import ProjectForm from "@/features/Projects/features/ProjectCreateForm/components/ProjectForm"
-import createProjectByIdQueryOption from "@/features/Projects/hooks/createProjectByIdQueryOption"
-import { getQueryClient } from "@/features/TanStackQuery/lib/getQueryClient"
+import ProjectForm from "@/features/projects/form/ProjectForm"
+import { createProjectByIdQueryOption } from "@/features/projects/api"
+import { getQueryClient } from "@/lib/query/getQueryClient"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 import { notFound } from "next/navigation"
 

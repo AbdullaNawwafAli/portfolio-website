@@ -1,4 +1,4 @@
-import ProjectForm from "@/features/Projects/features/ProjectCreateForm/components/ProjectForm"
+import ProjectForm from "@/features/projects/form/ProjectForm"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 
 const NewProjectPage = () => (

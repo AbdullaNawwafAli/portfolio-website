@@ -107,16 +107,10 @@ function Calendar({
           "group/day relative aspect-square h-full w-full p-0 text-center select-none",
           defaultClassNames.day
         ),
-        range_start: cn(
-          "bg-accent",
-          defaultClassNames.range_start
-        ),
+        range_start: cn("bg-accent", defaultClassNames.range_start),
         range_middle: cn(defaultClassNames.range_middle),
         range_end: cn("bg-accent", defaultClassNames.range_end),
-        today: cn(
-          "bg-accent text-accent-foreground",
-          defaultClassNames.today
-        ),
+        today: cn("bg-accent text-accent-foreground", defaultClassNames.today),
         outside: cn(
           "text-muted-foreground aria-selected:text-muted-foreground",
           defaultClassNames.outside

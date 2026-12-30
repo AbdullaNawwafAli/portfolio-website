@@ -1,5 +1,5 @@
-import Navbar from "@/features/Shell/components/Navbar"
-import Footer from "@/features/Shell/components/Footer"
+import Navbar from "@/features/shell/Navbar"
+import Footer from "@/features/shell/Footer"
 
 export default function PublicLayout({
   children,

@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from "bun:test"
-import { createBioApiSchema } from "@/features/Hero/schemas/bioApiSchema"
+import { createBioApiSchema } from "@/features/hero/schemas"
 import {
   draftToBio,
   EMPTY_HERO_DRAFT,
@@ -7,7 +7,7 @@ import {
   HERO_PARTS,
   uploadOnce,
   type HeroDraft,
-} from "@/features/Hero/features/AdminHero/utils/heroDraft"
+} from "@/features/hero/admin/heroDraft"
 
 const photo = new File(["photo"], "me.png", { type: "image/png" })
 const resume = new File(["resume"], "cv.pdf", { type: "application/pdf" })

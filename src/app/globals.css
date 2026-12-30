@@ -1,8 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "../features/Shell/styles/Shell.css";
-@import "../features/Hero/styles/Hero.css";
-@import "../features/Projects/styles/Projects.css";
+@import "../features/shell/Shell.css";
+@import "../features/hero/Hero.css";
+@import "../ui/entry-sheet/EntrySheet.css";
+@import "../features/projects/Projects.css";
 
 /* <html> always has the dark class, which keeps the shadcn dark styles on */
 @custom-variant dark (&:is(.dark *));

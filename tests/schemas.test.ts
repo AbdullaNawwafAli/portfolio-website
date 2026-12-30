@@ -1,11 +1,10 @@
 import { describe, expect, test } from "bun:test"
-import { createEducationSchema } from "@/features/Hero/features/EducationSheet/schemas/createEducationSchema"
-import { createWorkSchema } from "@/features/Hero/features/WorkSheet/schemas/createWorkSchema"
-import { createWorkApiSchema } from "@/features/Hero/features/WorkSheet/schemas/workApiSchema"
+import { createEducationSchema } from "@/features/education/schemas"
+import { createWorkSchema, createWorkApiSchema } from "@/features/work/schemas"
 import {
   createProjectApiSchema,
   updateFeaturedApiSchema,
-} from "@/features/Projects/schemas/projectApiSchema"
+} from "@/features/projects/schemas"
 
 const work = {
   companyName: "Acme",

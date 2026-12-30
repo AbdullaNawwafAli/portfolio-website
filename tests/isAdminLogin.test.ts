@@ -1,4 +1,4 @@
-import { isAdminLogin } from "@/features/AdminLogin/server/utils/isAdminLogin"
+import { isAdminLogin } from "@/features/auth/isAdminLogin"
 import { afterEach, beforeEach, describe, expect, test } from "bun:test"
 
 const { ADMIN_NAME, ADMIN_PASSWORD } = process.env

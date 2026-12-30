@@ -1,13 +1,13 @@
 import {
   createEducationApiSchema,
   updateEducationApiSchema,
-} from "@/features/Hero/features/EducationSheet/schemas/educationApiSchema"
+} from "@/features/education/schemas"
 import {
   createEducationDb,
   deleteEducationDb,
   getEducationDb,
   updateEducationDb,
-} from "@/features/Hero/features/EducationSheet/server/queries/education"
+} from "@/features/education/db"
 import { deleteByIdSchema } from "@/schemas/apiSchemas"
 import { parseBody } from "@/server/api/parseBody"
 import { requireAdmin } from "@/server/api/requireAdmin"

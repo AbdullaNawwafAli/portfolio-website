@@ -5,7 +5,7 @@ import { Client, Pool } from "pg"
 import type {
   createProjectDataDto,
   ProjectMediaDto,
-} from "@/features/Projects/types/projectData"
+} from "@/features/projects/types"
 import * as schema from "@/server/db/drizzle/schema"
 
 // Runs in its own database, made for this run and dropped afterwards. Without
@@ -36,8 +36,8 @@ const rebuild = migrations.indexOf("0010_projects_rebuild")
 
 describe.skipIf(!server)("projects database", () => {
   let pool: Pool
-  let projects: typeof import("@/features/Projects/server/queries/projects")
-  let skills: typeof import("@/features/Hero/features/SkillSheet/server/queries/skills")
+  let projects: typeof import("@/features/projects/db")
+  let skills: typeof import("@/features/skills/db")
 
   const migrate = async (tags: string[]) => {
     for (const tag of tags) {
@@ -56,9 +56,8 @@ describe.skipIf(!server)("projects database", () => {
     mock.module("@/server/db/drizzle", () => ({
       db: drizzle(pool, { schema }),
     }))
-    projects = await import("@/features/Projects/server/queries/projects")
-    skills =
-      await import("@/features/Hero/features/SkillSheet/server/queries/skills")
+    projects = await import("@/features/projects/db")
+    skills = await import("@/features/skills/db")
   })
 
   afterAll(async () => {

@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 import "./globals.css"
 import { alegreya, alegreyaSC, cinzel } from "@/lib/fonts"
-import QueryProvider from "@/features/TanStackQuery/components/QueryProvider"
-import PageLoader from "@/features/Shell/components/PageLoader"
-import Stars from "@/features/Shell/components/Stars"
+import QueryProvider from "@/lib/query/QueryProvider"
+import PageLoader from "@/features/shell/PageLoader"
+import Stars from "@/features/shell/Stars"
 import { Toaster } from "@/ui/shadcn/sonner"
 
 export const metadata: Metadata = {

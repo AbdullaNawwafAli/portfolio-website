@@ -1,13 +1,13 @@
 import {
   createSkillGroupApiSchema,
   updateSkillGroupApiSchema,
-} from "@/features/Hero/features/SkillSheet/schemas/skillsApiSchema"
+} from "@/features/skills/schemas"
 import {
   createSkillsDb,
   deleteSkillsDb,
   getSkillsDb,
   updateSkillsDb,
-} from "@/features/Hero/features/SkillSheet/server/queries/skills"
+} from "@/features/skills/db"
 import { deleteCloudinaryFiles } from "@/server/cloudinary/deleteCloudinaryFiles"
 import { deleteByIdSchema } from "@/schemas/apiSchemas"
 import { parseBody } from "@/server/api/parseBody"

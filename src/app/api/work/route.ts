@@ -1,13 +1,13 @@
 import {
   createWorkApiSchema,
   updateWorkApiSchema,
-} from "@/features/Hero/features/WorkSheet/schemas/workApiSchema"
+} from "@/features/work/schemas"
 import {
   createWorkDb,
   deleteWorkDb,
   getWorkDb,
   updateWorkDb,
-} from "@/features/Hero/features/WorkSheet/server/queries/work"
+} from "@/features/work/db"
 import { deleteByIdSchema } from "@/schemas/apiSchemas"
 import { parseBody } from "@/server/api/parseBody"
 import { requireAdmin } from "@/server/api/requireAdmin"

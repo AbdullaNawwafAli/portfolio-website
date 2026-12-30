@@ -1,12 +1,5 @@
-import {
-  createBioApiSchema,
-  updateBioApiSchema,
-} from "@/features/Hero/schemas/bioApiSchema"
-import {
-  createBioDb,
-  getBioDb,
-  updateBioDb,
-} from "@/features/Hero/server/queries/bio"
+import { createBioApiSchema, updateBioApiSchema } from "@/features/hero/schemas"
+import { createBioDb, getBioDb, updateBioDb } from "@/features/hero/db"
 import { parseBody } from "@/server/api/parseBody"
 import { requireAdmin } from "@/server/api/requireAdmin"
 import { NextResponse } from "next/server"
