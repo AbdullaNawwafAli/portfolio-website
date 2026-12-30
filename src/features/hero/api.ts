@@ -1,43 +1,32 @@
-import { apiUrl } from "@/lib/apiUrl"
-import { BioData, createBioDataDto, updateBioDataDto } from "./types"
-import { queryOptions, UseQueryOptions } from "@tanstack/react-query"
+import { requestJson } from "@/lib/requestJson"
+import { queryOptions, type UseQueryOptions } from "@tanstack/react-query"
+import type { BioData, createBioDataDto, updateBioDataDto } from "./types"
 
-export async function getBioApi(): Promise<BioData> {
-  const res = await fetch(apiUrl("/api/bio"))
-  if (!res.ok) throw new Error(`Failed to fetch bio: ${res.status}`)
-  return res.json()
-}
+const PATH = "/api/bio"
 
-export async function createBioApi(createBioData: createBioDataDto) {
-  const res = await fetch(apiUrl("/api/bio"), {
+/** Fetches the Bio. */
+export const getBioApi = () =>
+  requestJson<BioData>(PATH, {
+    failure: (res) => new Error(`Failed to fetch bio: ${res.status}`),
+  })
+
+/** Creates the Bio and returns its id. */
+export const createBioApi = (createBioData: createBioDataDto) =>
+  requestJson<{ id: string }[]>(PATH, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ createBioData }),
+    body: { createBioData },
+    failure: "Failed to create bio",
   })
-  if (!res.ok) {
-    throw new Error("Failed to create bio")
-  }
 
-  return res.json()
-}
-
-export async function updateBioApi({ id, updatedData }: updateBioDataDto) {
-  const res = await fetch(apiUrl("/api/bio"), {
+/** Replaces the text and links of the Bio. */
+export const updateBioApi = ({ id, updatedData }: updateBioDataDto) =>
+  requestJson(PATH, {
     method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ id, updatedData }),
+    body: { id, updatedData },
+    failure: "Failed to update bio",
   })
-  if (!res.ok) {
-    throw new Error("Failed to update bio")
-  }
 
-  return res.json()
-}
-
+/** The query for the Bio, shared by the pages that prefetch it and the components that read it. */
 export function createBioQueryOptions<TData = BioData, TError = Error>(
   options?: Omit<
     UseQueryOptions<BioData, TError, TData>,

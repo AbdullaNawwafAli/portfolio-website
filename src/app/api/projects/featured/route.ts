@@ -1,27 +1,16 @@
-import { updateFeaturedApiSchema } from "@/features/projects/schemas"
 import { updateFeaturedDb } from "@/features/projects/db"
-import { parseBody } from "@/server/api/parseBody"
-import { requireAdmin } from "@/server/api/requireAdmin"
+import { updateFeaturedApiSchema } from "@/features/projects/schemas"
+import { adminRoute, notFoundResponse } from "@/server/api/routes"
 import { NextResponse } from "next/server"
 
-export async function PUT(req: Request) {
-  const unauthorized = await requireAdmin()
-  if (unauthorized) return unauthorized
-
-  const { data, invalid } = await parseBody(req, updateFeaturedApiSchema)
-  if (invalid) return invalid
-
-  try {
+/** Sets which Projects are featured, and in what order. */
+export const PUT = adminRoute({
+  schema: updateFeaturedApiSchema,
+  failure: "Error updating featured projects",
+  handle: async (data) => {
     const updated = await updateFeaturedDb(data)
-    if (!updated) {
-      return NextResponse.json({ message: "Not found" }, { status: 404 })
-    }
+    if (!updated) return notFoundResponse()
 
     return NextResponse.json(updated)
-  } catch {
-    return NextResponse.json(
-      { message: "Error updating featured projects" },
-      { status: 500 }
-    )
-  }
-}
+  },
+})

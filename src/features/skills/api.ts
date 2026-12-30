@@ -1,63 +1,39 @@
-import { apiUrl } from "@/lib/apiUrl"
-import {
+import { requestJson } from "@/lib/requestJson"
+import { queryOptions, type UseQueryOptions } from "@tanstack/react-query"
+import type {
+  SkillGroupData,
   createSkillGroupDataDto,
   deleteSkillGroupDataDto,
   updateSkillGroupDataDto,
-  SkillGroupData,
 } from "./types"
-import { queryOptions, UseQueryOptions } from "@tanstack/react-query"
 
-export async function getSkillsApi(): Promise<SkillGroupData[]> {
-  const res = await fetch(apiUrl("/api/skills"))
-  if (!res.ok) {
-    throw new Error("Failed to get skills")
-  }
+const PATH = "/api/skills"
 
-  return res.json()
-}
+/** Fetches every Skill Group. */
+export const getSkillsApi = () =>
+  requestJson<SkillGroupData[]>(PATH, { failure: "Failed to get skills" })
 
-export async function createSkillsApi(value: createSkillGroupDataDto) {
-  const res = await fetch(apiUrl("/api/skills"), {
+/** Creates a Skill Group and returns its id. */
+export const createSkillsApi = (body: createSkillGroupDataDto) =>
+  requestJson<{ id: string }>(PATH, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(value),
+    body,
+    failure: "Failed to create skills",
   })
 
-  if (!res.ok) {
-    throw new Error("Failed to create skills")
-  }
+/** Replaces the content of a Skill Group. */
+export const updateSkillsApi = (body: updateSkillGroupDataDto) =>
+  requestJson(PATH, { method: "PUT", body, failure: "Failed to update skills" })
 
-  return res.json()
-}
-
-export async function updateSkillsApi(value: updateSkillGroupDataDto) {
-  const res = await fetch(apiUrl("/api/skills"), {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(value),
-  })
-
-  if (!res.ok) {
-    throw new Error("Failed to update skills")
-  }
-
-  return res.json()
-}
-
-export async function deleteSkillsApi(value: deleteSkillGroupDataDto) {
-  const res = await fetch(apiUrl("/api/skills"), {
+/** Deletes a Skill Group. */
+export const deleteSkillsApi = (body: deleteSkillGroupDataDto) =>
+  requestJson(PATH, {
     method: "DELETE",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(value),
+    body,
+    failure: "Failed to delete skills",
   })
 
-  if (!res.ok) {
-    throw new Error("Failed to delete skills")
-  }
-
-  return res.json()
-}
-
+/** The query for every Skill Group, shared by the pages that prefetch it and the components that read it. */
 export function createSkillsQueryOptions<
   TData = SkillGroupData[],
   TError = Error,

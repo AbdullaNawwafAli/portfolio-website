@@ -1,100 +1,64 @@
 import { FEATURED_LIMIT_MESSAGE } from "@/features/projects/constants"
 import {
-  createProjectApiSchema,
-  updateProjectApiSchema,
-} from "@/features/projects/schemas"
-import {
   createProjectDb,
   deleteProjectDb,
   FeaturedLimitError,
   getProjectsDb,
   updateProjectDb,
 } from "@/features/projects/db"
-import { deleteCloudinaryFiles } from "@/server/cloudinary/deleteCloudinaryFiles"
+import {
+  createProjectApiSchema,
+  updateProjectApiSchema,
+} from "@/features/projects/schemas"
 import { deleteByIdSchema } from "@/schemas/apiSchemas"
-import { parseBody } from "@/server/api/parseBody"
-import { requireAdmin } from "@/server/api/requireAdmin"
+import { adminRoute, notFoundResponse, publicRoute } from "@/server/api/routes"
+import { deleteCloudinaryFiles } from "@/server/cloudinary/deleteCloudinaryFiles"
 import { NextResponse } from "next/server"
 
-const featuredLimitReached = () =>
-  NextResponse.json({ message: FEATURED_LIMIT_MESSAGE }, { status: 409 })
+/** Tells the Admin that too many projects would be featured. */
+const explainFeaturedLimit = (error: unknown) =>
+  error instanceof FeaturedLimitError
+    ? NextResponse.json({ message: FEATURED_LIMIT_MESSAGE }, { status: 409 })
+    : undefined
 
-export async function GET() {
-  try {
-    return NextResponse.json(await getProjectsDb())
-  } catch {
-    return NextResponse.json(
-      { message: "Error fetching projects" },
-      { status: 500 }
-    )
-  }
-}
+/** Lists every Project. */
+export const GET = publicRoute({
+  load: getProjectsDb,
+  failure: "Error fetching projects",
+})
 
-export async function POST(req: Request) {
-  const unauthorized = await requireAdmin()
-  if (unauthorized) return unauthorized
+/** Creates a Project. */
+export const POST = adminRoute({
+  schema: createProjectApiSchema,
+  failure: "Error creating project",
+  explainError: explainFeaturedLimit,
+  handle: async (data) =>
+    NextResponse.json(await createProjectDb(data), { status: 201 }),
+})
 
-  const { data, invalid } = await parseBody(req, createProjectApiSchema)
-  if (invalid) return invalid
-
-  try {
-    const created = await createProjectDb(data)
-
-    return NextResponse.json(created, { status: 201 })
-  } catch (error) {
-    if (error instanceof FeaturedLimitError) return featuredLimitReached()
-
-    return NextResponse.json(
-      { message: "Error creating project" },
-      { status: 500 }
-    )
-  }
-}
-
-export async function PUT(req: Request) {
-  const unauthorized = await requireAdmin()
-  if (unauthorized) return unauthorized
-
-  const { data, invalid } = await parseBody(req, updateProjectApiSchema)
-  if (invalid) return invalid
-
-  try {
+/** Replaces the content of a Project. */
+export const PUT = adminRoute({
+  schema: updateProjectApiSchema,
+  failure: "Error updating project",
+  explainError: explainFeaturedLimit,
+  handle: async (data) => {
     const updated = await updateProjectDb(data)
-    if (!updated) {
-      return NextResponse.json({ message: "Not found" }, { status: 404 })
-    }
+    if (!updated) return notFoundResponse()
     await deleteCloudinaryFiles(updated.removedFiles)
 
     return NextResponse.json({ message: "Updated project successfully" })
-  } catch (error) {
-    if (error instanceof FeaturedLimitError) return featuredLimitReached()
+  },
+})
 
-    return NextResponse.json(
-      { message: "Error updating project" },
-      { status: 500 }
-    )
-  }
-}
-
-export async function DELETE(req: Request) {
-  const unauthorized = await requireAdmin()
-  if (unauthorized) return unauthorized
-
-  const { data, invalid } = await parseBody(req, deleteByIdSchema)
-  if (invalid) return invalid
-
-  try {
+/** Deletes a Project. */
+export const DELETE = adminRoute({
+  schema: deleteByIdSchema,
+  failure: "Error deleting project",
+  handle: async (data) => {
     const deleted = await deleteProjectDb(data)
-    if (!deleted) {
-      return NextResponse.json({ message: "Not found" }, { status: 404 })
-    }
+    if (!deleted) return notFoundResponse()
     await deleteCloudinaryFiles(deleted.removedFiles)
 
     return NextResponse.json({ message: "Deleted project successfully" })
-  } catch {
-    return NextResponse.json(
-      { message: "Error deleting project" },
-      { status: 500 }
-    )
-  }
-}
+  },
+})

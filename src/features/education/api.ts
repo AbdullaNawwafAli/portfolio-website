@@ -1,63 +1,43 @@
-import { apiUrl } from "@/lib/apiUrl"
-import {
+import { requestJson } from "@/lib/requestJson"
+import { queryOptions, type UseQueryOptions } from "@tanstack/react-query"
+import type {
   EducationData,
   createEducationDataDto,
   deleteEducationDataDto,
   updateEducationDataDto,
 } from "./types"
-import { queryOptions, UseQueryOptions } from "@tanstack/react-query"
 
-export async function getEducationApi(): Promise<EducationData[]> {
-  const res = await fetch(apiUrl("/api/education"))
-  if (!res.ok) {
-    throw new Error("Failed to get education")
-  }
+const PATH = "/api/education"
 
-  return res.json()
-}
+/** Fetches every Education Entry. */
+export const getEducationApi = () =>
+  requestJson<EducationData[]>(PATH, { failure: "Failed to get education" })
 
-export async function createEducationApi(value: createEducationDataDto) {
-  const res = await fetch(apiUrl("/api/education"), {
+/** Creates an Education Entry and returns its id. */
+export const createEducationApi = (body: createEducationDataDto) =>
+  requestJson<{ id: string }[]>(PATH, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(value),
+    body,
+    failure: "Failed to create education",
   })
 
-  if (!res.ok) {
-    throw new Error("Failed to create education")
-  }
-
-  return res.json()
-}
-
-export async function updateEducationApi(value: updateEducationDataDto) {
-  const res = await fetch(apiUrl("/api/education"), {
+/** Replaces the content of an Education Entry. */
+export const updateEducationApi = (body: updateEducationDataDto) =>
+  requestJson(PATH, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(value),
+    body,
+    failure: "Failed to update education",
   })
 
-  if (!res.ok) {
-    throw new Error("Failed to update education")
-  }
-
-  return res.json()
-}
-
-export async function deleteEducationApi(value: deleteEducationDataDto) {
-  const res = await fetch(apiUrl("/api/education"), {
+/** Deletes an Education Entry. */
+export const deleteEducationApi = (body: deleteEducationDataDto) =>
+  requestJson(PATH, {
     method: "DELETE",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(value),
+    body,
+    failure: "Failed to delete education",
   })
 
-  if (!res.ok) {
-    throw new Error("Failed to delete education")
-  }
-
-  return res.json()
-}
-
+/** The query for every Education Entry, shared by the pages that prefetch it and the components that read it. */
 export function createEducationQueryOptions<
   TData = EducationData[],
   TError = Error,

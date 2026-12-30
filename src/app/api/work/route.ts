@@ -1,88 +1,51 @@
 import {
-  createWorkApiSchema,
-  updateWorkApiSchema,
-} from "@/features/work/schemas"
-import {
   createWorkDb,
   deleteWorkDb,
   getWorkDb,
   updateWorkDb,
 } from "@/features/work/db"
+import {
+  createWorkApiSchema,
+  updateWorkApiSchema,
+} from "@/features/work/schemas"
 import { deleteByIdSchema } from "@/schemas/apiSchemas"
-import { parseBody } from "@/server/api/parseBody"
-import { requireAdmin } from "@/server/api/requireAdmin"
+import { adminRoute, notFoundResponse, publicRoute } from "@/server/api/routes"
 import { NextResponse } from "next/server"
 
-export async function GET() {
-  try {
-    return NextResponse.json(await getWorkDb())
-  } catch {
-    return NextResponse.json(
-      { message: "Error fetching work" },
-      { status: 500 }
-    )
-  }
-}
+/** Lists every Work Entry. */
+export const GET = publicRoute({
+  load: getWorkDb,
+  failure: "Error fetching work",
+})
 
-export async function POST(req: Request) {
-  const unauthorized = await requireAdmin()
-  if (unauthorized) return unauthorized
+/** Creates a Work Entry. */
+export const POST = adminRoute({
+  schema: createWorkApiSchema,
+  failure: "Error creating work entry",
+  handle: async (data) =>
+    NextResponse.json(await createWorkDb(data), { status: 201 }),
+})
 
-  const { data, invalid } = await parseBody(req, createWorkApiSchema)
-  if (invalid) return invalid
-
-  try {
-    const created = await createWorkDb(data)
-
-    return NextResponse.json(created, { status: 201 })
-  } catch {
-    return NextResponse.json(
-      { message: "Error creating work entry" },
-      { status: 500 }
-    )
-  }
-}
-
-export async function PUT(req: Request) {
-  const unauthorized = await requireAdmin()
-  if (unauthorized) return unauthorized
-
-  const { data, invalid } = await parseBody(req, updateWorkApiSchema)
-  if (invalid) return invalid
-
-  try {
+/** Replaces the content of a Work Entry. */
+export const PUT = adminRoute({
+  schema: updateWorkApiSchema,
+  failure: "Error updating work entry",
+  handle: async (data) => {
     const updated = await updateWorkDb(data)
-    if (!updated.length) {
-      return NextResponse.json({ message: "Not found" }, { status: 404 })
-    }
+    if (!updated.length) return notFoundResponse()
 
     return NextResponse.json({ message: "Updated work entry successfully" })
-  } catch {
-    return NextResponse.json(
-      { message: "Error updating work entry" },
-      { status: 500 }
-    )
-  }
-}
+  },
+})
 
-export async function DELETE(req: Request) {
-  const unauthorized = await requireAdmin()
-  if (unauthorized) return unauthorized
-
-  const { data, invalid } = await parseBody(req, deleteByIdSchema)
-  if (invalid) return invalid
-
-  try {
+/** Deletes a Work Entry. */
+export const DELETE = adminRoute({
+  schema: deleteByIdSchema,
+  failure: "Error deleting work entry",
+  handle: async (data) => {
     const deleted = await deleteWorkDb(data)
-    if (!deleted.length) {
-      return NextResponse.json({ message: "Not found" }, { status: 404 })
-    }
+    if (!deleted.length) return notFoundResponse()
 
     return NextResponse.json({ message: "Deleted work entry successfully" })
-  } catch {
-    return NextResponse.json(
-      { message: "Error deleting work entry" },
-      { status: 500 }
-    )
-  }
-}
+  },
+})

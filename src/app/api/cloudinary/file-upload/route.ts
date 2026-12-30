@@ -1,27 +1,15 @@
 import cloudinary from "@/lib/cloudinary"
 import { fileUploadApiSchema } from "@/schemas/cloudinaryApiSchema"
-import { parseBody } from "@/server/api/parseBody"
-import { requireAdmin } from "@/server/api/requireAdmin"
+import { adminRoute } from "@/server/api/routes"
 import { NextResponse } from "next/server"
 
-export async function POST(req: Request) {
-  const unauthorized = await requireAdmin()
-  if (unauthorized) return unauthorized
-
-  const { data, invalid } = await parseBody(req, fileUploadApiSchema)
-  if (invalid) return invalid
-
-  try {
-    const result = await cloudinary.uploader.upload(
-      data.base64File,
-      data.params
-    )
+/** Uploads a file to Cloudinary, or replaces one that is already there. */
+export const POST = adminRoute({
+  schema: fileUploadApiSchema,
+  failure: "Error uploading file",
+  handle: async ({ base64File, params }) => {
+    const result = await cloudinary.uploader.upload(base64File, params)
 
     return NextResponse.json({ publicId: result.public_id })
-  } catch {
-    return NextResponse.json(
-      { message: "Error uploading file" },
-      { status: 500 }
-    )
-  }
-}
+  },
+})

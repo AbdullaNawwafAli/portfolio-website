@@ -1,56 +1,37 @@
-import { apiUrl } from "@/lib/apiUrl"
-import { overwriteFileToCloudinaryDto } from "@/types/cloudinaryData"
+import { requestJson } from "@/lib/requestJson"
+import type { overwriteFileToCloudinaryDto } from "@/types/cloudinaryData"
 
-export async function uploadFileToCloudinaryApi(
+const PATH = "/api/cloudinary/file-upload"
+
+/** Uploads a new file and returns the id it got. */
+export const uploadFileToCloudinaryApi = (
   base64File: string,
   params: { folder?: string; resource_type?: "image" | "video" } = {}
-) {
-  const res = await fetch(apiUrl("/api/cloudinary/file-upload"), {
+) =>
+  requestJson<{ publicId: string }>(PATH, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
+    body: {
+      base64File,
+      params: { folder: "nextjs_uploads", resource_type: "image", ...params },
     },
-    body: JSON.stringify({
-      base64File: base64File,
-      params: {
-        folder: "nextjs_uploads",
-        resource_type: "image",
-        ...params,
-      },
-    }),
+    failure: "Failed to upload file to Cloudinary",
   })
-  if (!res.ok) {
-    throw new Error("Failed to upload file to Cloudinary")
-  }
 
-  return res.json()
-}
-
-export async function overwriteFileToCloudinaryApi({
+/** Replaces the hero photo or the resume, which keeps its id. */
+export const overwriteFileToCloudinaryApi = ({
   base64File,
   bioPictureCloudinaryId,
   resumePdfCloudinaryId,
-}: overwriteFileToCloudinaryDto) {
-  const public_id = bioPictureCloudinaryId
-    ? bioPictureCloudinaryId
-    : resumePdfCloudinaryId
-  const res = await fetch(apiUrl("/api/cloudinary/file-upload"), {
+}: overwriteFileToCloudinaryDto) =>
+  requestJson<{ publicId: string }>(PATH, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      base64File: base64File,
+    body: {
+      base64File,
       params: {
-        public_id: public_id,
+        public_id: bioPictureCloudinaryId || resumePdfCloudinaryId,
         overwrite: true,
         invalidate: true,
       },
-    }),
+    },
+    failure: "Failed to replace file on Cloudinary",
   })
-  if (!res.ok) {
-    throw new Error("Failed to replace file on Cloudinary")
-  }
-
-  return res.json()
-}

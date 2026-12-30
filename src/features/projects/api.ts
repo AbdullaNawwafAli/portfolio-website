@@ -1,105 +1,67 @@
-import { apiUrl } from "@/lib/apiUrl"
-import {
+import { requestJson } from "@/lib/requestJson"
+import { queryOptions, type UseQueryOptions } from "@tanstack/react-query"
+import type {
   createProjectDataDto,
   deleteProjectDataDto,
   ProjectData,
   updateFeaturedDataDto,
   updateProjectDataDto,
 } from "./types"
-import { queryOptions, UseQueryOptions } from "@tanstack/react-query"
 
-export async function getProjectsApi(): Promise<ProjectData[]> {
-  const res = await fetch(apiUrl("/api/projects"))
-  if (!res.ok) {
-    throw new Error("Failed to get projects")
-  }
+const PATH = "/api/projects"
 
-  return res.json()
-}
-
-export async function createProjectApi(value: createProjectDataDto) {
-  const res = await fetch(apiUrl("/api/projects"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(value),
-  })
-
-  if (!res.ok) {
-    throw await toError(res, "Failed to create project. Please try again.")
-  }
-
-  return res.json()
-}
-
-export async function getProjectByIdApi(
-  id: string
-): Promise<ProjectData | null> {
-  const res = await fetch(
-    apiUrl(`/api/projects/project-by-id?id=${encodeURIComponent(id)}`),
-    {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    }
-  )
-
-  if (!res.ok) {
-    throw new Error("Failed to fetch project")
-  }
-
-  return res.json()
-}
-
-export async function updateProjectApi(value: updateProjectDataDto) {
-  const res = await fetch(apiUrl("/api/projects"), {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(value),
-  })
-
-  if (!res.ok) {
-    throw await toError(res, "Failed to update project. Please try again.")
-  }
-
-  return res.json()
-}
-
-export async function deleteProjectApi(value: deleteProjectDataDto) {
-  const res = await fetch(apiUrl("/api/projects"), {
-    method: "DELETE",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(value),
-  })
-
-  if (!res.ok) {
-    throw new Error("Failed to delete project")
-  }
-
-  return res.json()
-}
-
-/** Features exactly these projects, in this order. */
-export async function updateFeaturedApi(value: updateFeaturedDataDto) {
-  const res = await fetch(apiUrl("/api/projects/featured"), {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(value),
-  })
-
-  if (!res.ok) {
-    throw new Error("Failed to save featured projects")
-  }
-
-  return res.json()
-}
-
-/** A conflict explains what the Admin has to change, so its message is kept. */
-async function toError(res: Response, fallback: string) {
+/** Keeps the message of a conflict, because it explains what the Admin has to change. */
+const conflictOr = (fallback: string) => async (res: Response) => {
   if (res.status !== 409) return new Error(fallback)
 
   const body = await res.json().catch(() => null)
   return new Error(body?.message ?? fallback)
 }
 
+/** Fetches every Project, featured ones first. */
+export const getProjectsApi = () =>
+  requestJson<ProjectData[]>(PATH, { failure: "Failed to get projects" })
+
+/** Fetches one Project, or null when there is none with this id. */
+export const getProjectByIdApi = (id: string) =>
+  requestJson<ProjectData | null>(
+    `${PATH}/project-by-id?id=${encodeURIComponent(id)}`,
+    { failure: "Failed to fetch project" }
+  )
+
+/** Creates a Project. */
+export const createProjectApi = (body: createProjectDataDto) =>
+  requestJson(PATH, {
+    method: "POST",
+    body,
+    failure: conflictOr("Failed to create project. Please try again."),
+  })
+
+/** Replaces the content of a Project. */
+export const updateProjectApi = (body: updateProjectDataDto) =>
+  requestJson(PATH, {
+    method: "PUT",
+    body,
+    failure: conflictOr("Failed to update project. Please try again."),
+  })
+
+/** Deletes a Project. */
+export const deleteProjectApi = (body: deleteProjectDataDto) =>
+  requestJson(PATH, {
+    method: "DELETE",
+    body,
+    failure: "Failed to delete project",
+  })
+
+/** Features exactly these Projects, in this order. */
+export const updateFeaturedApi = (body: updateFeaturedDataDto) =>
+  requestJson(`${PATH}/featured`, {
+    method: "PUT",
+    body,
+    failure: "Failed to save featured projects",
+  })
+
+/** The query for every Project, shared by the pages that prefetch it and the components that read it. */
 export function createProjectsQueryOptions<
   TData = ProjectData[],
   TError = Error,
@@ -116,15 +78,16 @@ export function createProjectsQueryOptions<
   })
 }
 
-interface params {
+interface ProjectByIdParams {
   projectId: string
 }
 
+/** The query for one Project, shared by the pages that prefetch it and the components that read it. */
 export function createProjectByIdQueryOption<
   TData = ProjectData | null,
   TError = Error,
 >(
-  params?: params,
+  params?: ProjectByIdParams,
   options?: Omit<
     UseQueryOptions<ProjectData | null, TError, TData>,
     "queryKey" | "queryFn"

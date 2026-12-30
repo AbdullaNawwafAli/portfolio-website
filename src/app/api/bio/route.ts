@@ -1,49 +1,30 @@
-import { createBioApiSchema, updateBioApiSchema } from "@/features/hero/schemas"
 import { createBioDb, getBioDb, updateBioDb } from "@/features/hero/db"
-import { parseBody } from "@/server/api/parseBody"
-import { requireAdmin } from "@/server/api/requireAdmin"
+import { createBioApiSchema, updateBioApiSchema } from "@/features/hero/schemas"
+import { adminRoute, notFoundResponse, publicRoute } from "@/server/api/routes"
 import { NextResponse } from "next/server"
 
-export async function GET() {
-  try {
-    const bio = await getBioDb()
-    return NextResponse.json(bio ?? null)
-  } catch {
-    return NextResponse.json({ message: "Error fetching bio" }, { status: 500 })
-  }
-}
+/** Returns the Bio, or null when there is none yet. */
+export const GET = publicRoute({
+  load: async () => (await getBioDb()) ?? null,
+  failure: "Error fetching bio",
+})
 
-export async function POST(req: Request) {
-  const unauthorized = await requireAdmin()
-  if (unauthorized) return unauthorized
+/** Creates the Bio. */
+export const POST = adminRoute({
+  schema: createBioApiSchema,
+  failure: "Error creating bio",
+  handle: async ({ createBioData }) =>
+    NextResponse.json(await createBioDb(createBioData), { status: 201 }),
+})
 
-  const { data, invalid } = await parseBody(req, createBioApiSchema)
-  if (invalid) return invalid
-
-  try {
-    const created = await createBioDb(data.createBioData)
-
-    return NextResponse.json(created, { status: 201 })
-  } catch {
-    return NextResponse.json({ message: "Error creating bio" }, { status: 500 })
-  }
-}
-
-export async function PUT(req: Request) {
-  const unauthorized = await requireAdmin()
-  if (unauthorized) return unauthorized
-
-  const { data, invalid } = await parseBody(req, updateBioApiSchema)
-  if (invalid) return invalid
-
-  try {
+/** Replaces the text and links of the Bio. */
+export const PUT = adminRoute({
+  schema: updateBioApiSchema,
+  failure: "Error updating bio",
+  handle: async (data) => {
     const updated = await updateBioDb(data)
-    if (!updated.length) {
-      return NextResponse.json({ message: "Not found" }, { status: 404 })
-    }
+    if (!updated.length) return notFoundResponse()
 
     return NextResponse.json({ message: "Updated bio successfully" })
-  } catch {
-    return NextResponse.json({ message: "Error updating bio" }, { status: 500 })
-  }
-}
+  },
+})
