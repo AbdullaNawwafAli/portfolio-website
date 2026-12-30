@@ -1,5 +1,5 @@
 import { requestJson } from "@/lib/requestJson"
-import { queryOptions, type UseQueryOptions } from "@tanstack/react-query"
+import { queryOptions } from "@tanstack/react-query"
 import type {
   createProjectDataDto,
   deleteProjectDataDto,
@@ -61,41 +61,19 @@ export const updateFeaturedApi = (body: updateFeaturedDataDto) =>
     failure: "Failed to save featured projects",
   })
 
-/** The query for every Project, shared by the pages that prefetch it and the components that read it. */
-export function createProjectsQueryOptions<
-  TData = ProjectData[],
-  TError = Error,
->(
-  options?: Omit<
-    UseQueryOptions<ProjectData[], TError, TData>,
-    "queryKey" | "queryFn"
-  >
-) {
-  return queryOptions({
-    ...options,
-    queryKey: ["projects"],
-    queryFn: () => getProjectsApi(),
-  })
-}
+const STALE_TIME = 1000 * 60 * 5
 
-interface ProjectByIdParams {
-  projectId: string
-}
+/** The query for every Project, shared by the pages that prefetch it and the components that read it. */
+export const projectsQuery = queryOptions({
+  queryKey: ["projects"],
+  queryFn: getProjectsApi,
+  staleTime: STALE_TIME,
+})
 
 /** The query for one Project, shared by the pages that prefetch it and the components that read it. */
-export function createProjectByIdQueryOption<
-  TData = ProjectData | null,
-  TError = Error,
->(
-  params?: ProjectByIdParams,
-  options?: Omit<
-    UseQueryOptions<ProjectData | null, TError, TData>,
-    "queryKey" | "queryFn"
-  >
-) {
-  return queryOptions({
-    ...options,
-    queryKey: ["project", params],
-    queryFn: () => getProjectByIdApi(params?.projectId as string),
+export const projectQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["project", id],
+    queryFn: () => getProjectByIdApi(id),
+    staleTime: STALE_TIME,
   })
-}

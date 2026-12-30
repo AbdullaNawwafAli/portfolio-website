@@ -1,6 +1,6 @@
 "use client"
-import ProjectTags from "@/features/projects/components/ProjectTags"
-import { createProjectByIdQueryOption } from "@/features/projects/api"
+import ProjectTags from "./ProjectTags"
+import { projectQuery } from "@/features/projects/api"
 import { Button } from "@/ui/shadcn/button"
 import { useQuery } from "@tanstack/react-query"
 import { CodeXml, ExternalLink } from "lucide-react"
@@ -11,12 +11,7 @@ interface ProjectInfoProps {
 
 /** The links, description and Tags of a Project. */
 const ProjectInfo = ({ projectId }: ProjectInfoProps) => {
-  const { data } = useQuery(
-    createProjectByIdQueryOption(
-      { projectId: projectId },
-      { staleTime: 1000 * 60 * 5 }
-    )
-  )
+  const { data } = useQuery(projectQuery(projectId))
 
   if (!data) return null
 

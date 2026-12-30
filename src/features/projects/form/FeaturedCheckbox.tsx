@@ -1,4 +1,4 @@
-import { createProjectsQueryOptions } from "@/features/projects/api"
+import { projectsQuery } from "@/features/projects/api"
 import { MAX_FEATURED_PROJECTS } from "@/features/projects/constants"
 import { Checkbox } from "@/ui/shadcn/checkbox"
 import {
@@ -24,15 +24,14 @@ const FeaturedCheckbox = ({
   onChange,
   onBlur,
 }: FeaturedCheckboxProps) => {
-  const { data: featuredElsewhere = 0 } = useQuery(
-    createProjectsQueryOptions({
-      select: (projects) =>
-        projects.filter(
-          (project) =>
-            project.featuredPosition !== null && project.id !== projectId
-        ).length,
-    })
-  )
+  const { data: featuredElsewhere = 0 } = useQuery({
+    ...projectsQuery,
+    select: (projects) =>
+      projects.filter(
+        (project) =>
+          project.featuredPosition !== null && project.id !== projectId
+      ).length,
+  })
   const isDisabled = featuredElsewhere >= MAX_FEATURED_PROJECTS && !checked
 
   return (

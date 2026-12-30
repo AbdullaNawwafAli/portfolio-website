@@ -1,5 +1,5 @@
 "use client"
-import ProjectMediaImage from "@/features/projects/components/ProjectMediaImage"
+import ProjectMediaImage from "@/features/projects/ProjectMediaImage"
 import { getVideoPosterUrl, getVideoUrl } from "@/utils/cloudinaryUrls"
 import { cn } from "@/utils/shadcn"
 import { Film, ImageIcon } from "lucide-react"

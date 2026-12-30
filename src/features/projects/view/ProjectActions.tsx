@@ -23,7 +23,7 @@ const ProjectActions = ({ projectId, projectName }: ProjectActionsProps) => {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["projects"] })
       toast("Project deleted")
-      router.push("/admin-projects")
+      router.push("/projects")
     },
     onError: () => {
       toast.error("Failed to delete project. Please try again.")
@@ -33,7 +33,7 @@ const ProjectActions = ({ projectId, projectName }: ProjectActionsProps) => {
   return (
     <div className="flex gap-2">
       <Button asChild variant="outline" size="sm">
-        <Link href={`/admin-projects/${projectId}/edit`}>
+        <Link href={`/projects/${projectId}/edit`}>
           <SquarePen /> Edit
         </Link>
       </Button>
@@ -44,7 +44,7 @@ const ProjectActions = ({ projectId, projectName }: ProjectActionsProps) => {
         disabled={isPending}
       />
       <Button asChild variant="outline" size="sm">
-        <Link href="/admin-projects">Back</Link>
+        <Link href="/projects">Back</Link>
       </Button>
     </div>
   )

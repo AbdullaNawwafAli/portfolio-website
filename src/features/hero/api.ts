@@ -1,12 +1,12 @@
 import { requestJson } from "@/lib/requestJson"
-import { queryOptions, type UseQueryOptions } from "@tanstack/react-query"
+import { queryOptions } from "@tanstack/react-query"
 import type { BioData, createBioDataDto, updateBioDataDto } from "./types"
 
 const PATH = "/api/bio"
 
-/** Fetches the Bio. */
+/** Fetches the Bio, or null when there is none yet. */
 export const getBioApi = () =>
-  requestJson<BioData>(PATH, {
+  requestJson<BioData | null>(PATH, {
     failure: (res) => new Error(`Failed to fetch bio: ${res.status}`),
   })
 
@@ -27,15 +27,8 @@ export const updateBioApi = ({ id, updatedData }: updateBioDataDto) =>
   })
 
 /** The query for the Bio, shared by the pages that prefetch it and the components that read it. */
-export function createBioQueryOptions<TData = BioData, TError = Error>(
-  options?: Omit<
-    UseQueryOptions<BioData, TError, TData>,
-    "queryKey" | "queryFn"
-  >
-) {
-  return queryOptions({
-    ...options,
-    queryKey: ["bio"],
-    queryFn: () => getBioApi(),
-  })
-}
+export const bioQuery = queryOptions({
+  queryKey: ["bio"],
+  queryFn: getBioApi,
+  staleTime: 1000 * 60 * 5,
+})

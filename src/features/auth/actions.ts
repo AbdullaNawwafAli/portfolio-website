@@ -5,13 +5,13 @@ import { AuthError } from "next-auth"
 import type { LoginData } from "./schemas"
 
 /**
- * Goes to the admin home, or returns the message to show when the login is
+ * Goes to the home page, or returns the message to show when the login is
  * refused. The redirect of a successful login is thrown too, so everything but
  * an AuthError has to pass through.
  */
 export const login = async ({ name, password }: LoginData) => {
   try {
-    await signIn("credentials", { name, password, redirectTo: "/admin-home" })
+    await signIn("credentials", { name, password, redirectTo: "/" })
   } catch (error) {
     if (!(error instanceof AuthError)) throw error
     return error.type === "CredentialsSignin"

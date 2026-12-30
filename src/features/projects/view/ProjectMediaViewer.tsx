@@ -1,6 +1,6 @@
 "use client"
-import ProjectMediaImage from "@/features/projects/components/ProjectMediaImage"
-import { createProjectByIdQueryOption } from "@/features/projects/api"
+import ProjectMediaImage from "@/features/projects/ProjectMediaImage"
+import { projectQuery } from "@/features/projects/api"
 import type { ProjectMediaData } from "@/features/projects/types"
 import { getThumbnail } from "@/features/projects/utils/projectMedia"
 import {
@@ -27,12 +27,7 @@ interface ProjectMediaViewerProps {
 
 /** The Media of a Project. Shows nothing when there is none. */
 const ProjectMediaViewer = ({ projectId }: ProjectMediaViewerProps) => {
-  const { data } = useQuery(
-    createProjectByIdQueryOption(
-      { projectId: projectId },
-      { staleTime: 1000 * 60 * 5 }
-    )
-  )
+  const { data } = useQuery(projectQuery(projectId))
 
   if (!data?.media.length) return null
 

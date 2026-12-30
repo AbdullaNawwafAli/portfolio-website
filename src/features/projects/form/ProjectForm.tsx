@@ -53,7 +53,7 @@ interface ProjectFormProps {
 const ProjectForm = ({ data }: ProjectFormProps) => {
   const router = useRouter()
   const queryClient = useQueryClient()
-  const returnHref = data ? `/admin-projects/${data.id}` : "/admin-projects"
+  const returnHref = data ? `/projects/${data.id}` : "/projects"
 
   const uploadMediaItem = useMediaUpload()
 

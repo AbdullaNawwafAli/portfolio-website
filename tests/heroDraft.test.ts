@@ -7,7 +7,7 @@ import {
   HERO_PARTS,
   uploadOnce,
   type HeroDraft,
-} from "@/features/hero/admin/heroDraft"
+} from "@/features/hero/edit/heroDraft"
 
 const photo = new File(["photo"], "me.png", { type: "image/png" })
 const resume = new File(["resume"], "cv.pdf", { type: "application/pdf" })

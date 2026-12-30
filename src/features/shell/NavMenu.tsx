@@ -16,17 +16,12 @@ import { usePathname } from "next/navigation"
 import { useRef, useState } from "react"
 
 interface NavMenuProps {
-  admin?: boolean
+  isAdmin: boolean
 }
 
 const pages = [
-  { numeral: "I", label: "Home", route: "/", adminRoute: "/admin-home" },
-  {
-    numeral: "II",
-    label: "Projects",
-    route: "/projects",
-    adminRoute: "/admin-projects",
-  },
+  { numeral: "I", label: "Home", href: "/" },
+  { numeral: "II", label: "Projects", href: "/projects" },
 ]
 
 /**
@@ -38,7 +33,7 @@ const pages = [
  * - The logo and the close button lie right on top of the ones on the page, so
  *   that they look like the same ones. The CSS turns the menu icon into an X.
  */
-const NavMenu = ({ admin = false }: NavMenuProps) => {
+const NavMenu = ({ isAdmin }: NavMenuProps) => {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const firstPageRef = useRef<HTMLAnchorElement>(null)
@@ -71,7 +66,7 @@ const NavMenu = ({ admin = false }: NavMenuProps) => {
         <SheetHeader className="navbar-container p-0">
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <Link
-            href={admin ? "/admin-home" : "/"}
+            href="/"
             className="navbar-logo"
             aria-label="De me omnia by Ryfaem, home"
             onClick={close}
@@ -95,30 +90,27 @@ const NavMenu = ({ admin = false }: NavMenuProps) => {
 
         <nav aria-label="Main">
           <ol className="flex flex-col gap-1">
-            {pages.map((page, index) => {
-              const href = admin ? page.adminRoute : page.route
-              return (
-                <li key={page.label}>
-                  <Button variant="ghost" className="menu-link" asChild>
-                    <Link
-                      ref={index === 0 ? firstPageRef : undefined}
-                      href={href}
-                      aria-current={pathname === href ? "page" : undefined}
-                      onClick={close}
-                    >
-                      <span className="inline-block w-6" aria-hidden="true">
-                        {page.numeral}.
-                      </span>
-                      {page.label}
-                    </Link>
-                  </Button>
-                </li>
-              )
-            })}
+            {pages.map(({ numeral, label, href }, index) => (
+              <li key={label}>
+                <Button variant="ghost" className="menu-link" asChild>
+                  <Link
+                    ref={index === 0 ? firstPageRef : undefined}
+                    href={href}
+                    aria-current={pathname === href ? "page" : undefined}
+                    onClick={close}
+                  >
+                    <span className="inline-block w-6" aria-hidden="true">
+                      {numeral}.
+                    </span>
+                    {label}
+                  </Link>
+                </Button>
+              </li>
+            ))}
           </ol>
         </nav>
 
-        {admin && (
+        {isAdmin && (
           <SheetFooter className="border-t px-0 pt-4 pb-0">
             <LogoutButton />
           </SheetFooter>

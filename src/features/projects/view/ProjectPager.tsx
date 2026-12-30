@@ -1,5 +1,5 @@
 "use client"
-import { createProjectsQueryOptions } from "@/features/projects/api"
+import { projectsQuery } from "@/features/projects/api"
 import { getNeighbours } from "@/features/projects/utils/getNeighbours"
 import { Button } from "@/ui/shadcn/button"
 import { Separator } from "@/ui/shadcn/separator"
@@ -9,15 +9,11 @@ import Link from "next/link"
 
 interface ProjectPagerProps {
   projectId: string
-  /** The list that the projects are under */
-  basePath: "/projects" | "/admin-projects"
 }
 
 /** Links to the projects before and after this one in the list */
-const ProjectPager = ({ projectId, basePath }: ProjectPagerProps) => {
-  const { data } = useQuery(
-    createProjectsQueryOptions({ staleTime: 1000 * 60 * 5 })
-  )
+const ProjectPager = ({ projectId }: ProjectPagerProps) => {
+  const { data } = useQuery(projectsQuery)
   const { previous, next } = getNeighbours(data ?? [], projectId)
 
   if (!previous && !next) return null
@@ -32,7 +28,7 @@ const ProjectPager = ({ projectId, basePath }: ProjectPagerProps) => {
             variant="branch"
             className="project-pager-link branch-link-reverse"
           >
-            <Link href={`${basePath}/${previous.id}`}>
+            <Link href={`/projects/${previous.id}`}>
               <ArrowLeft className="size-5" />
               <span className="project-pager-text">
                 <span className="project-pager-label">Previous</span>{" "}
@@ -47,7 +43,7 @@ const ProjectPager = ({ projectId, basePath }: ProjectPagerProps) => {
             variant="branch"
             className="project-pager-link project-pager-next"
           >
-            <Link href={`${basePath}/${next.id}`}>
+            <Link href={`/projects/${next.id}`}>
               <span className="project-pager-text">
                 <span className="project-pager-label">Next</span> {next.name}
               </span>

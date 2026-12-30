@@ -1,8 +1,8 @@
 "use client"
 
 import { createSkillsQueryOptions } from "@/features/skills/api"
-import SkillLogo from "@/features/projects/components/SkillLogo"
-import { createProjectsQueryOptions } from "@/features/projects/api"
+import SkillLogo from "@/features/projects/SkillLogo"
+import { projectsQuery } from "@/features/projects/api"
 import type { ProjectTagDto } from "@/features/projects/types"
 import { Badge } from "@/ui/shadcn/badge"
 import { Button } from "@/ui/shadcn/button"
@@ -58,7 +58,7 @@ const ProjectTagsField = ({
   const [search, setSearch] = useState("")
   const addButtonRef = useRef<HTMLButtonElement>(null)
   const skillGroups = useQuery(createSkillsQueryOptions())
-  const { data: projects } = useQuery(createProjectsQueryOptions())
+  const { data: projects } = useQuery(projectsQuery)
 
   const skills = skillGroups.data?.flatMap((group) => group.skills) ?? []
   const customTags = [

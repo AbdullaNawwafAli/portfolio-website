@@ -1,4 +1,4 @@
-import ProjectMediaImage from "@/features/projects/components/ProjectMediaImage"
+import ProjectMediaImage from "@/features/projects/ProjectMediaImage"
 import type { ProjectMediaData } from "@/features/projects/types"
 import { Button } from "@/ui/shadcn/button"
 import {

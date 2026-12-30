@@ -1,7 +1,7 @@
 import { auth } from "@/features/auth/config"
 import { NextResponse } from "next/server"
 
-/** Sends anyone who isn't signed in from the admin pages to the login page. */
+/** Sends anyone who isn't signed in from the pages for the Admin to the login page. */
 export default auth((req) => {
   const isLoggedIn = !!req.auth
 
@@ -11,5 +11,5 @@ export default auth((req) => {
 })
 
 export const config = {
-  matcher: ["/admin-home/:path*", "/admin-projects/:path*"],
+  matcher: ["/projects/new", "/projects/:projectId/edit"],
 }
