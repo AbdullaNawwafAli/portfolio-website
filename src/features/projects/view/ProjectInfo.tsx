@@ -1,6 +1,7 @@
 "use client"
-import ProjectTags from "./ProjectTags"
+import ProjectTag from "@/features/projects/ProjectTag"
 import { projectQuery } from "@/features/projects/api"
+import type { ProjectTagData } from "@/features/projects/types"
 import { Button } from "@/ui/shadcn/button"
 import { useQuery } from "@tanstack/react-query"
 import { CodeXml, ExternalLink } from "lucide-react"
@@ -38,6 +39,21 @@ const ProjectInfo = ({ projectId }: ProjectInfoProps) => {
       <p className="project-view-description">{data.description}</p>
       <ProjectTags tags={data.tags} />
     </div>
+  )
+}
+
+/** All the Tags of a Project. */
+const ProjectTags = ({ tags }: { tags: ProjectTagData[] }) => {
+  if (!tags.length) return null
+
+  return (
+    <ul className="flex flex-wrap gap-2" aria-label="Tags">
+      {tags.map((tag) => (
+        <li key={tag.id} className="max-w-full">
+          <ProjectTag tag={tag} />
+        </li>
+      ))}
+    </ul>
   )
 }
 

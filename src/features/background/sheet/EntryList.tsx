@@ -1,5 +1,6 @@
 import CrescentIcon from "@/ui/icons/CrescentIcon"
 import { Button } from "@/ui/shadcn/button"
+import { CardAction } from "@/ui/shadcn/card"
 import {
   Empty,
   EmptyContent,
@@ -8,9 +9,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/ui/shadcn/empty"
-import { type LucideIcon, Plus } from "lucide-react"
+import { type LucideIcon, Plus, SquarePen, Trash } from "lucide-react"
 import type { ReactNode } from "react"
-import EntryActions from "./EntryActions"
 
 export interface EntryListProps<T extends { id: string }> {
   title: string
@@ -99,5 +99,38 @@ const EntryList = <T extends { id: string }>({
     </ul>
   )
 }
+
+interface EntryActionsProps {
+  name: string
+  onEdit: () => void
+  onDelete: () => void
+}
+
+/** The Admin's buttons on an entry: edit and delete. */
+const EntryActions = ({ name, onEdit, onDelete }: EntryActionsProps) => (
+  <CardAction className="entry-actions">
+    <Button
+      variant="ghost"
+      size="icon"
+      className="entry-action"
+      data-entry-edit
+      onClick={onEdit}
+      aria-label={`Edit ${name}`}
+      title="Edit"
+    >
+      <SquarePen />
+    </Button>
+    <Button
+      variant="ghost"
+      size="icon"
+      className="entry-action"
+      onClick={onDelete}
+      aria-label={`Delete ${name}`}
+      title="Delete"
+    >
+      <Trash />
+    </Button>
+  </CardAction>
+)
 
 export default EntryList

@@ -11,7 +11,7 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core"
-import { skillInfoTable } from "./skills"
+import { skillInfoTable } from "./background"
 
 export const MediaType = pgEnum("mediaType", ["img", "vid"])
 

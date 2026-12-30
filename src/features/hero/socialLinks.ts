@@ -1,6 +1,4 @@
-import GithubIcon from "@/ui/icons/GithubIcon"
-import InstagramIcon from "@/ui/icons/InstagramIcon"
-import LinkedinIcon from "@/ui/icons/LinkedinIcon"
+import { GithubIcon, InstagramIcon, LinkedinIcon } from "@/ui/icons/SocialIcons"
 
 /** The Bio's links to other sites, in the order they are shown */
 export const socialLinks = [

@@ -1,4 +1,4 @@
-import { fileUploadApiSchema } from "@/schemas/cloudinaryApiSchema"
+import { fileUploadApiSchema } from "@/schemas/apiSchemas"
 import { adminRoute } from "@/server/api/routes"
 import { uploadToCloudinary } from "@/server/cloudinary"
 import { NextResponse } from "next/server"

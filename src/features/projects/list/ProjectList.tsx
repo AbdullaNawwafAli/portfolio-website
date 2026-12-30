@@ -13,13 +13,13 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/ui/shadcn/empty"
+import { Skeleton } from "@/ui/shadcn/skeleton"
 import { useQuery } from "@tanstack/react-query"
 import { Folder } from "lucide-react"
 import Link from "next/link"
+import type { ReactNode } from "react"
 import FeatureButtons from "./FeatureButtons"
 import ProjectCard from "./ProjectCard"
-import ProjectCardsSkeleton from "./ProjectCardsSkeleton"
-import ProjectSection from "./ProjectSection"
 import useSaveFeatured from "./useSaveFeatured"
 
 interface ProjectListProps {
@@ -136,6 +136,52 @@ const NoProjects = ({ isAdmin }: ProjectListProps) => (
       </EmptyContent>
     )}
   </Empty>
+)
+
+interface ProjectSectionProps {
+  id: string
+  title: string
+  description?: string
+  /** The cards */
+  children: ReactNode
+}
+
+/** A titled group of project cards */
+const ProjectSection = ({
+  id,
+  title,
+  description,
+  children,
+}: ProjectSectionProps) => (
+  <section className="flex flex-col gap-5" aria-labelledby={id}>
+    <div className="flex flex-col gap-1">
+      <h2 id={id} className="text-2xl font-semibold">
+        {title}
+      </h2>
+      {description && (
+        <p id={`${id}-description`} className="text-muted-foreground">
+          {description}
+        </p>
+      )}
+    </div>
+    {children}
+  </section>
+)
+
+/** Stands in for the project cards while they load. */
+const ProjectCardsSkeleton = () => (
+  <div className="projects-grid">
+    {[...Array(MAX_FEATURED_PROJECTS).keys()].map((key) => (
+      <div className="project-card" key={key}>
+        <Skeleton className="my-1 ml-auto h-5 w-3/5 rounded-none" />
+        <Skeleton className="project-card-cover" />
+        <div className="flex justify-between gap-4 pt-1">
+          <Skeleton className="h-6 w-1/4 rounded-none" />
+          <Skeleton className="h-6 w-2/5 rounded-none" />
+        </div>
+      </div>
+    ))}
+  </div>
 )
 
 export default ProjectList

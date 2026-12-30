@@ -1,7 +1,44 @@
+import { isAdmin } from "@/features/auth/isAdmin"
 import { NextResponse } from "next/server"
-import type z from "zod"
-import { parseBody } from "./parseBody"
-import { requireAdmin } from "./requireAdmin"
+import z from "zod"
+
+/**
+ * Guards API writes. Returns a 401 response to send back, or null when the
+ * request comes from the signed-in admin.
+ */
+async function requireAdmin() {
+  if (await isAdmin()) return null
+
+  return NextResponse.json({ message: "Unauthorized" }, { status: 401 })
+}
+
+type ParsedBody<T> =
+  { data: T; invalid: null } | { data: null; invalid: NextResponse }
+
+/**
+ * Validates a JSON request body. Returns either the parsed data, or a 400
+ * response to send back.
+ */
+async function parseBody<T extends z.ZodType>(
+  request: Request,
+  schema: T
+): Promise<ParsedBody<z.output<T>>> {
+  const body = await request.json().catch(() => undefined)
+  const result = schema.safeParse(body)
+
+  if (result.success) return { data: result.data, invalid: null }
+
+  return {
+    data: null,
+    invalid: NextResponse.json(
+      {
+        message: "Invalid request",
+        errors: z.flattenError(result.error).fieldErrors,
+      },
+      { status: 400 }
+    ),
+  }
+}
 
 interface PublicRouteOptions {
   load: () => Promise<unknown>

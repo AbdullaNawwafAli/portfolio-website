@@ -6,7 +6,7 @@ import { useMutation } from "@tanstack/react-query"
 import Link from "next/link"
 import { useState } from "react"
 import { toast } from "sonner"
-import useUpdateBioField from "./useUpdateBioField"
+import { useUpdateBioField } from "./useSaveBio"
 import EditableHero from "./EditableHero"
 import SetUpHero from "./SetUpHero"
 

@@ -1,7 +1,7 @@
 import { useUnsavedChangesWarning } from "@/ui/form/useUnsavedChangesWarning"
 import { Button } from "@/ui/shadcn/button"
 import { useRef, useState } from "react"
-import usePublishHero from "./usePublishHero"
+import { usePublishHero } from "./useSaveBio"
 import {
   EMPTY_HERO_DRAFT,
   getMissingHeroParts,
