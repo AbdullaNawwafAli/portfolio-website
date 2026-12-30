@@ -1,5 +1,6 @@
 import { syncSkillTags } from "@/features/projects/tagsDb"
-import { CloudinaryFile } from "@/server/cloudinary"
+import type { Update } from "@/schemas/apiSchemas"
+import type { CloudinaryFile } from "@/server/cloudinary"
 import { db } from "@/server/db/drizzle"
 import {
   educationTable,
@@ -9,85 +10,64 @@ import {
 } from "@/server/db/drizzle/schema/index"
 import { getRemovedFiles } from "@/utils/getRemovedFiles"
 import { and, asc, desc, eq, notInArray } from "drizzle-orm"
-import type {
-  EducationInput,
-  SkillGroupInput,
-  Update,
-  WorkInput,
-} from "./types"
+import type { EducationInput, SkillGroupInput, WorkInput } from "./types"
+
+/** The table of the Work Entries or of the Education Entries */
+type DatedTable = typeof workTable | typeof educationTable
 
 /**
- * Reads every Work Entry, most recent first. Postgres puts Ongoing entries,
- * which have no finish date, before the rest.
+ * Makes the queries that add, replace and delete the entries of a table. They
+ * return the entry's id, or null when it doesn't exist.
  */
-export const getWorkDb = () =>
-  db.query.workTable.findMany({
-    orderBy: [desc(workTable.finishDate), desc(workTable.startDate)],
-  })
+const entryQueries = <TInput extends WorkInput | EducationInput>(
+  table: DatedTable
+) => ({
+  create: async (input: TInput) => {
+    const [entry] = await db
+      .insert(table)
+      .values(input)
+      .returning({ id: table.id })
+    return entry
+  },
+  update: async ({ id, updatedData }: Update<TInput>) => {
+    const [entry] = await db
+      .update(table)
+      .set(updatedData)
+      .where(eq(table.id, id))
+      .returning({ id: table.id })
+    return entry ?? null
+  },
+  remove: async ({ id }: { id: string }) => {
+    const [entry] = await db
+      .delete(table)
+      .where(eq(table.id, id))
+      .returning({ id: table.id })
+    return entry ?? null
+  },
+})
 
-/** Adds a Work Entry and returns its id. */
-export async function createWorkDb(input: WorkInput) {
-  const [work] = await db
-    .insert(workTable)
-    .values(input)
-    .returning({ id: workTable.id })
-  return work
+/**
+ * The queries for Work Entries. They are listed most recent first: Postgres puts
+ * Ongoing entries, which have no finish date, before the rest.
+ */
+export const workDb = {
+  ...entryQueries<WorkInput>(workTable),
+  list: () =>
+    db.query.workTable.findMany({
+      orderBy: [desc(workTable.finishDate), desc(workTable.startDate)],
+    }),
 }
 
-/** Replaces a Work Entry. Returns null when it doesn't exist. */
-export async function updateWorkDb({ id, updatedData }: Update<WorkInput>) {
-  const [work] = await db
-    .update(workTable)
-    .set(updatedData)
-    .where(eq(workTable.id, id))
-    .returning({ id: workTable.id })
-  return work ?? null
-}
-
-/** Deletes a Work Entry. Returns null when it doesn't exist. */
-export async function deleteWorkDb({ id }: { id: string }) {
-  const [work] = await db
-    .delete(workTable)
-    .where(eq(workTable.id, id))
-    .returning({ id: workTable.id })
-  return work ?? null
-}
-
-/** Reads every Education Entry, in the same order as the Work Entries. */
-export const getEducationDb = () =>
-  db.query.educationTable.findMany({
-    orderBy: [desc(educationTable.finishDate), desc(educationTable.startDate)],
-  })
-
-/** Adds an Education Entry and returns its id. */
-export async function createEducationDb(input: EducationInput) {
-  const [education] = await db
-    .insert(educationTable)
-    .values(input)
-    .returning({ id: educationTable.id })
-  return education
-}
-
-/** Replaces an Education Entry. Returns null when it doesn't exist. */
-export async function updateEducationDb({
-  id,
-  updatedData,
-}: Update<EducationInput>) {
-  const [education] = await db
-    .update(educationTable)
-    .set(updatedData)
-    .where(eq(educationTable.id, id))
-    .returning({ id: educationTable.id })
-  return education ?? null
-}
-
-/** Deletes an Education Entry. Returns null when it doesn't exist. */
-export async function deleteEducationDb({ id }: { id: string }) {
-  const [education] = await db
-    .delete(educationTable)
-    .where(eq(educationTable.id, id))
-    .returning({ id: educationTable.id })
-  return education ?? null
+/** The queries for Education Entries, listed in the same order. */
+export const educationDb = {
+  ...entryQueries<EducationInput>(educationTable),
+  list: () =>
+    db.query.educationTable.findMany({
+      orderBy: [
+        desc(educationTable.finishDate),
+        desc(educationTable.startDate),
+      ],
+    }),
 }
 
 /**

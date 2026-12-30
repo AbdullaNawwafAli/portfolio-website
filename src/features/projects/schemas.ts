@@ -1,4 +1,8 @@
-import { finishTooEarly } from "@/schemas/entryDates"
+import {
+  finishesAfterStart,
+  finishTooEarly,
+  formDates,
+} from "@/schemas/entryDates"
 import z from "zod"
 import { MAX_FEATURED_PROJECTS } from "./constants"
 import {
@@ -53,17 +57,6 @@ const hasOneThumbnail = (media: { isThumbnail: boolean }[]) =>
 const oneThumbnail = { message: "Choose one item as the thumbnail" }
 
 /**
- * Whether the dates are in order. Missing dates are left to the other checks.
- */
-export const finishesAfterStart = ({
-  startDate,
-  finishDate,
-}: {
-  startDate?: Date
-  finishDate?: Date | null
-}) => !startDate || !finishDate || finishDate >= startDate
-
-/**
  * A link of a Project. Only web links are allowed, because these end up in an
  * href.
  */
@@ -92,10 +85,7 @@ const projectFields = z.object({
     .string()
     .min(1, "Description is required")
     .max(1024, "Description must be 1024 characters or less"),
-  startDate: z
-    .union([z.date(), z.undefined()])
-    .refine((v) => v !== undefined, { message: "Start date is required" }),
-  finishDate: z.union([z.date(), z.undefined()]),
+  ...formDates,
   liveUrl: optionalUrlSchema,
   sourceUrl: optionalUrlSchema,
   featured: z.boolean(),

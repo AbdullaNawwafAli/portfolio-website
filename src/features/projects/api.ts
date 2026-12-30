@@ -2,9 +2,7 @@ import { requestJson } from "@/lib/requestJson"
 import { queryOptions } from "@tanstack/react-query"
 import type {
   createProjectDataDto,
-  deleteProjectDataDto,
   ProjectData,
-  updateFeaturedDataDto,
   updateProjectDataDto,
 } from "./types"
 
@@ -46,7 +44,7 @@ export const updateProjectApi = (body: updateProjectDataDto) =>
   })
 
 /** Deletes a Project. */
-export const deleteProjectApi = (body: deleteProjectDataDto) =>
+export const deleteProjectApi = (body: { id: string }) =>
   requestJson(PATH, {
     method: "DELETE",
     body,
@@ -54,7 +52,7 @@ export const deleteProjectApi = (body: deleteProjectDataDto) =>
   })
 
 /** Features exactly these Projects, in this order. */
-export const updateFeaturedApi = (body: updateFeaturedDataDto) =>
+export const updateFeaturedApi = (body: { ids: string[] }) =>
   requestJson(`${PATH}/featured`, {
     method: "PUT",
     body,

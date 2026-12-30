@@ -1,9 +1,4 @@
-import {
-  createWorkDb,
-  deleteWorkDb,
-  getWorkDb,
-  updateWorkDb,
-} from "@/features/background/db"
+import { workDb } from "@/features/background/db"
 import { createWorkApiSchema } from "@/features/background/schemas"
 import { crudRoutes } from "@/server/api/crudRoutes"
 
@@ -11,8 +6,5 @@ import { crudRoutes } from "@/server/api/crudRoutes"
 export const { GET, POST, PUT, DELETE } = crudRoutes({
   noun: "work entry",
   schema: createWorkApiSchema,
-  list: getWorkDb,
-  create: createWorkDb,
-  update: updateWorkDb,
-  remove: deleteWorkDb,
+  ...workDb,
 })

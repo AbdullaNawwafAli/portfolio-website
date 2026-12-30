@@ -1,3 +1,7 @@
+import type { Update } from "@/schemas/apiSchemas"
+import type z from "zod"
+import type { createProjectApiSchema } from "./schemas"
+
 export type ProjectMediaType = "img" | "vid"
 
 export interface ProjectMediaData {
@@ -34,42 +38,8 @@ export interface ProjectTagData {
   skillLogoCloudinaryId: string | null
 }
 
-export interface ProjectMediaDto {
-  cloudinaryId: string
-  type: ProjectMediaType
-  description: string | null
-  alt: string
-  isThumbnail: boolean
-}
-
-export interface ProjectTagDto {
-  text: string
-  skillId: string | null
-}
-
-export interface createProjectDataDto {
-  name: string
-  description: string
-  startDate: Date
-  finishDate: Date | null
-  liveUrl: string | null
-  sourceUrl: string | null
-  featured: boolean
-  /** In display order */
-  media: ProjectMediaDto[]
-  tags: ProjectTagDto[]
-}
-
-export interface updateProjectDataDto {
-  id: string
-  updatedData: createProjectDataDto
-}
-
-export interface deleteProjectDataDto {
-  id: string
-}
-
-export interface updateFeaturedDataDto {
-  /** Every featured project, in display order */
-  ids: string[]
-}
+/** What is saved of a Project, with its Media in display order */
+export type createProjectDataDto = z.output<typeof createProjectApiSchema>
+export type updateProjectDataDto = Update<createProjectDataDto>
+export type ProjectMediaDto = createProjectDataDto["media"][number]
+export type ProjectTagDto = createProjectDataDto["tags"][number]

@@ -44,9 +44,3 @@ export interface Skill {
 export type WorkInput = z.output<typeof createWorkApiSchema>
 export type EducationInput = z.output<typeof createEducationApiSchema>
 export type SkillGroupInput = z.output<typeof createSkillGroupApiSchema>
-
-/** A change that replaces the whole content of something */
-export interface Update<TInput> {
-  id: string
-  updatedData: TInput
-}

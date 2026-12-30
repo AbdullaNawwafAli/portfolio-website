@@ -1,4 +1,4 @@
-import { deleteByIdSchema } from "@/schemas/apiSchemas"
+import { deleteByIdSchema, type Update } from "@/schemas/apiSchemas"
 import { type CloudinaryFile, deleteCloudinaryFiles } from "@/server/cloudinary"
 import { NextResponse } from "next/server"
 import z from "zod"
@@ -6,11 +6,6 @@ import { adminRoute, notFoundResponse, publicRoute } from "./routes"
 
 /** What changing something returns, or null when it doesn't exist */
 type Changed = Promise<{ id: string; removedFiles?: CloudinaryFile[] } | null>
-
-interface Update<TInput> {
-  id: string
-  updatedData: TInput
-}
 
 /**
  * What the body of an update has to match. The type is spelled out because

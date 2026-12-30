@@ -1,7 +1,18 @@
+import z from "zod"
+
 interface EntryDates {
   startDate?: Date
-  finishDate?: Date
-  isOngoing: boolean
+  finishDate?: Date | null
+  /** Left out where a missing finish date already means Ongoing */
+  isOngoing?: boolean
+}
+
+/** The dates in a form, where they start out empty */
+export const formDates = {
+  startDate: z
+    .union([z.date(), z.undefined()])
+    .refine((v) => v !== undefined, { message: "Start date is required" }),
+  finishDate: z.union([z.date(), z.undefined()]),
 }
 
 /**

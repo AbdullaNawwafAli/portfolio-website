@@ -7,6 +7,7 @@ import {
   finishesAfterStart,
   finishRequired,
   finishTooEarly,
+  formDates,
   hasFinishOrIsOngoing,
 } from "@/schemas/entryDates"
 import z from "zod"
@@ -25,10 +26,7 @@ const educationFields = {
     finish date has to be marked as ongoing */
 const formPlaceAndDates = {
   location: z.string().min(1, "Location is required"),
-  startDate: z
-    .union([z.date(), z.undefined()])
-    .refine((v) => v !== undefined, { message: "Start date is required" }),
-  finishDate: z.union([z.date(), z.undefined()]),
+  ...formDates,
   isOngoing: z.boolean(),
 }
 

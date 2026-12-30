@@ -1,9 +1,7 @@
 import { MAX_FEATURED_PROJECTS } from "./constants"
-import {
+import type {
   createProjectDataDto,
-  deleteProjectDataDto,
   ProjectMediaDto,
-  updateFeaturedDataDto,
   updateProjectDataDto,
 } from "./types"
 import { CloudinaryFile } from "@/server/cloudinary"
@@ -136,7 +134,7 @@ export async function updateProjectDb({
  * Deletes a Project and closes the gap it leaves among the featured ones.
  * Returns its files, or null when the Project doesn't exist.
  */
-export async function deleteProjectDb({ id }: deleteProjectDataDto) {
+export async function deleteProjectDb({ id }: { id: string }) {
   return db.transaction(async (tx) => {
     const media = await tx.query.projectsMediaTable.findMany({
       where: eq(projectsMediaTable.projectId, id),
@@ -157,7 +155,7 @@ export async function deleteProjectDb({ id }: deleteProjectDataDto) {
 }
 
 /** Returns null, changing nothing, when one of the projects doesn't exist. */
-export async function updateFeaturedDb({ ids }: updateFeaturedDataDto) {
+export async function updateFeaturedDb({ ids }: { ids: string[] }) {
   return db.transaction(async (tx) => {
     const found = ids.length
       ? await tx

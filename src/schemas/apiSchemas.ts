@@ -1,5 +1,11 @@
 import z from "zod"
 
+/** A change that replaces the whole content of something */
+export interface Update<TInput> {
+  id: string
+  updatedData: TInput
+}
+
 export const deleteByIdSchema = z.object({ id: z.uuid() })
 
 /** A date, which arrives as an ISO string. */
