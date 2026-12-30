@@ -19,7 +19,7 @@ const ProjectHeading = ({ project, actions }: ProjectHeadingProps) => (
       {actions}
     </div>
     <p className="project-heading-dates">
-      {formatDateRange(project.startDate, project.finishDate, "MMM yyyy")}
+      {formatDateRange(project.startDate, project.finishDate)}
     </p>
   </div>
 )

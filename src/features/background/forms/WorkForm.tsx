@@ -4,16 +4,13 @@ import type { EntryFormProps } from "@/features/background/sheet/types"
 import type { WorkData } from "@/features/background/types"
 import { focusFirstInvalid } from "@/ui/form/focusFirstInvalid"
 import { useAppForm } from "@/ui/form/useAppForm"
-import { Button } from "@/ui/shadcn/button"
-import { FieldDescription, FieldLegend, FieldSet } from "@/ui/shadcn/field"
 import { InputGroup, InputGroupTextarea } from "@/ui/shadcn/input-group"
 import { isComposing } from "@/utils/isComposing"
-import { Plus, X } from "lucide-react"
 import { useState } from "react"
-import { flushSync } from "react-dom"
 import { fromFormDates, toFormDates } from "./entryDates"
 import EntryDateFields from "./EntryDateFields"
 import EntryForm from "./EntryForm"
+import EntryRows from "./EntryRows"
 import {
   fromFormLocation,
   LOCATION_FIELD,
@@ -92,97 +89,51 @@ const WorkForm = ({
         />
 
         <form.Field name="responsibilities" mode="array">
-          {(field) => {
-            const addRow = (index: number) => {
-              flushSync(() => {
-                field.insertValue(index, "")
-              })
-              document.getElementById(rowId(index))?.focus()
-            }
-            const removeRow = (index: number) => {
-              flushSync(() => {
-                field.removeValue(index)
-              })
-              const nearest = document.getElementById(
-                rowId(Math.max(index - 1, 0))
-              )
-              const addButton = document.getElementById("add-responsibility")
-              ;(nearest ?? addButton)?.focus()
-            }
-
-            return (
-              <FieldSet className="gap-3">
-                <FieldLegend variant="label" className="mb-1">
-                  Responsibilities
-                </FieldLegend>
-                <FieldDescription>
-                  Optional. Press Enter to start the next one.
-                </FieldDescription>
-                {field.state.value.length > 0 && (
-                  <ul className="entry-rows">
-                    {field.state.value.map((_, index) => (
-                      <li key={index} className="flex items-start gap-2">
-                        <form.Field name={`responsibilities[${index}]`}>
-                          {(row) => (
-                            <InputGroup>
-                              <InputGroupTextarea
-                                id={rowId(index)}
-                                aria-label={`Responsibility ${index + 1}`}
-                                rows={1}
-                                className="field-sizing-content min-h-9 py-1.5"
-                                value={row.state.value}
-                                onBlur={row.handleBlur}
-                                onChange={(e) =>
-                                  row.handleChange(
-                                    e.target.value.replace(/\s*\n\s*/g, " ")
-                                  )
-                                }
-                                onKeyDown={(e) => {
-                                  if (isComposing(e)) return
-                                  if (e.key === "Enter") {
-                                    e.preventDefault()
-                                    if (row.state.value.trim())
-                                      addRow(index + 1)
-                                  }
-                                  if (
-                                    e.key === "Backspace" &&
-                                    !row.state.value
-                                  ) {
-                                    e.preventDefault()
-                                    removeRow(index)
-                                  }
-                                }}
-                              />
-                            </InputGroup>
-                          )}
-                        </form.Field>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="entry-row-remove"
-                          onClick={() => removeRow(index)}
-                          aria-label={`Remove responsibility ${index + 1}`}
-                        >
-                          <X />
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <Button
-                  type="button"
-                  id="add-responsibility"
-                  variant="outline"
-                  size="sm"
-                  className="self-start pointer-coarse:h-11"
-                  onClick={() => addRow(field.state.value.length)}
-                >
-                  <Plus /> Add Responsibility
-                </Button>
-              </FieldSet>
-            )
-          }}
+          {(field) => (
+            <EntryRows
+              legend="Responsibilities"
+              description="Optional. Press Enter to start the next one."
+              noun="responsibility"
+              rows={field.state.value}
+              inputId={rowId}
+              getKey={(_, index) => index}
+              getName={(_, index) => `responsibility ${index + 1}`}
+              onInsert={(index) => field.insertValue(index, "")}
+              onRemove={(index) => field.removeValue(index)}
+              renderRow={(index, { addRow, removeRow }) => (
+                <form.Field name={`responsibilities[${index}]`}>
+                  {(row) => (
+                    <InputGroup>
+                      <InputGroupTextarea
+                        id={rowId(index)}
+                        aria-label={`Responsibility ${index + 1}`}
+                        rows={1}
+                        className="field-sizing-content min-h-9 py-1.5"
+                        value={row.state.value}
+                        onBlur={row.handleBlur}
+                        onChange={(e) =>
+                          row.handleChange(
+                            e.target.value.replace(/\s*\n\s*/g, " ")
+                          )
+                        }
+                        onKeyDown={(e) => {
+                          if (isComposing(e)) return
+                          if (e.key === "Enter") {
+                            e.preventDefault()
+                            if (row.state.value.trim()) addRow(index + 1)
+                          }
+                          if (e.key === "Backspace" && !row.state.value) {
+                            e.preventDefault()
+                            removeRow(index)
+                          }
+                        }}
+                      />
+                    </InputGroup>
+                  )}
+                </form.Field>
+              )}
+            />
+          )}
         </form.Field>
       </EntryForm>
     </form.AppForm>

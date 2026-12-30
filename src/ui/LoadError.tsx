@@ -9,21 +9,16 @@ import {
 } from "@/ui/shadcn/empty"
 import { CircleAlert } from "lucide-react"
 
-interface EntryLoadErrorProps {
+interface LoadErrorProps {
+  /** What is missing, such as "Projects" */
   title: string
-  /** Visitors are asked to refresh instead of retrying */
-  isAdmin: boolean
+  /** Left out where people are asked to refresh the page instead */
+  onRetry?: () => void
   isRetrying: boolean
-  onRetry: () => void
 }
 
-/** Stands in for the entries when they could not be loaded. */
-const EntryLoadError = ({
-  title,
-  isAdmin,
-  isRetrying,
-  onRetry,
-}: EntryLoadErrorProps) => (
+/** Stands in for content that could not be loaded. */
+const LoadError = ({ title, onRetry, isRetrying }: LoadErrorProps) => (
   <Empty>
     <EmptyHeader>
       <EmptyMedia variant="icon">
@@ -31,12 +26,12 @@ const EntryLoadError = ({
       </EmptyMedia>
       <EmptyTitle>{title} could not be loaded</EmptyTitle>
       <EmptyDescription>
-        {isAdmin
+        {onRetry
           ? "Check your connection, then try again."
           : "Please refresh the page."}
       </EmptyDescription>
     </EmptyHeader>
-    {isAdmin && (
+    {onRetry && (
       <EmptyContent>
         <Button variant="outline" onClick={onRetry} disabled={isRetrying}>
           {isRetrying ? "Retrying..." : "Retry"}
@@ -46,4 +41,4 @@ const EntryLoadError = ({
   </Empty>
 )
 
-export default EntryLoadError
+export default LoadError

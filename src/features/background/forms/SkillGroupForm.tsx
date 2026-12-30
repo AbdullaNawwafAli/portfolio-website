@@ -5,18 +5,11 @@ import type { SkillGroupData } from "@/features/background/types"
 import { focusFirstInvalid } from "@/ui/form/focusFirstInvalid"
 import { useAppForm } from "@/ui/form/useAppForm"
 import { uploadFile } from "@/lib/cloudinary"
-import { Button } from "@/ui/shadcn/button"
-import {
-  FieldDescription,
-  FieldError,
-  FieldLegend,
-  FieldSet,
-} from "@/ui/shadcn/field"
+import { FieldError } from "@/ui/shadcn/field"
 import { Input } from "@/ui/shadcn/input"
-import { Plus, X } from "lucide-react"
 import { useState } from "react"
-import { flushSync } from "react-dom"
 import EntryForm from "./EntryForm"
+import EntryRows from "./EntryRows"
 import SkillLogoInput from "./SkillLogoInput"
 
 interface SkillFormItem {
@@ -100,105 +93,70 @@ const SkillGroupForm = ({
 
         <form.Field name="skills" mode="array">
           {(field) => (
-            <FieldSet className="gap-3">
-              <FieldLegend variant="label" className="mb-1">
-                Skills
-              </FieldLegend>
-              <FieldDescription>
-                Each skill needs a logo and a name.
-              </FieldDescription>
-              <ul className="entry-rows">
-                {field.state.value.map((skill, index) => (
-                  <li key={skill.key} className="flex items-start gap-2">
-                    <form.AppField name={`skills[${index}].skillLogo`}>
-                      {(logo) => (
-                        <form.Field name={`skills[${index}].skillName`}>
-                          {(name) => {
-                            const errorId = `${skill.key}-error`
-                            const isNameInvalid =
-                              name.state.meta.isTouched &&
-                              !name.state.meta.isValid
-                            const errors = [
-                              ...(logo.state.meta.isTouched
-                                ? logo.state.meta.errors
-                                : []),
-                              ...(isNameInvalid ? name.state.meta.errors : []),
-                            ]
+            <EntryRows
+              legend="Skills"
+              description="Each skill needs a logo and a name."
+              noun="skill"
+              rows={field.state.value}
+              errors={field.state.meta.isTouched ? field.state.meta.errors : []}
+              inputId={nameId}
+              getKey={(skill) => skill.key}
+              getName={(skill, index) =>
+                skill.skillName.trim() || `skill ${index + 1}`
+              }
+              onInsert={(index) => field.insertValue(index, emptySkill())}
+              onRemove={(index) => field.removeValue(index)}
+              renderRow={(index) => (
+                <form.AppField name={`skills[${index}].skillLogo`}>
+                  {(logo) => (
+                    <form.Field name={`skills[${index}].skillName`}>
+                      {(name) => {
+                        const errorId = `${field.state.value[index].key}-error`
+                        const isNameInvalid =
+                          name.state.meta.isTouched && !name.state.meta.isValid
+                        const errors = [
+                          ...(logo.state.meta.isTouched
+                            ? logo.state.meta.errors
+                            : []),
+                          ...(isNameInvalid ? name.state.meta.errors : []),
+                        ]
 
-                            return (
-                              <>
-                                <SkillLogoInput
-                                  skillName={name.state.value}
-                                  savedLogoId={skill.skillLogoCloudinaryId}
-                                  errorId={errorId}
-                                />
-                                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                                  <Input
-                                    id={nameId(index)}
-                                    className="pointer-coarse:h-11"
-                                    placeholder="Skill name"
-                                    aria-label={`Name of skill ${index + 1}`}
-                                    aria-invalid={isNameInvalid}
-                                    aria-describedby={
-                                      isNameInvalid ? errorId : undefined
-                                    }
-                                    autoComplete="off"
-                                    value={name.state.value}
-                                    onBlur={name.handleBlur}
-                                    onChange={(e) =>
-                                      name.handleChange(e.target.value)
-                                    }
-                                  />
-                                  <FieldError id={errorId} errors={errors} />
-                                </div>
-                              </>
-                            )
-                          }}
-                        </form.Field>
-                      )}
-                    </form.AppField>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="entry-row-remove"
-                      onClick={() => {
-                        flushSync(() => {
-                          field.removeValue(index)
-                        })
-                        const nearest = document.getElementById(
-                          nameId(Math.max(index - 1, 0))
+                        return (
+                          <>
+                            <SkillLogoInput
+                              skillName={name.state.value}
+                              savedLogoId={
+                                field.state.value[index].skillLogoCloudinaryId
+                              }
+                              errorId={errorId}
+                            />
+                            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                              <Input
+                                id={nameId(index)}
+                                className="pointer-coarse:h-11"
+                                placeholder="Skill name"
+                                aria-label={`Name of skill ${index + 1}`}
+                                aria-invalid={isNameInvalid}
+                                aria-describedby={
+                                  isNameInvalid ? errorId : undefined
+                                }
+                                autoComplete="off"
+                                value={name.state.value}
+                                onBlur={name.handleBlur}
+                                onChange={(e) =>
+                                  name.handleChange(e.target.value)
+                                }
+                              />
+                              <FieldError id={errorId} errors={errors} />
+                            </div>
+                          </>
                         )
-                        const addButton = document.getElementById("add-skill")
-                        ;(nearest ?? addButton)?.focus()
                       }}
-                      aria-label={`Remove ${skill.skillName.trim() || `skill ${index + 1}`}`}
-                    >
-                      <X />
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-              {field.state.meta.isTouched && (
-                <FieldError errors={field.state.meta.errors} />
+                    </form.Field>
+                  )}
+                </form.AppField>
               )}
-              <Button
-                type="button"
-                id="add-skill"
-                variant="outline"
-                size="sm"
-                className="self-start pointer-coarse:h-11"
-                onClick={() => {
-                  const index = field.state.value.length
-                  flushSync(() => {
-                    field.pushValue(emptySkill())
-                  })
-                  document.getElementById(nameId(index))?.focus()
-                }}
-              >
-                <Plus /> Add Skill
-              </Button>
-            </FieldSet>
+            />
           )}
         </form.Field>
       </EntryForm>

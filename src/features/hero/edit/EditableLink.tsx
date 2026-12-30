@@ -1,9 +1,8 @@
-import useBioFieldEditor from "./useBioFieldEditor"
-import { Button } from "@/ui/shadcn/button"
 import { Field, FieldError, FieldLabel } from "@/ui/shadcn/field"
 import { Input } from "@/ui/shadcn/input"
-import { Popover, PopoverContent, PopoverTrigger } from "@/ui/shadcn/popover"
 import { useId, useRef, useState, type ReactElement } from "react"
+import EditorPopover from "./EditorPopover"
+import useBioFieldEditor from "./useBioFieldEditor"
 
 interface EditableLinkProps {
   field: "email" | "githubUrl" | "linkedInUrl" | "instagramUrl"
@@ -14,10 +13,7 @@ interface EditableLinkProps {
   children: ReactElement
 }
 
-/**
- * Edits a value the hero links to but does not show, in a popover. Clicking
- * away never drops typed text; only Escape and Cancel do.
- */
+/** Edits a value the hero links to but does not show, in a popover. */
 const EditableLink = ({
   field,
   label,
@@ -39,74 +35,33 @@ const EditableLink = ({
       onRejected: () => inputRef.current?.focus(),
     })
 
-  const cancel = () => {
-    if (isPending) return
-    reset()
-    setOpen(false)
-  }
-
   return (
-    <Popover
+    <EditorPopover
       open={open}
-      onOpenChange={(nextOpen) => {
-        if (nextOpen) {
-          reset()
-          setOpen(true)
-        } else if (!isDirty) {
-          cancel()
-        }
-      }}
+      onOpenChange={setOpen}
+      label={`${value ? "Edit" : "Add"} ${label}`}
+      trigger={children}
+      isDirty={isDirty}
+      isPending={isPending}
+      onReset={reset}
+      onSubmit={save}
     >
-      <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent
-        className="w-80 max-w-[calc(100vw-2.5rem)]"
-        data-hero-editor
-        aria-label={`${value ? "Edit" : "Add"} ${label}`}
-        onEscapeKeyDown={(e) => {
-          e.preventDefault()
-          cancel()
-        }}
-      >
-        <form
-          noValidate
-          className="flex flex-col gap-4"
-          onSubmit={(e) => {
-            e.preventDefault()
-            save()
-          }}
-        >
-          <Field data-invalid={!!error}>
-            <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
-            <Input
-              ref={inputRef}
-              id={inputId}
-              type={field === "email" ? "email" : "url"}
-              value={draft}
-              readOnly={isPending}
-              onChange={(e) => setDraft(e.target.value)}
-              aria-invalid={!!error}
-              aria-describedby={error ? errorId : undefined}
-              autoComplete="off"
-            />
-            {error && <FieldError id={errorId}>{error}</FieldError>}
-          </Field>
-          <div className="flex gap-2">
-            <Button type="submit" size="sm" disabled={isPending}>
-              {isPending ? "Saving..." : "Save"}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={cancel}
-              disabled={isPending}
-            >
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </PopoverContent>
-    </Popover>
+      <Field data-invalid={!!error}>
+        <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
+        <Input
+          ref={inputRef}
+          id={inputId}
+          type={field === "email" ? "email" : "url"}
+          value={draft}
+          readOnly={isPending}
+          onChange={(e) => setDraft(e.target.value)}
+          aria-invalid={!!error}
+          aria-describedby={error ? errorId : undefined}
+          autoComplete="off"
+        />
+        {error && <FieldError id={errorId}>{error}</FieldError>}
+      </Field>
+    </EditorPopover>
   )
 }
 

@@ -3,6 +3,7 @@ import { projectsQuery } from "@/features/projects/api"
 import { MAX_FEATURED_PROJECTS } from "@/features/projects/constants"
 import type { ProjectData } from "@/features/projects/types"
 import { splitFeatured } from "@/features/projects/utils/featuredProjects"
+import LoadError from "@/ui/LoadError"
 import { Button } from "@/ui/shadcn/button"
 import {
   Empty,
@@ -19,7 +20,6 @@ import FeatureButtons from "./FeatureButtons"
 import ProjectCard from "./ProjectCard"
 import ProjectCardsSkeleton from "./ProjectCardsSkeleton"
 import ProjectSection from "./ProjectSection"
-import ProjectsLoadError from "./ProjectsLoadError"
 import useSaveFeatured from "./useSaveFeatured"
 
 interface ProjectListProps {
@@ -36,7 +36,9 @@ const ProjectList = ({ isAdmin }: ProjectListProps) => {
   if (isPending) return <ProjectCardsSkeleton />
 
   if (isError) {
-    return <ProjectsLoadError onRetry={refetch} isRetrying={isFetching} />
+    return (
+      <LoadError title="Projects" onRetry={refetch} isRetrying={isFetching} />
+    )
   }
 
   if (data.length === 0) return <NoProjects isAdmin={isAdmin} />

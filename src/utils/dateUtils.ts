@@ -25,7 +25,7 @@ export function formatDate(storedDate: Date | string, pattern = "dd MMM yyyy") {
 export function formatDateRange(
   startDate: Date | string,
   finishDate?: Date | string | null,
-  pattern?: string
+  pattern = "MMM yyyy"
 ) {
   const finish = finishDate ? formatDate(finishDate, pattern) : "present"
   return `${formatDate(startDate, pattern)} – ${finish}`

@@ -1,6 +1,6 @@
 import ProjectMediaImage from "@/features/projects/ProjectMediaImage"
+import ProjectMediaThumb from "@/features/projects/ProjectMediaThumb"
 import type { ProjectMediaData } from "@/features/projects/types"
-import { Button } from "@/ui/shadcn/button"
 import { Play } from "lucide-react"
 import { useEffect, useRef } from "react"
 
@@ -33,28 +33,25 @@ const ProjectMediaStrip = ({
   return (
     <ul ref={listRef} className="project-media-strip no-scrollbar">
       {media.map((item, index) => (
-        <li key={item.id} className="shrink-0">
-          <Button
-            variant="ghost"
-            className="project-media-thumb"
-            onClick={() => onSelect(index)}
-            aria-label={`Show ${item.alt}`}
-            aria-current={index === selected}
-          >
-            <ProjectMediaImage
-              item={item}
-              alt=""
-              width={192}
-              height={128}
-              className="size-full object-cover"
-            />
-            {item.type === "vid" && (
-              <span className="project-media-thumb-play">
-                <Play className="size-3.5 fill-current" />
-              </span>
-            )}
-          </Button>
-        </li>
+        <ProjectMediaThumb
+          key={item.id}
+          label={`Show ${item.alt}`}
+          isSelected={index === selected}
+          onSelect={() => onSelect(index)}
+        >
+          <ProjectMediaImage
+            item={item}
+            alt=""
+            width={192}
+            height={128}
+            className="size-full object-cover"
+          />
+          {item.type === "vid" && (
+            <span className="project-media-thumb-play">
+              <Play className="size-3.5 fill-current" />
+            </span>
+          )}
+        </ProjectMediaThumb>
       ))}
     </ul>
   )

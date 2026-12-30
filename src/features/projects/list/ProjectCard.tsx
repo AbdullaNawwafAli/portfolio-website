@@ -41,7 +41,7 @@ const ProjectCard = ({ data, number, actions }: ProjectCardProps) => (
         <div className="project-card-details">
           <ProjectCardTags tags={data.tags} />
           <p className="project-card-meta">
-            {formatDateRange(data.startDate, data.finishDate, "MMM yyyy")}
+            {formatDateRange(data.startDate, data.finishDate)}
           </p>
         </div>
         {actions && <div className="project-card-actions">{actions}</div>}

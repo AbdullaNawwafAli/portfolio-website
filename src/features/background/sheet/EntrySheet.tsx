@@ -1,5 +1,6 @@
 "use client"
 import DiscardChangesDialog from "@/ui/DiscardChangesDialog"
+import LoadError from "@/ui/LoadError"
 import { useUnsavedChangesWarning } from "@/ui/form/useUnsavedChangesWarning"
 import { Button } from "@/ui/shadcn/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/ui/shadcn/sheet"
@@ -15,7 +16,6 @@ import { type ComponentType, useId, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { toast } from "sonner"
 import EntryList, { type EntryListProps } from "./EntryList"
-import EntryLoadError from "./EntryLoadError"
 import { FormHeader, ListHeader } from "./EntrySheetHeaders"
 import EntryUndo from "./EntryUndo"
 import type { EntryFormProps } from "./types"
@@ -221,11 +221,10 @@ const EntrySheet = <T extends { id: string }>({
             <>
               {isPending && <Skeleton className="h-40 shrink-0" />}
               {isError && (
-                <EntryLoadError
+                <LoadError
                   title={title}
-                  isAdmin={isAdmin}
                   isRetrying={isFetching}
-                  onRetry={() => refetch()}
+                  onRetry={isAdmin ? refetch : undefined}
                 />
               )}
               {entries && (

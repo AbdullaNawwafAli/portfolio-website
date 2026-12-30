@@ -1,22 +1,20 @@
 import HeroLayout from "@/features/hero/HeroLayout"
 import LocalTime from "@/features/hero/LocalTime"
 import { socialLinks } from "@/features/hero/socialLinks"
-import EducationSheet from "@/features/background/EducationSheet"
-import SkillsSheet from "@/features/background/SkillsSheet"
-import WorkSheet from "@/features/background/WorkSheet"
+import BackgroundSheets from "@/features/background/BackgroundSheets"
 import type { updatedBioDataDto } from "@/features/hero/types"
 import type { BioField } from "@/features/hero/bioFields"
 import { Button } from "@/ui/shadcn/button"
 import { ArrowDownToLine, ImagePlus, Mail } from "lucide-react"
 import type { ReactNode } from "react"
 import type { HeroPart } from "./heroDraft"
-import ChangeHeroPhotoPopover from "./ChangeHeroPhotoPopover"
-import ChangeResumePopover from "./ChangeResumePopover"
+import ChangeFilePopover from "./ChangeFilePopover"
 import EditableLink from "./EditableLink"
 import EditableLocation from "./EditableLocation"
 import EditableOpenTo from "./EditableOpenTo"
 import EditablePencil from "./EditablePencil"
 import EditableText from "./EditableText"
+import LocalPhoto from "./LocalPhoto"
 
 interface EditableHeroProps {
   fields: updatedBioDataDto
@@ -148,7 +146,18 @@ const EditableHero = ({
           </EditableLink>
         ))}
         photo={
-          <ChangeHeroPhotoPopover onSave={onSavePhoto}>
+          <ChangeFilePopover
+            part="heroPhoto"
+            title="Change photo"
+            label="Hero Photo"
+            accept="image/*"
+            onSave={onSavePhoto}
+            renderPreview={(file) => (
+              <div className="mx-auto size-48 overflow-hidden rounded-full bg-muted">
+                <LocalPhoto file={file} alt="New photo preview" />
+              </div>
+            )}
+          >
             <button
               type="button"
               className="editable editable-photo"
@@ -162,7 +171,7 @@ const EditableHero = ({
               )}
               <EditablePencil />
             </button>
-          </ChangeHeroPhotoPopover>
+          </ChangeFilePopover>
         }
         description={
           <EditableText
@@ -172,13 +181,7 @@ const EditableHero = ({
             {...textProps("heroDescription")}
           />
         }
-        background={
-          <>
-            <WorkSheet isAdmin />
-            <SkillsSheet isAdmin />
-            <EducationSheet isAdmin />
-          </>
-        }
+        background={<BackgroundSheets isAdmin />}
         contact={
           <>
             <EditableLink field="email" label="Email" {...linkProps("email")}>
@@ -191,8 +194,12 @@ const EditableHero = ({
                 <EditablePencil />
               </Button>
             </EditableLink>
-            <ChangeResumePopover
-              currentResume={currentResume}
+            <ChangeFilePopover
+              part="resumePdf"
+              title="Change resume"
+              label="Resume PDF"
+              accept="application/pdf"
+              currentFile={currentResume}
               onSave={onSaveResume}
             >
               <Button
@@ -202,7 +209,7 @@ const EditableHero = ({
                 Résumé <ArrowDownToLine />
                 <EditablePencil />
               </Button>
-            </ChangeResumePopover>
+            </ChangeFilePopover>
           </>
         }
       />

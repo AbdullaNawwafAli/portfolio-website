@@ -59,7 +59,8 @@ const ProjectPage = async ({ params }: ProjectPageProps) => {
               <Button
                 asChild
                 variant="branch"
-                className="branch-link-reverse px-0 text-base font-semibold has-[>svg]:px-0"
+                size="flush"
+                className="branch-link-reverse"
               >
                 <Link href="/projects">
                   <ArrowLeft /> All projects

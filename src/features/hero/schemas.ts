@@ -46,23 +46,14 @@ export const editHeroFormSchema = z.object({
   githubUrl: z.string().min(1, "GitHub URL must be at least 1 character."),
 })
 
-export const changeHeroPhotoSchema = z.object({
-  heroPhoto: z.instanceof(File, {
-    message: "Hero photo is required",
-  }),
-})
-
-export const changeResumePdfSchema = z.object({
-  resumePdf: z.instanceof(File, {
-    message: "resume PDF is required",
-  }),
-})
+/** The files of a Bio, before they are uploaded */
+export const heroFileSchemas = {
+  heroPhoto: z.instanceof(File, { message: "Hero photo is required" }),
+  resumePdf: z.instanceof(File, { message: "Resume PDF is required" }),
+}
 
 /** Everything a Bio needs before it can be created */
-export const createHeroSchema = editHeroFormSchema.extend({
-  ...changeHeroPhotoSchema.shape,
-  ...changeResumePdfSchema.shape,
-})
+export const createHeroSchema = editHeroFormSchema.extend(heroFileSchemas)
 
 export const createBioApiSchema = z.object({
   createBioData: editHeroFormSchema.extend({

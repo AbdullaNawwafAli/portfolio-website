@@ -128,7 +128,8 @@ const ProjectForm = ({ data }: ProjectFormProps) => {
         <Button
           asChild
           variant="branch"
-          className="branch-link-reverse px-0 text-base font-semibold has-[>svg]:px-0 pointer-coarse:h-11"
+          size="flush"
+          className="branch-link-reverse pointer-coarse:h-11"
         >
           <Link href={returnHref} onClick={guardLink}>
             <ArrowLeft /> {data ? "Back to project" : "All projects"}

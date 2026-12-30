@@ -1,5 +1,6 @@
 "use client"
 
+import ProjectMediaThumb from "@/features/projects/ProjectMediaThumb"
 import type { ProjectMediaType } from "@/features/projects/types"
 import {
   addMedia,
@@ -278,35 +279,30 @@ const MediaThumb = ({
   isMissing,
   onSelect,
 }: MediaThumbProps) => (
-  <li className="shrink-0">
-    <Button
-      type="button"
-      variant="ghost"
-      className="project-media-thumb"
-      data-invalid={isMissing || undefined}
-      onClick={onSelect}
-      aria-current={isSelected}
-      aria-label={[
-        `Edit ${item.alt.trim() || `item ${index + 1}`}`,
-        item.isThumbnail && "thumbnail",
-        isMissing && "needs alt text",
-      ]
-        .filter(Boolean)
-        .join(", ")}
-    >
-      <ProjectMediaPreview item={item} />
-      {item.isThumbnail && (
-        <span className="project-media-thumb-mark left-1">
-          <Star className="size-3.5 fill-current" />
-        </span>
-      )}
-      {isMissing && (
-        <span className="project-media-thumb-mark right-1">
-          <CircleAlert className="size-3.5" />
-        </span>
-      )}
-    </Button>
-  </li>
+  <ProjectMediaThumb
+    label={[
+      `Edit ${item.alt.trim() || `item ${index + 1}`}`,
+      item.isThumbnail && "thumbnail",
+      isMissing && "needs alt text",
+    ]
+      .filter(Boolean)
+      .join(", ")}
+    isSelected={isSelected}
+    isInvalid={isMissing}
+    onSelect={onSelect}
+  >
+    <ProjectMediaPreview item={item} />
+    {item.isThumbnail && (
+      <span className="project-media-thumb-mark left-1">
+        <Star className="size-3.5 fill-current" />
+      </span>
+    )}
+    {isMissing && (
+      <span className="project-media-thumb-mark right-1">
+        <CircleAlert className="size-3.5" />
+      </span>
+    )}
+  </ProjectMediaThumb>
 )
 
 export default ProjectMediaField
