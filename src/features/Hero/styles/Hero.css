@@ -21,7 +21,7 @@
     32%,
     var(--intro-height) - 2 * var(--intro-padding)
   );
-  @apply relative flex w-full flex-col justify-center gap-8 md:gap-10;
+  @apply relative flex w-full flex-col justify-center gap-6 md:gap-10;
   padding-block: var(--intro-padding);
 }
 
@@ -41,12 +41,12 @@
 }
 
 .intro-container::before {
-  @apply top-16 -left-4 md:top-13 md:-left-7;
+  @apply top-12 -left-4 md:top-13 md:-left-7;
   scale: 1 -1;
 }
 
 .intro-container::after {
-  @apply -right-4 bottom-16 md:-right-7 md:bottom-13;
+  @apply -right-4 bottom-12 md:-right-7 md:bottom-13;
   scale: -1 1;
 }
 
@@ -62,11 +62,12 @@
 }
 
 .intro-main {
-  @apply flex w-full flex-col gap-10 md:flex-row md:items-center md:justify-between md:gap-12;
+  @apply flex w-full flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-12;
 }
 
+/* Centred on phones, in line with the photo and buttons below */
 .intro-text {
-  @apply flex min-w-0 flex-col items-start md:flex-1;
+  @apply flex min-w-0 flex-col items-center text-center md:flex-1 md:items-start md:text-start;
 }
 
 .intro-greeting {
@@ -95,9 +96,10 @@
   @apply font-semibold text-foreground;
 }
 
-/* Pulled out by the buttons' own padding so the icons line up with the text */
+/* Beside the photo, pulled out by the buttons' own padding so the icons line up with
+   the text */
 .intro-links {
-  @apply mt-6 -ml-3 flex flex-wrap gap-1;
+  @apply mt-4 flex flex-wrap justify-center gap-1 md:mt-6 md:-ml-3 md:justify-start;
 }
 
 /* A silver branch grows around the icon while it is pointed at */
@@ -108,7 +110,7 @@
 
 /* The photo sits inside a crescent, which sets the overall size */
 .intro-photo {
-  @apply relative aspect-square w-64 shrink-0;
+  @apply relative aspect-square w-64 shrink-0 max-md:self-center;
 }
 
 .intro-crescent {
@@ -160,9 +162,10 @@
   background: url("/cover-middle-bottom.svg") center / contain no-repeat;
 }
 
-/* On wide screens the buttons sit beside the description, under the photo */
+/* On phones the buttons come first, right under the photo. On wide screens they sit
+   beside the description, also under the photo. */
 .intro-details {
-  @apply flex w-full flex-col gap-8 lg:flex-row lg:items-start lg:gap-0;
+  @apply flex w-full flex-col-reverse gap-8 md:flex-col lg:flex-row lg:items-start lg:gap-0;
 }
 
 /* Links on the left and contact buttons on the right; they stack when narrow */
@@ -247,6 +250,23 @@
   /* Any lighter and the gold text gets hard to read */
   &:hover {
     background-color: color-mix(in oklab, var(--resume), var(--foreground) 6%);
+  }
+}
+
+/* On phones the links fill one row and the contact buttons the next. They only wrap if
+   large text leaves no room. */
+@media (width < 768px) {
+  .intro-actions {
+    @apply mx-auto w-full max-w-md flex-col flex-nowrap items-stretch gap-3;
+  }
+
+  .hero-links {
+    @apply gap-2;
+  }
+
+  /* Just enough padding for three buttons on the narrowest phones; growing adds the rest */
+  .intro-actions .bio-action {
+    @apply flex-auto px-1.5;
   }
 }
 
@@ -337,6 +357,10 @@
    and the others can run over several lines */
 :is(.intro-greeting, .intro-name, .intro-description) > .editable {
   @apply block w-fit;
+}
+
+:is(.intro-greeting, .intro-name) > .editable {
+  @apply max-md:mx-auto;
 }
 
 .editable-pencil {
