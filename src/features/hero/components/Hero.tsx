@@ -15,6 +15,7 @@ import LocalTime from "./LocalTime"
 import { createBioQueryOptions } from "@/features/hero/api"
 import { useSuspenseQuery } from "@tanstack/react-query"
 
+/** The hero as Visitors see it. */
 const Hero = () => {
   const { data } = useSuspenseQuery(
     createBioQueryOptions({ staleTime: 1000 * 60 * 5 })

@@ -2,6 +2,7 @@
 import { Button } from "@/ui/shadcn/button"
 import { logout } from "./actions"
 
+/** Signs the Admin out. */
 const LogoutButton = () => {
   return (
     <Button

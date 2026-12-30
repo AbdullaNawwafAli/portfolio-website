@@ -9,6 +9,7 @@ interface ProjectHeadingProps {
   actions: ReactNode
 }
 
+/** The name and dates at the top of a Project. */
 const ProjectHeading = ({ project, actions }: ProjectHeadingProps) => (
   <div className="project-heading">
     <div className="projects-header">

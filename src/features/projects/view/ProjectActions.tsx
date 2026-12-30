@@ -13,6 +13,7 @@ interface ProjectActionsProps {
   projectName: string
 }
 
+/** The Admin's buttons on a Project: edit, delete and go back. */
 const ProjectActions = ({ projectId, projectName }: ProjectActionsProps) => {
   const router = useRouter()
   const queryClient = useQueryClient()

@@ -7,10 +7,13 @@ import Image from "next/image"
 import { useState } from "react"
 import type { ProjectMediaFormItem } from "./ProjectMediaField"
 
-// One link per file, kept until the Admin leaves the site. It only points at the file
-// on their device, so it takes up no memory.
+/**
+ * One link per file, kept until the Admin leaves the site. It only points at
+ * the file on their device, so it takes up no memory.
+ */
 const fileUrls = new WeakMap<File, string>()
 
+/** Returns a link to a file that hasn't been uploaded yet. */
 function getFileUrl(file: File) {
   const url = fileUrls.get(file) ?? URL.createObjectURL(file)
   fileUrls.set(file, url)
@@ -23,8 +26,11 @@ interface ProjectMediaPreviewProps {
   large?: boolean
 }
 
+/**
+ * Shows a media item in the form, uploaded or not. Some formats can be uploaded
+ * but not shown by the browser, and get an icon instead.
+ */
 const ProjectMediaPreview = ({ item, large }: ProjectMediaPreviewProps) => {
-  // Some formats can be uploaded but not shown by the browser
   const [hasFailed, setHasFailed] = useState(false)
   const { file, type, cloudinaryId } = item
   const className = large ? "project-media-item" : "size-full object-cover"

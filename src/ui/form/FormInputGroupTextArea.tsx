@@ -12,6 +12,7 @@ interface FormInputGroupTextAreaProps extends FormControlProps {
   maxLength?: number
 }
 
+/** A multi-line text field, which can count its characters. */
 const FormInputGroupTextArea = ({
   maxLength,
   ...props

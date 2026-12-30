@@ -30,6 +30,7 @@ interface SkillFormItem {
   skillLogoCloudinaryId: string | undefined
 }
 
+/** A blank row for a new Skill. */
 const emptySkill = (): SkillFormItem => ({
   key: crypto.randomUUID(),
   id: undefined,
@@ -38,8 +39,18 @@ const emptySkill = (): SkillFormItem => ({
   skillLogoCloudinaryId: undefined,
 })
 
+/** The id of a Skill's name field, for giving it focus. */
 const nameId = (index: number) => `skills[${index}].skillName`
 
+/**
+ * The fields for adding or editing a Skill Group.
+ *
+ * - A group needs at least one Skill, so a new one starts with a blank row.
+ * - Saving is allowed while there are errors, because one that no longer
+ *   applies would otherwise block it.
+ * - Unsaved changes are reported in a layout effect, to be in time for the next
+ *   key press, which may be Escape.
+ */
 const SkillGroupForm = ({
   entry,
   formId,
@@ -48,7 +59,6 @@ const SkillGroupForm = ({
 }: EntryFormProps<SkillGroupData>) => {
   const [defaultValues] = useState(() => ({
     skillGroupName: entry?.skillGroupName ?? "",
-    // A group needs at least one skill, so a new one starts with a blank row
     skills: entry
       ? entry.skills.map((skill): SkillFormItem => ({
           key: skill.id,
@@ -63,7 +73,6 @@ const SkillGroupForm = ({
   const form = useAppForm({
     defaultValues,
     validators: { onSubmit: createSkillsSchema },
-    // Otherwise an error that no longer applies would block saving
     canSubmitWhenInvalid: true,
     onSubmitInvalid: () => focusFirstInvalid(formId),
     onSubmit: ({ value }) =>
@@ -89,7 +98,6 @@ const SkillGroupForm = ({
   })
 
   const isDirty = useStore(form.store, (state) => !state.isDefaultValue)
-  // Before the next key press, which may be Escape
   useLayoutEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange])
 
   return (
@@ -216,6 +224,7 @@ const SkillGroupForm = ({
   )
 }
 
+/** Uploads a logo and returns its Cloudinary id. */
 const uploadLogo = async (file: File): Promise<string> => {
   const { publicId } = await uploadFileToCloudinaryApi(
     await convertToBase64(file)

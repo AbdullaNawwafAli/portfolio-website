@@ -8,6 +8,7 @@ interface EntryActionsProps {
   onDelete: () => void
 }
 
+/** The Admin's buttons on an entry: edit and delete. */
 const EntryActions = ({ name, onEdit, onDelete }: EntryActionsProps) => (
   <CardAction className="entry-actions">
     <Button

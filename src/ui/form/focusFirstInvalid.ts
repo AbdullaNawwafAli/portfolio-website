@@ -1,6 +1,8 @@
-/** Takes the Admin to the first problem after a refused save */
+/**
+ * Takes the Admin to the first problem after a refused save. It waits for the
+ * next render, which puts the errors on the page.
+ */
 export function focusFirstInvalid(formId: string) {
-  // The errors are only on the page after the next render
   setTimeout(() => {
     document
       .getElementById(formId)

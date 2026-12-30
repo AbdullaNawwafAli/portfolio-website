@@ -8,6 +8,10 @@ export interface Location {
   timeZone: string
 }
 
+/**
+ * Names a city with its country, or only once for a city that is its own
+ * country.
+ */
 export const toLabel = (city: string, country: string) =>
   city === country ? city : `${city}, ${country}`
 
@@ -32,4 +36,5 @@ export const CITY_GROUPS = Object.keys(CITIES_BY_COUNTRY).map((country) => ({
 
 const byLabel = new Map(LOCATIONS.map((location) => [location.label, location]))
 
+/** Finds a location by its label. */
 export const findLocation = (label: string) => byLabel.get(label)

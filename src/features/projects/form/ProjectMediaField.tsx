@@ -62,10 +62,13 @@ interface ProjectMediaFieldProps {
   renderItem: (index: number, actions: MediaItemActions) => ReactNode
 }
 
+/** The id of a media item's alt text field, for giving it focus. */
 export const altInputId = (key: string) => `media-${key}-alt`
 
+/** Whether a media item still needs its alt text. */
 export const isMissingAlt = (item: ProjectMediaFormItem) => !item.alt.trim()
 
+/** Turns a chosen file into a new media item. */
 const toFormItem = (file: File): ProjectMediaFormItem => ({
   key: crypto.randomUUID(),
   file,
@@ -76,8 +79,19 @@ const toFormItem = (file: File): ProjectMediaFormItem => ({
   isThumbnail: false,
 })
 
+/** Whether files are being dragged, rather than text or a link. */
 const hasFiles = (e: DragEvent) => e.dataTransfer.types.includes("Files")
 
+/**
+ * Adds, orders, describes and removes the Media of a Project.
+ *
+ * - The file input is emptied after each choice, so that the same file can be
+ *   chosen again after removing it.
+ * - The fields of every item stay on the page, hidden, so that none loses its
+ *   errors.
+ * - While there is no Media, the after element of the button makes the whole
+ *   area clickable.
+ */
 const ProjectMediaField = ({
   items,
   onChange,
@@ -155,7 +169,6 @@ const ProjectMediaField = ({
         hidden
         onChange={(e) => {
           const files = [...(e.target.files ?? [])]
-          // So that the same file can be chosen again after removing it
           e.target.value = ""
           addFiles(files)
         }}
@@ -193,7 +206,6 @@ const ProjectMediaField = ({
             </div>
           </div>
 
-          {/* All of them stay on the page, so that none loses its errors */}
           {items.map((item, index) => (
             <div
               key={item.key}
@@ -236,7 +248,6 @@ const ProjectMediaField = ({
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            {/* The after element makes the whole area clickable */}
             <Button
               {...addButtonProps}
               className="after:absolute after:inset-0 pointer-coarse:h-11"
@@ -259,6 +270,7 @@ interface MediaThumbProps {
   onSelect: () => void
 }
 
+/** A small picture that opens a media item for editing. */
 const MediaThumb = ({
   item,
   index,

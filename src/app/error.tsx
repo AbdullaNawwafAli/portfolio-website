@@ -3,6 +3,7 @@ import { Button } from "@/ui/shadcn/button"
 import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 
+/** Shown in place of a page that failed to load. */
 const ErrorPage = () => {
   return (
     <PageLayoutWrapper className="items-start">

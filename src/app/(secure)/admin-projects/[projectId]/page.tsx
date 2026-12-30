@@ -16,6 +16,10 @@ interface AdminViewProjectPageProps {
   params: Promise<{ projectId: string }>
 }
 
+/**
+ * The page of one Project for the Admin, with buttons to edit and delete it.
+ * The links to the other Projects are left out if the list can't be loaded.
+ */
 const AdminViewProjectPage = async ({ params }: AdminViewProjectPageProps) => {
   const { projectId } = await params
 
@@ -26,7 +30,6 @@ const AdminViewProjectPage = async ({ params }: AdminViewProjectPageProps) => {
   )
   if (!project) notFound()
 
-  // For the links to the other projects, which are left out if this fails
   await queryClient.prefetchQuery(
     createProjectsQueryOptions({ staleTime: 1000 * 60 * 5 })
   )

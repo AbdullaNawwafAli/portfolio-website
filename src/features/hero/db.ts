@@ -3,11 +3,16 @@ import { db } from "@/server/db/drizzle"
 import { bioTable } from "@/server/db/drizzle/schema/index"
 import { createBioDataDto, updateBioDataDto } from "./types"
 
+/** Reads the Bio, or undefined when there is none yet. */
 export async function getBioDb() {
   const bio = await db.query.bioTable.findFirst()
   return bio
 }
 
+/**
+ * Replaces the text and links of the Bio. Returns an empty list when it doesn't
+ * exist.
+ */
 export async function updateBioDb({ id, updatedData }: updateBioDataDto) {
   const bio = await db
     .update(bioTable)
@@ -32,6 +37,7 @@ export async function updateBioDb({ id, updatedData }: updateBioDataDto) {
   return bio
 }
 
+/** Adds the Bio and returns its id. */
 export async function createBioDb(createBioData: createBioDataDto) {
   const bio = await db
     .insert(bioTable)

@@ -1,6 +1,7 @@
 import useBioFieldEditor from "./useBioFieldEditor"
 import { editHeroFormSchema } from "@/features/hero/schemas"
 import { Button } from "@/ui/shadcn/button"
+import { isComposing } from "@/utils/isComposing"
 import { cn } from "@/utils/shadcn"
 import { useId, useRef, useState, type KeyboardEvent } from "react"
 import EditablePencil from "./EditablePencil"
@@ -25,8 +26,10 @@ interface EditableTextProps {
 }
 
 /**
- * Hero text that turns into a text box when clicked. It is made of spans because
- * it sits inside headings and paragraphs, where a form is not allowed.
+ * Hero text that turns into a text box when clicked. It is made of spans
+ * because it sits inside headings and paragraphs, where a form is not allowed,
+ * and because a real button can't wrap mid-line the way the public hero's text
+ * does.
  */
 const EditableText = (props: EditableTextProps) => {
   const { field, label, value, placeholder, isMissing } = props
@@ -47,7 +50,6 @@ const EditableText = (props: EditableTextProps) => {
 
   return (
     <span
-      // A real button cannot wrap mid-line the way the public hero's text does
       role="button"
       tabIndex={0}
       aria-label={
@@ -82,6 +84,11 @@ interface TextEditorProps extends EditableTextProps {
   onClose: (options: { keepFocus: boolean }) => void
 }
 
+/**
+ * The text box of an EditableText. The text is a single paragraph, so Enter
+ * saves instead of adding a line. Clicking away closes an untouched editor, but
+ * never drops typed text.
+ */
 const TextEditor = ({
   field,
   label,
@@ -111,11 +118,8 @@ const TextEditor = ({
 
   const handleInputKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "Enter") return
-    // Hero text is a single paragraph, so Enter saves instead of adding a line
     e.preventDefault()
-    // This Enter only confirms a word being composed (229 is for Safari)
-    if (e.nativeEvent.isComposing || e.keyCode === 229) return
-    save()
+    if (!isComposing(e)) save()
   }
 
   return (
@@ -124,7 +128,6 @@ const TextEditor = ({
       data-hero-editor
       onKeyDown={handleKeyDown}
       onBlur={(e) => {
-        // Clicking away closes an untouched editor but never drops typed text
         if (isDirty || isPending) return
         if (e.currentTarget.contains(e.relatedTarget)) return
         onClose({ keepFocus: false })

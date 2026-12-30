@@ -7,15 +7,18 @@ import {
   updateEducationDataDto,
 } from "./types"
 
+/**
+ * Reads every Education Entry, most recent first. Postgres puts Ongoing
+ * entries, which have no finish date, before the rest.
+ */
 export async function getEducationDb() {
   const education = await db.query.educationTable.findMany({
-    // Most recent first. Postgres puts Ongoing entries, which have no finish
-    // date, before the rest
     orderBy: [desc(educationTable.finishDate), desc(educationTable.startDate)],
   })
   return education
 }
 
+/** Replaces an Education Entry. Returns an empty list when it doesn't exist. */
 export async function updateEducationDb({
   id,
   updatedData,
@@ -36,6 +39,7 @@ export async function updateEducationDb({
   return education
 }
 
+/** Adds an Education Entry and returns its id. */
 export async function createEducationDb(
   createEducationData: createEducationDataDto
 ) {
@@ -53,6 +57,7 @@ export async function createEducationDb(
   return education
 }
 
+/** Deletes an Education Entry. Returns an empty list when it doesn't exist. */
 export async function deleteEducationDb({ id }: deleteEducationDataDto) {
   const education = await db
     .delete(educationTable)

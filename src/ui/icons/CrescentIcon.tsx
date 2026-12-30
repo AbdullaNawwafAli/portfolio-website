@@ -1,9 +1,11 @@
 import { useId, type ComponentProps } from "react"
 
-/* A crescent open at the top. The circle inside it is centred at 50, 41.75 with
-   a radius of 43.5; .intro-photo-frame in Hero.css places the photo there.
-   The gradient runs from the thick base up to the two tips, at y = 9.
-   Set --crescent-base and --crescent-tips to recolour it. */
+/**
+ * A crescent open at the top. The circle inside it is centred at 50, 41.75 with
+ * a radius of 43.5; .intro-photo-frame in Hero.css places the photo there. The
+ * gradient runs from the thick base up to the two tips, at y = 9. Set
+ * --crescent-base and --crescent-tips to recolour it.
+ */
 const CrescentIcon = (props: ComponentProps<"svg">) => {
   const gradientId = useId()
 

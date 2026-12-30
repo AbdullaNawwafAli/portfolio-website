@@ -14,6 +14,7 @@ interface FormFileInputProps extends FormControlProps {
   accept?: string
 }
 
+/** A file field, with a button that empties it. */
 const FormFileInput = ({ accept, ...props }: FormFileInputProps) => {
   const field = useFieldContext<File | undefined>()
   const inputRef = useRef<HTMLInputElement>(null)

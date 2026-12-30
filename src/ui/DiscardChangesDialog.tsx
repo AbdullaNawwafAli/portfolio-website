@@ -17,6 +17,7 @@ interface DiscardChangesDialogProps {
   onClosed: () => void
 }
 
+/** Asks whether to leave a form with unsaved changes. */
 const DiscardChangesDialog = ({
   open,
   onKeepEditing,

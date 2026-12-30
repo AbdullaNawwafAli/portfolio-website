@@ -9,6 +9,10 @@ interface DeferredDeleteOptions<T> {
 /**
  * Holds a delete back for a moment so it can be undone. Only the latest delete
  * can be undone: starting another one commits the one before it.
+ *
+ * - schedule starts waiting to delete an entry.
+ * - undo cancels the waiting delete and returns its entry.
+ * - flush commits the waiting delete now.
  */
 export function createDeferredDelete<T>({
   delayMs,
@@ -26,7 +30,6 @@ export function createDeferredDelete<T>({
     return entry
   }
 
-  /** Commits the waiting delete now */
   const flush = () => {
     const entry = stopWaiting()
     if (entry !== null) commit(entry)
@@ -39,7 +42,6 @@ export function createDeferredDelete<T>({
       waiting = { entry, timer: setTimeout(flush, delayMs) }
       onUndoableChange(entry)
     },
-    /** Cancels the waiting delete and returns its entry */
     undo: stopWaiting,
   }
 }

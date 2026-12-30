@@ -14,7 +14,10 @@ interface EditableLinkProps {
   children: ReactElement
 }
 
-/** Edits a value the hero links to but does not show, in a popover */
+/**
+ * Edits a value the hero links to but does not show, in a popover. Clicking
+ * away never drops typed text; only Escape and Cancel do.
+ */
 const EditableLink = ({
   field,
   label,
@@ -50,7 +53,6 @@ const EditableLink = ({
           reset()
           setOpen(true)
         } else if (!isDirty) {
-          // Clicking away never drops typed text; Escape and Cancel do
           cancel()
         }
       }}

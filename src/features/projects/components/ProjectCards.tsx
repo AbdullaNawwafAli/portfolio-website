@@ -16,6 +16,7 @@ import ProjectCardsSkeleton from "./ProjectCardsSkeleton"
 import ProjectSection from "./ProjectSection"
 import ProjectsLoadError from "./ProjectsLoadError"
 
+/** Every Project for Visitors, the featured ones first. */
 const ProjectCards = () => {
   const { data, isPending, isError, isFetching, refetch } = useQuery(
     createProjectsQueryOptions({ staleTime: 1000 * 60 * 5 })
@@ -70,6 +71,7 @@ interface ProjectGridProps {
   firstNumber?: number
 }
 
+/** A grid of numbered project cards. */
 const ProjectGrid = ({ projects, firstNumber = 1 }: ProjectGridProps) => (
   <div className="projects-grid">
     {projects.map((project, index) => (

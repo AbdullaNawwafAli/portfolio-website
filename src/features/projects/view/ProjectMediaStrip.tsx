@@ -10,7 +10,10 @@ interface ProjectMediaStripProps {
   onSelect: (index: number) => void
 }
 
-/** Small pictures of all the media, for jumping to one of them */
+/**
+ * Small pictures of all the media, for jumping to one of them. It scrolls
+ * itself to the selected one, because scrollIntoView can scroll the page too.
+ */
 const ProjectMediaStrip = ({
   media,
   selected,
@@ -18,7 +21,6 @@ const ProjectMediaStrip = ({
 }: ProjectMediaStripProps) => {
   const listRef = useRef<HTMLUListElement>(null)
 
-  // Not scrollIntoView, which can scroll the page too
   useEffect(() => {
     const list = listRef.current
     const item = list?.children[selected] as HTMLElement | undefined

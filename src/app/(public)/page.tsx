@@ -9,9 +9,16 @@ import { getQueryClient } from "@/lib/query/getQueryClient"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 
-// Content is edited in the admin pages, so never freeze it at build time
+/**
+ * Content is edited in the admin pages, so it is never frozen at build time.
+ */
 export const dynamic = "force-dynamic"
 
+/**
+ * The home page: the hero, then the Featured Projects. It waits for what is
+ * seen first, while the Work Entries, Education Entries and Skill Groups load
+ * in the background.
+ */
 export default async function Home() {
   const queryClient = getQueryClient()
 

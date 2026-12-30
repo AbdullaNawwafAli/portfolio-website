@@ -13,6 +13,10 @@ interface ChangeResumePopoverProps {
   children: ReactElement
 }
 
+/**
+ * Replaces the resume. Clicking away never drops a chosen file; only Escape and
+ * Cancel do.
+ */
 const ChangeResumePopover = ({
   currentResume,
   onSave,
@@ -51,7 +55,6 @@ const ChangeResumePopover = ({
         if (nextOpen) {
           setOpen(true)
         } else if (!form.state.values.resumePdf) {
-          // Clicking away never drops a chosen file; Escape and Cancel do
           cancel()
         }
       }}

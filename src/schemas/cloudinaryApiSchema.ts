@@ -1,7 +1,10 @@
 import z from "zod"
 
+/**
+ * A file to upload. Cloudinary also accepts URLs and local paths, so only the
+ * content of a file is let through.
+ */
 export const fileUploadApiSchema = z.object({
-  // Cloudinary also accepts URLs and local paths here; only allow uploads
   base64File: z.string().startsWith("data:"),
   params: z
     .object({

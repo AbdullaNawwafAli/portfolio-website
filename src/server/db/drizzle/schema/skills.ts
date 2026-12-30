@@ -18,7 +18,6 @@ export const skillInfoTable = pgTable("skill_info", {
   order: integer().default(0).notNull(),
 })
 
-//Relations
 export const skillTypeTableRelations = relations(skillTypeTable, ({ many }) => {
   return {
     skills: many(skillInfoTable),

@@ -15,6 +15,7 @@ import {
 } from "@/ui/shadcn/field"
 import { InputGroup, InputGroupTextarea } from "@/ui/shadcn/input-group"
 import { fromUtcDate, toUtcDate } from "@/utils/dateUtils"
+import { isComposing } from "@/utils/isComposing"
 import { useStore } from "@tanstack/react-form"
 import { Plus, X } from "lucide-react"
 import { useLayoutEffect, useState } from "react"
@@ -23,8 +24,20 @@ import { createWorkSchema } from "./schemas"
 import { createWorkApi, updateWorkApi } from "./api"
 import type { WorkData } from "./types"
 
+/** The id of a responsibility's text box, for giving it focus. */
 const rowId = (index: number) => `responsibilities[${index}]`
 
+/**
+ * The fields for adding or editing a Work Entry.
+ *
+ * - Saving is allowed while there are errors, because one that no longer
+ *   applies would otherwise block it. Changing the start date or Ongoing clears
+ *   the finish date's error for the same reason.
+ * - Unsaved changes are reported in a layout effect, to be in time for the next
+ *   key press, which may be Escape.
+ * - In the responsibilities, Enter starts the next one and Backspace removes an
+ *   empty one.
+ */
 const WorkForm = ({
   entry,
   formId,
@@ -44,7 +57,6 @@ const WorkForm = ({
   const form = useAppForm({
     defaultValues,
     validators: { onSubmit: createWorkSchema },
-    // Otherwise an error that no longer applies would block saving
     canSubmitWhenInvalid: true,
     onSubmitInvalid: () => focusFirstInvalid(formId),
     onSubmit: ({ value: { isOngoing, location, ...value } }) =>
@@ -71,10 +83,8 @@ const WorkForm = ({
   const isDirty = useStore(form.store, (state) => !state.isDefaultValue)
   const startDate = useStore(form.store, (state) => state.values.startDate)
   const isOngoing = useStore(form.store, (state) => state.values.isOngoing)
-  // Before the next key press, which may be Escape
   useLayoutEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange])
 
-  /** For when changing another field may have solved the problem */
   const clearFinishError = () =>
     form.setFieldMeta("finishDate", (meta) => ({
       ...meta,
@@ -176,12 +186,7 @@ const WorkForm = ({
                                   )
                                 }
                                 onKeyDown={(e) => {
-                                  // Enter may only confirm a composed word
-                                  if (
-                                    e.nativeEvent.isComposing ||
-                                    e.keyCode === 229
-                                  )
-                                    return
+                                  if (isComposing(e)) return
                                   if (e.key === "Enter") {
                                     e.preventDefault()
                                     if (row.state.value.trim())

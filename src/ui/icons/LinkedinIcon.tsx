@@ -1,5 +1,6 @@
 import { ComponentProps } from "react"
 
+/** The LinkedIn logo. */
 const LinkedinIcon = (props: ComponentProps<"svg">) => {
   return (
     <svg

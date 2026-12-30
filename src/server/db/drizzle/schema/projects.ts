@@ -15,6 +15,10 @@ import { skillInfoTable } from "./skills"
 
 export const MediaType = pgEnum("mediaType", ["img", "vid"])
 
+/**
+ * The Projects. Featured positions are unique and from 1 to 4, so there can
+ * never be more than four. Keep the check in step with MAX_FEATURED_PROJECTS.
+ */
 export const projectsTable = pgTable(
   "projects",
   {
@@ -29,8 +33,6 @@ export const projectsTable = pgTable(
     featuredPosition: integer("featured_position").unique(),
   },
   (table) => [
-    // Unique as well, so there can never be more than four. Keep in step with
-    // MAX_FEATURED_PROJECTS.
     check(
       "projects_featured_position_check",
       sql`${table.featuredPosition} between 1 and 4`
@@ -75,6 +77,7 @@ export const projectsTagsTable = pgTable(
   ]
 )
 
+/** Which Projects have which Tags. */
 export const projectsTagsRelationTable = pgTable(
   "projects_tags_relation_table",
   {
@@ -85,7 +88,6 @@ export const projectsTagsRelationTable = pgTable(
       .references(() => projectsTagsTable.id, { onDelete: "cascade" })
       .notNull(),
   },
-  //composite KEY
   (table) => {
     return {
       pk: primaryKey({ columns: [table.projectId, table.tagId] }),
@@ -93,7 +95,7 @@ export const projectsTagsRelationTable = pgTable(
   }
 )
 
-//RELATIONS
+/** What a Project can be queried with. */
 export const projectsTableRelations = relations(projectsTable, ({ many }) => {
   return {
     media: many(projectsMediaTable),

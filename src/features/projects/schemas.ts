@@ -7,12 +7,12 @@ import {
   cloudinaryIdSchema,
 } from "@/schemas/apiSchemas"
 
+/** A Tag of a Project. Its text can be as long as the name of a Skill. */
 export const projectTagSchema = z.object({
   text: z
     .string()
     .trim()
     .min(1, "Tag is required")
-    // As long as a skill's name can be
     .max(255, "Tag must be 255 characters or less"),
   skillId: z.uuid().nullable(),
 })
@@ -31,7 +31,10 @@ export const projectMediaFields = z.object({
   isThumbnail: z.boolean(),
 })
 
-// Media either has a new file to upload or is already on Cloudinary
+/**
+ * Media in the form, which either has a new file to upload or is already on
+ * Cloudinary.
+ */
 const projectMediaFormItemSchema = projectMediaFields
   .extend({
     key: z.string(),
@@ -43,11 +46,15 @@ const projectMediaFormItemSchema = projectMediaFields
     path: ["file"],
   })
 
+/** Whether exactly one media item is the Thumbnail. */
 export const hasOneThumbnail = (media: { isThumbnail: boolean }[]) =>
   media.filter((item) => item.isThumbnail).length === 1
 
 export const oneThumbnail = { message: "Choose one item as the thumbnail" }
 
+/**
+ * Whether the dates are in order. Missing dates are left to the other checks.
+ */
 export const finishesAfterStart = ({
   startDate,
   finishDate,
@@ -56,7 +63,10 @@ export const finishesAfterStart = ({
   finishDate?: Date | null
 }) => !startDate || !finishDate || finishDate >= startDate
 
-// Only web links, because these end up in an href
+/**
+ * A link of a Project. Only web links are allowed, because these end up in an
+ * href.
+ */
 export const projectUrlSchema = z
   .url({
     protocol: /^https?$/,
@@ -65,8 +75,11 @@ export const projectUrlSchema = z
   })
   .max(2048, "Link must be 2048 characters or less")
 
+/**
+ * A link that can be left empty. It has its own message, because a union only
+ * reports "Invalid input".
+ */
 const optionalUrlSchema = z.union([z.literal(""), projectUrlSchema], {
-  // Otherwise a union only reports "Invalid input"
   error: "Enter a full link, such as https://example.com",
 })
 

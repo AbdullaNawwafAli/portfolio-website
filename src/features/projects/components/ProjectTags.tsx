@@ -1,6 +1,7 @@
 import type { ProjectTagData } from "@/features/projects/types"
 import ProjectTag from "./ProjectTag"
 
+/** All the Tags of a Project. */
 const ProjectTags = ({ tags }: { tags: ProjectTagData[] }) => {
   if (!tags.length) return null
 

@@ -13,6 +13,10 @@ import {
 import { getRemovedFiles } from "@/utils/getRemovedFiles"
 import { and, asc, eq, notInArray } from "drizzle-orm"
 
+/**
+ * Reads every Skill Group in alphabetical order, with its Skills in their own
+ * order.
+ */
 export async function getSkillsDb() {
   const skillGroups = await db.query.skillTypeTable.findMany({
     orderBy: asc(skillTypeTable.skillGroupName),
@@ -23,6 +27,7 @@ export async function getSkillsDb() {
   return skillGroups
 }
 
+/** Adds a Skill Group with its Skills, and returns its id. */
 export async function createSkillsDb(
   createSkillGroupData: createSkillGroupDataDto
 ) {
@@ -45,6 +50,11 @@ export async function createSkillsDb(
   })
 }
 
+/**
+ * Replaces a Skill Group with its Skills. Skills keep their id, because Tags
+ * are linked to it. Returns the logos that are no longer used, or null when the
+ * group doesn't exist.
+ */
 export async function updateSkillsDb({
   id,
   updatedData,
@@ -63,7 +73,6 @@ export async function updateSkillsDb({
     })
     const previousIds = new Set(previous.map((skill) => skill.id))
 
-    // Skills keep their id, because project tags are linked to it
     const savedIds: string[] = []
     for (const [order, skill] of updatedData.skills.entries()) {
       const values = {
@@ -114,6 +123,10 @@ export async function updateSkillsDb({
   })
 }
 
+/**
+ * Deletes a Skill Group with its Skills. Returns their logos, or null when the
+ * group doesn't exist.
+ */
 export async function deleteSkillsDb({ id }: deleteSkillGroupDataDto) {
   return db.transaction(async (tx) => {
     const skills = await tx.query.skillInfoTable.findMany({
@@ -131,6 +144,7 @@ export async function deleteSkillsDb({ id }: deleteSkillGroupDataDto) {
   })
 }
 
+/** Turns the logos of Skills into the files to delete from Cloudinary. */
 function toCloudinaryFiles(
   skills: { skillLogoCloudinaryId: string }[]
 ): CloudinaryFile[] {

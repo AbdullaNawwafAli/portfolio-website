@@ -7,6 +7,7 @@ import {
 } from "@/server/db/drizzle/schema/index"
 import { and, eq, inArray, isNull, notExists, sql } from "drizzle-orm"
 
+/** Matches Tags by name, whatever their capitals. */
 const hasText = (text: string) =>
   sql`lower(${projectsTagsTable.text}) = lower(${text})`
 
@@ -44,11 +45,15 @@ export async function deleteUnusedTags(tx: Transaction) {
     )
 }
 
+/**
+ * Returns the id of a Tag, creating it if needed. A Tag for a Skill takes the
+ * name the Skill has now, as it may have been renamed or deleted since the form
+ * was opened.
+ */
 async function findOrCreateTag(
   tx: Transaction,
   { text, skillId }: ProjectTagDto
 ) {
-  // The skill may have been renamed or deleted since the form was opened
   const skill = skillId
     ? await tx.query.skillInfoTable.findFirst({
         where: eq(skillInfoTable.id, skillId),
@@ -84,7 +89,14 @@ async function findOrCreateTag(
   return existing.id
 }
 
-/** Renames the tags linked to these skills, after the skills were renamed. */
+/**
+ * Renames the tags linked to these skills, after the skills were renamed.
+ *
+ * - Names are unique, so they are all freed first, in case two skills swapped
+ *   names.
+ * - When another tag already has the new name, that tag takes over the projects
+ *   and the skill.
+ */
 export async function syncSkillTags(
   tx: Transaction,
   skills: { id: string; skillName: string }[]
@@ -102,7 +114,6 @@ export async function syncSkillTags(
     return tag && tag.text !== skillName ? [{ ...tag, skillName }] : []
   })
 
-  // Names are unique, so free them all first in case two skills swapped names
   for (const { id } of renamed) {
     await tx
       .update(projectsTagsTable)
@@ -123,7 +134,6 @@ export async function syncSkillTags(
       continue
     }
 
-    // Another tag already has this name, so its projects and this one's merge
     const relations = await tx.query.projectsTagsRelationTable.findMany({
       where: eq(projectsTagsRelationTable.tagId, id),
     })

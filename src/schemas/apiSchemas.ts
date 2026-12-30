@@ -2,10 +2,13 @@ import z from "zod"
 
 export const deleteByIdSchema = z.object({ id: z.uuid() })
 
-// Dates arrive as ISO strings. z.coerce would turn null into 1970, so the
-// optional version has to let null through first.
+/** A date, which arrives as an ISO string. */
 export const apiDateSchema = z.iso.datetime().transform((v) => new Date(v))
 
+/**
+ * A date that can be left out. Null is let through first, because z.coerce
+ * would turn it into 1970.
+ */
 export const apiOptionalDateSchema = apiDateSchema
   .nullish()
   .transform((v) => v ?? null)

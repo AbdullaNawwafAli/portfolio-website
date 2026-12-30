@@ -13,7 +13,7 @@ export const alegreya = Alegreya({
   variable: "--font-alegreya",
 })
 
-/* Small capitals, for the resume button and the dates in the sheets */
+/** Small capitals, for the resume button and the dates in the sheets. */
 export const alegreyaSC = Alegreya_SC({
   subsets: ["latin"],
   display: "swap",

@@ -5,6 +5,7 @@ import { createSkillsQueryOptions, deleteSkillsApi } from "./api"
 import SkillGroupCard from "./SkillGroupCard"
 import SkillGroupForm from "./SkillGroupForm"
 
+/** The button and sheet for the Skill Groups. */
 const SkillsSheet = ({ displayMode }: { displayMode?: boolean }) => (
   <EntrySheet
     title="Skills"

@@ -2,6 +2,7 @@
 export const getThumbnail = <T extends { isThumbnail: boolean }>(media: T[]) =>
   media.find((item) => item.isThumbnail) ?? media[0]
 
+/** Makes one item the Thumbnail, and no other. */
 export function chooseThumbnail<T extends { isThumbnail: boolean }>(
   media: T[],
   index: number

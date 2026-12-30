@@ -16,6 +16,7 @@ export function fromUtcDate(storedDate: Date | string) {
   return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
 }
 
+/** Writes a stored date as text, such as "01 Jan 2026". */
 export function formatDate(storedDate: Date | string, pattern = "dd MMM yyyy") {
   return format(fromUtcDate(storedDate), pattern)
 }

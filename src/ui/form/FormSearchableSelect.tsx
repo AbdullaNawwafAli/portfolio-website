@@ -13,6 +13,10 @@ interface FormSearchableSelectProps extends FormControlProps {
   emptyText: string
 }
 
+/**
+ * A field that picks one option from a searchable list. The list is modal,
+ * because it otherwise can't be scrolled from within a sheet.
+ */
 const FormSearchableSelect = ({
   groups,
   searchPlaceholder,
@@ -27,7 +31,6 @@ const FormSearchableSelect = ({
   return (
     <FormBase {...props}>
       <SearchablePopover
-        // Otherwise the list can't be scrolled from within a sheet
         modal
         open={open}
         onOpenChange={setOpen}

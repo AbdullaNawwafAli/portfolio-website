@@ -8,6 +8,7 @@ interface NavBarProps {
   admin?: boolean
 }
 
+/** The header with the logo and the menu, above the page. */
 const Navbar = ({ children, admin = false }: NavBarProps) => (
   <>
     <header className="navbar-container site-header">

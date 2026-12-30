@@ -6,6 +6,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { draftToBio, uploadOnce, type HeroDraft } from "./heroDraft"
 
+/** Uploads a file and returns its Cloudinary id. */
 const uploadFile = async (file: File): Promise<string> => {
   const { publicId } = await uploadFileToCloudinaryApi(
     await convertToBase64(file)
@@ -13,7 +14,10 @@ const uploadFile = async (file: File): Promise<string> => {
   return publicId
 }
 
-/** Creates the Bio from a finished draft */
+/**
+ * Creates the Bio from a finished draft. Caching the new Bio swaps the set up
+ * for the normal editable hero.
+ */
 export default function usePublishHero() {
   const queryClient = useQueryClient()
   const [upload] = useState(() => uploadOnce(uploadFile))
@@ -27,7 +31,6 @@ export default function usePublishHero() {
     onSuccess: async (bio) => {
       const { queryKey } = createBioQueryOptions()
       await queryClient.cancelQueries({ queryKey })
-      // Swaps the set up for the normal editable hero
       queryClient.setQueryData(queryKey, bio)
       toast("Hero published successfully")
     },

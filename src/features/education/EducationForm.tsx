@@ -14,6 +14,15 @@ import { createEducationSchema } from "./schemas"
 import { createEducationApi, updateEducationApi } from "./api"
 import type { EducationData } from "./types"
 
+/**
+ * The fields for adding or editing an Education Entry.
+ *
+ * - Saving is allowed while there are errors, because one that no longer
+ *   applies would otherwise block it. Changing the start date or Ongoing clears
+ *   the finish date's error for the same reason.
+ * - Unsaved changes are reported in a layout effect, to be in time for the next
+ *   key press, which may be Escape.
+ */
 const EducationForm = ({
   entry,
   formId,
@@ -32,7 +41,6 @@ const EducationForm = ({
   const form = useAppForm({
     defaultValues,
     validators: { onSubmit: createEducationSchema },
-    // Otherwise an error that no longer applies would block saving
     canSubmitWhenInvalid: true,
     onSubmitInvalid: () => focusFirstInvalid(formId),
     onSubmit: ({ value: { isOngoing, location, ...value } }) =>
@@ -56,10 +64,8 @@ const EducationForm = ({
   const isDirty = useStore(form.store, (state) => !state.isDefaultValue)
   const startDate = useStore(form.store, (state) => state.values.startDate)
   const isOngoing = useStore(form.store, (state) => state.values.isOngoing)
-  // Before the next key press, which may be Escape
   useLayoutEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange])
 
-  /** For when changing another field may have solved the problem */
   const clearFinishError = () =>
     form.setFieldMeta("finishDate", (meta) => ({
       ...meta,

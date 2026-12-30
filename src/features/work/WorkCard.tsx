@@ -15,6 +15,7 @@ interface WorkCardProps {
   actions?: ReactNode
 }
 
+/** A Work Entry in the list. */
 const WorkCard = ({ data, actions }: WorkCardProps) => (
   <Card className="entry-card">
     <CardHeader>

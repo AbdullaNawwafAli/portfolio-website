@@ -1,6 +1,7 @@
 import { MAX_FEATURED_PROJECTS } from "@/features/projects/constants"
 import { Skeleton } from "@/ui/shadcn/skeleton"
 
+/** Stands in for the project cards while they load. */
 const ProjectCardsSkeleton = () => (
   <div className="projects-grid">
     {[...Array(MAX_FEATURED_PROJECTS).keys()].map((key) => (

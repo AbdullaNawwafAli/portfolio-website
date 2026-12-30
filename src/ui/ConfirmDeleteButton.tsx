@@ -19,6 +19,7 @@ interface ConfirmDeleteButtonProps {
   disabled?: boolean
 }
 
+/** A Delete button that asks first. */
 const ConfirmDeleteButton = ({
   name,
   description,

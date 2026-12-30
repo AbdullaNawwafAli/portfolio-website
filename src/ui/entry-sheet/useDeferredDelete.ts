@@ -10,7 +10,11 @@ interface DeferredDeleteHookOptions {
   onError: () => void
 }
 
-/** Hides an entry straight away, but only deletes it once Undo has expired */
+/**
+ * Hides an entry straight away, but only deletes it once Undo has expired, or
+ * on leaving the page. A list request already under way is cancelled after the
+ * delete, since it could bring the entry back.
+ */
 export default function useDeferredDelete<T extends { id: string }>({
   queryKey,
   deleteEntry,
@@ -30,7 +34,6 @@ export default function useDeferredDelete<T extends { id: string }>({
       commit: async ({ id }) => {
         try {
           await deleteEntry(id)
-          // A list request already under way could bring the entry back
           await queryClient.cancelQueries({ queryKey })
           queryClient.setQueryData<T[]>(queryKey, (entries) =>
             entries?.filter((entry) => entry.id !== id)
@@ -45,7 +48,6 @@ export default function useDeferredDelete<T extends { id: string }>({
     })
   )
 
-  // Leaving the page must not forget a delete that is still waiting
   useEffect(() => () => deferred.flush(), [deferred])
 
   return {

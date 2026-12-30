@@ -16,6 +16,10 @@ interface ProjectCardProps {
   actions?: ReactNode
 }
 
+/**
+ * A Project in a list. The after element of its link makes the whole card
+ * clickable.
+ */
 const ProjectCard = ({
   data,
   number,
@@ -29,7 +33,6 @@ const ProjectCard = ({
           {romanNumeral(number)}
         </span>
         <h3 className="project-card-title">
-          {/* The after element makes the whole card clickable */}
           <Link href={href} className="project-card-link">
             {data.name}
           </Link>

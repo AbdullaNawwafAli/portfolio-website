@@ -12,7 +12,11 @@ interface SkillLogoInputProps {
   errorId: string
 }
 
-/** A small square showing the logo, which opens the file picker when clicked */
+/**
+ * A small square showing the logo, which opens the file picker when clicked.
+ * Cancelling the file picker keeps the logo chosen before. If no preview can be
+ * made, the placeholder stays and saving still works.
+ */
 const SkillLogoInput = ({
   skillName,
   savedLogoId,
@@ -30,7 +34,6 @@ const SkillLogoInput = ({
       (url) => {
         if (!cancelled) setPreview({ file, url })
       },
-      // Without a preview the placeholder stays, and saving still works
       () => {}
     )
     return () => {
@@ -51,7 +54,6 @@ const SkillLogoInput = ({
         aria-describedby={isInvalid ? errorId : undefined}
         onBlur={field.handleBlur}
         onChange={(e) => {
-          // Cancelling the file picker keeps the logo chosen before
           const chosen = e.target.files?.[0]
           if (chosen) field.handleChange(chosen)
         }}

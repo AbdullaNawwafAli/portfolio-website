@@ -14,6 +14,10 @@ export const metadata: Metadata = {
   description: "My portfolio website showcasing me",
 }
 
+/**
+ * The outermost frame of every page: fonts, data fetching, messages, the starry
+ * background and the page loader.
+ */
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -27,7 +31,6 @@ export default function RootLayout({
     >
       <body suppressHydrationWarning>
         <QueryProvider>
-          {/*Content */}
           <Toaster />
           <Stars />
           <div className="content">{children}</div>

@@ -14,12 +14,14 @@ interface ProjectMediaFullSizeProps {
   onClose: () => void
 }
 
-/** One image over the whole screen. Goes inside a Dialog. */
+/**
+ * One image over the whole screen. Goes inside a Dialog. Clicking anywhere
+ * closes it, since there is no outside to click on.
+ */
 const ProjectMediaFullSize = ({ item, onClose }: ProjectMediaFullSizeProps) => (
   <DialogContent
     className="project-media-full"
     showCloseButton={false}
-    // It covers the screen, so there is no outside to click on
     onClick={onClose}
     {...(!item.description && { "aria-describedby": undefined })}
   >

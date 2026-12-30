@@ -2,6 +2,11 @@ import { findLocation } from "@/lib/locations/locations"
 import z from "zod"
 import { cloudinaryIdSchema } from "@/schemas/apiSchemas"
 
+/**
+ * The text and links of a Bio. The location has to be on the list, which its
+ * time zone comes from. The positions and the text before them are optional:
+ * without any positions, Visitors see neither.
+ */
 export const editHeroFormSchema = z.object({
   greeting: z
     .string()
@@ -23,11 +28,9 @@ export const editHeroFormSchema = z.object({
     .string()
     .min(1, "Text before city is required.")
     .max(60, "Text before city must be at most 60 characters."),
-  // Its time zone comes from the list, so it has to be on it
   location: z
     .string()
     .refine((label) => !!findLocation(label), "Choose a city from the list."),
-  // Optional: Visitors see neither of these without any positions
   openTo: z
     .string()
     .max(60, "Text before positions must be at most 60 characters."),

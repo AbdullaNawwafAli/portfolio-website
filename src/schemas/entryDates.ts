@@ -4,10 +4,13 @@ interface EntryDates {
   isOngoing: boolean
 }
 
-// Zod skips object checks while any field is invalid. These run regardless, so
-// that every problem shows up on the first try.
+/**
+ * Runs a check even while other fields are invalid, which Zod would skip, so
+ * that every problem shows up on the first try.
+ */
 const always = () => true
 
+/** Whether an entry has a finish date or is marked as Ongoing. */
 export const hasFinishOrIsOngoing = (entry: EntryDates) =>
   entry.isOngoing || !!entry.finishDate
 
@@ -17,6 +20,9 @@ export const finishRequired = {
   when: always,
 }
 
+/**
+ * Whether the dates are in order. Missing dates are left to the other checks.
+ */
 export const finishesAfterStart = ({
   startDate,
   finishDate,

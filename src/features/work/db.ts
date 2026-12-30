@@ -7,15 +7,18 @@ import {
 import { db } from "@/server/db/drizzle"
 import { workTable } from "@/server/db/drizzle/schema/index"
 
+/**
+ * Reads every Work Entry, most recent first. Postgres puts Ongoing entries,
+ * which have no finish date, before the rest.
+ */
 export async function getWorkDb() {
   const work = await db.query.workTable.findMany({
-    // Most recent first. Postgres puts Ongoing entries, which have no finish
-    // date, before the rest
     orderBy: [desc(workTable.finishDate), desc(workTable.startDate)],
   })
   return work
 }
 
+/** Replaces a Work Entry. Returns an empty list when it doesn't exist. */
 export async function updateWorkDb({ id, updatedData }: updateWorkDataDto) {
   const work = await db
     .update(workTable)
@@ -34,6 +37,7 @@ export async function updateWorkDb({ id, updatedData }: updateWorkDataDto) {
   return work
 }
 
+/** Adds a Work Entry and returns its id. */
 export async function createWorkDb(createWorkData: createWorkDataDto) {
   const work = await db
     .insert(workTable)
@@ -50,6 +54,7 @@ export async function createWorkDb(createWorkData: createWorkDataDto) {
   return work
 }
 
+/** Deletes a Work Entry. Returns an empty list when it doesn't exist. */
 export async function deleteWorkDb({ id }: deleteWorkDataDto) {
   const work = await db
     .delete(workTable)

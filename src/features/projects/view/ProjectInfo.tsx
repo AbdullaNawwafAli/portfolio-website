@@ -9,6 +9,7 @@ interface ProjectInfoProps {
   projectId: string
 }
 
+/** The links, description and Tags of a Project. */
 const ProjectInfo = ({ projectId }: ProjectInfoProps) => {
   const { data } = useQuery(
     createProjectByIdQueryOption(

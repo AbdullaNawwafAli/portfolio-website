@@ -9,13 +9,16 @@ interface QueryProviderProps {
   children: React.ReactNode
 }
 
+/**
+ * Gives every page access to the fetched data. The developer tools are left out
+ * of production builds automatically.
+ */
 const QueryProvider = ({ children }: QueryProviderProps) => {
   const [queryClient] = useState(getQueryClient)
 
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      {/* Left out of production builds automatically */}
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   )

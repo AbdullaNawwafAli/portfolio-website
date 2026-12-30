@@ -1,6 +1,10 @@
 import z from "zod"
 import { cloudinaryIdSchema } from "@/schemas/apiSchemas"
 
+/**
+ * The form, where a Skill either has a new logo to upload or one that is
+ * already on Cloudinary.
+ */
 export const createSkillsSchema = z.object({
   skillGroupName: z.string().min(1, "Skill group name is required."),
   skills: z
@@ -11,7 +15,6 @@ export const createSkillsSchema = z.object({
           id: z.union([z.uuid(), z.undefined()]),
           skillName: z.string().min(1, "Skill name is required."),
           skillLogo: z.union([z.instanceof(File), z.undefined()]),
-          // Set when the skill already has an uploaded logo
           skillLogoCloudinaryId: z.union([z.string(), z.undefined()]),
         })
         .refine((skill) => skill.skillLogo || skill.skillLogoCloudinaryId, {

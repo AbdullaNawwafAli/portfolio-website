@@ -29,7 +29,15 @@ const pages = [
   },
 ]
 
-/** The site's menu: a panel around the header, revealed from the top of the screen */
+/**
+ * The site's menu: a panel around the header, revealed from the top of the
+ * screen.
+ *
+ * - Focus starts on the first page, since Radix passes over links and would
+ *   start on the close button.
+ * - The logo and the close button lie right on top of the ones on the page, so
+ *   that they look like the same ones. The CSS turns the menu icon into an X.
+ */
 const NavMenu = ({ admin = false }: NavMenuProps) => {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
@@ -56,14 +64,12 @@ const NavMenu = ({ admin = false }: NavMenuProps) => {
         aria-describedby={undefined}
         className="menu-panel"
         onOpenAutoFocus={(event) => {
-          // Radix passes over links, and would start on the close button
           event.preventDefault()
           firstPageRef.current?.focus()
         }}
       >
         <SheetHeader className="navbar-container p-0">
           <SheetTitle className="sr-only">Menu</SheetTitle>
-          {/* Right on top of the page's logo, so that it looks like the same one */}
           <Link
             href={admin ? "/admin-home" : "/"}
             className="navbar-logo"
@@ -73,8 +79,6 @@ const NavMenu = ({ admin = false }: NavMenuProps) => {
             <span className="navbar-logo-image" />
           </Link>
 
-          {/* The same icon as the trigger's and right on top of it, so that the two look
-              like one button. The CSS turns it into an X. */}
           <div className="navbar-menu">
             <SheetClose asChild>
               <Button

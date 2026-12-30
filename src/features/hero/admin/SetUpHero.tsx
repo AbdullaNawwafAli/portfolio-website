@@ -1,5 +1,6 @@
+import { useUnsavedChangesWarning } from "@/ui/form/useUnsavedChangesWarning"
 import { Button } from "@/ui/shadcn/button"
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import usePublishHero from "./usePublishHero"
 import {
   EMPTY_HERO_DRAFT,
@@ -10,7 +11,12 @@ import {
 import EditableHero from "./EditableHero"
 import LocalPhoto from "./LocalPhoto"
 
-/** The hero before there is a Bio: filled in place, then published in one go */
+/**
+ * The hero before there is a Bio: filled in place, then published in one go.
+ * Untouched editors close when focus leaves them, so one that is still open
+ * holds something that publishing would drop. Publishing then points it out
+ * instead, until the Admin goes back to the hero.
+ */
 const SetUpHero = () => {
   const [draft, setDraft] = useState<HeroDraft>(EMPTY_HERO_DRAFT)
   const [hasTriedPublishing, setHasTriedPublishing] = useState(false)
@@ -21,12 +27,7 @@ const SetUpHero = () => {
   const missing = getMissingHeroParts(draft)
   const isDirty = draft !== EMPTY_HERO_DRAFT
 
-  useEffect(() => {
-    if (!isDirty) return
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
-    window.addEventListener("beforeunload", warn)
-    return () => window.removeEventListener("beforeunload", warn)
-  }, [isDirty])
+  useUnsavedChangesWarning(isDirty)
 
   const change = async (update: (current: HeroDraft) => HeroDraft) => {
     setDraft(update)
@@ -36,8 +37,6 @@ const SetUpHero = () => {
     if (isPending) return
     setHasTriedPublishing(true)
 
-    // Untouched editors close when focus leaves them, so an open one has
-    // something typed or chosen that publishing would drop
     const openEditor = document.querySelector<HTMLElement>(
       '[data-hero-editor]:not([data-state="closed"])'
     )
@@ -84,7 +83,6 @@ const SetUpHero = () => {
       <div
         ref={heroRef}
         inert={isPending}
-        // Going back to the open editor answers the message about it
         onClickCapture={() => setHasOpenEditor(false)}
         onKeyDownCapture={() => setHasOpenEditor(false)}
       >

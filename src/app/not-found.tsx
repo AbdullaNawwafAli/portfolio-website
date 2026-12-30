@@ -3,6 +3,7 @@ import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 import Link from "next/link"
 
+/** Shown for an address that doesn't exist. */
 const NotFoundPage = () => {
   return (
     <PageLayoutWrapper className="items-start">

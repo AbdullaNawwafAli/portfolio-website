@@ -7,6 +7,7 @@ interface ProjectsLoadErrorProps {
   isRetrying: boolean
 }
 
+/** Stands in for the Projects when they could not be loaded. */
 const ProjectsLoadError = ({ onRetry, isRetrying }: ProjectsLoadErrorProps) => (
   <Alert variant="destructive">
     <CircleAlert />

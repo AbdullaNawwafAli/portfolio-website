@@ -4,7 +4,11 @@ import type { ProjectTagData } from "@/features/projects/types"
 import { countFitting } from "@/features/projects/utils/countFitting"
 import { useEffect, useRef, useState } from "react"
 
-/** The tags that fit on one line, then how many more there are */
+/**
+ * The tags that fit on one line, then how many more there are. Those left out
+ * are only hidden, so that they can still be measured. Each tag is observed
+ * too, since its width changes when the font loads.
+ */
 const ProjectCardTags = ({ tags }: { tags: ProjectTagData[] }) => {
   const listRef = useRef<HTMLUListElement>(null)
   const [fitting, setFitting] = useState(1)
@@ -13,7 +17,6 @@ const ProjectCardTags = ({ tags }: { tags: ProjectTagData[] }) => {
     const list = listRef.current
     if (!list) return
 
-    // Those left out are only hidden, so they can still be measured
     const observer = new ResizeObserver(() => {
       const widths = [...list.children].map(
         (item) => item.getBoundingClientRect().width
@@ -28,7 +31,6 @@ const ProjectCardTags = ({ tags }: { tags: ProjectTagData[] }) => {
       )
     })
     observer.observe(list)
-    // Their widths change when the font loads
     for (const item of list.children) observer.observe(item)
     return () => observer.disconnect()
   }, [tags])

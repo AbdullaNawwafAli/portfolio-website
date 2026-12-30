@@ -34,7 +34,9 @@ interface ProjectTagsFieldProps {
   errors?: Array<{ message?: string } | undefined>
 }
 
+/** Makes texts comparable for the search, without accents or capitals. */
 const normalize = (text: string) => withoutAccents(text).trim().toLowerCase()
+/** Whether two Tags have the same name, as the database compares them. */
 const isSameTag = (a: string, b: string) =>
   a.trim().toLowerCase() === b.trim().toLowerCase()
 
@@ -42,6 +44,12 @@ const isSameTag = (a: string, b: string) =>
 const matches = (_value: string, search: string, keywords?: string[]) =>
   normalize(keywords?.[0] ?? "").includes(normalize(search)) ? 1 : 0
 
+/**
+ * Picks the Tags of a Project from the Skills and the Tags in use, including
+ * new ones that aren't saved yet, or creates one. The option to create one is
+ * always mounted, because the search is compared with its name from one letter
+ * ago.
+ */
 const ProjectTagsField = ({
   tags,
   onChange,
@@ -55,11 +63,7 @@ const ProjectTagsField = ({
   const skills = skillGroups.data?.flatMap((group) => group.skills) ?? []
   const customTags = [
     ...new Map(
-      [
-        ...(projects ?? []).flatMap((project) => project.tags),
-        // Including new ones that aren't saved yet
-        ...tags,
-      ]
+      [...(projects ?? []).flatMap((project) => project.tags), ...tags]
         .filter((tag) => !tag.skillId)
         .map((tag) => [tag.text.toLowerCase(), tag.text])
     ).values(),
@@ -199,7 +203,6 @@ const ProjectTagsField = ({
                 </CommandGroup>
               )}
               {canCreate && (
-                // Always shown, as the search is compared with its name from one letter ago
                 <CommandGroup heading="New tag" forceMount>
                   <CommandItem
                     value="create-tag"
@@ -229,6 +232,7 @@ interface TagOptionProps {
   onChoose: () => void
 }
 
+/** A Tag that can be added or removed. */
 const TagOption = ({ value, text, logo, chosen, onChoose }: TagOptionProps) => (
   <CommandItem value={value} keywords={[text]} onSelect={onChoose}>
     <SkillLogo cloudinaryId={logo} />

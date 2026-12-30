@@ -5,6 +5,7 @@ import { createWorkQueryOptions, deleteWorkApi } from "./api"
 import WorkCard from "./WorkCard"
 import WorkForm from "./WorkForm"
 
+/** The button and sheet for the Work Entries. */
 const WorkSheet = ({ displayMode }: { displayMode?: boolean }) => (
   <EntrySheet
     title="Work"

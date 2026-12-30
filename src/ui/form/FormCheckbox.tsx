@@ -2,6 +2,7 @@ import { Checkbox } from "@/ui/shadcn/checkbox"
 import { Field, FieldLabel } from "@/ui/shadcn/field"
 import { useFieldContext } from "./useAppForm"
 
+/** A checkbox field, with its label beside it. */
 const FormCheckbox = ({ label }: { label: string }) => {
   const field = useFieldContext<boolean>()
 

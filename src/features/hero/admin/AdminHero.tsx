@@ -14,6 +14,10 @@ import useUpdateBioField from "./useUpdateBioField"
 import EditableHero from "./EditableHero"
 import SetUpHero from "./SetUpHero"
 
+/**
+ * The hero for the Admin: editable once there is a Bio, and to be set up until
+ * then.
+ */
 const AdminHero = () => {
   const { data, isPending, isError } = useQuery(
     createBioQueryOptions({ staleTime: 1000 * 60 * 5 })
@@ -28,10 +32,12 @@ const AdminHero = () => {
   return data ? <SavedHero bio={data} /> : <SetUpHero />
 }
 
-/** The hero of an existing Bio, where each part saves on its own */
+/**
+ * The hero of an existing Bio, where each part saves on its own. Replaced files
+ * keep their address, so a new version number gets past the browser's cache.
+ */
 const SavedHero = ({ bio }: { bio: BioData }) => {
   const { bioPictureCloudinaryId, resumePdfCloudinaryId } = bio
-  // Replaced files keep their address, so a new version gets past the cache
   const [imgVersion, setImgVersion] = useState<number | undefined>(undefined)
   const [pdfVersion, setPdfVersion] = useState(() => Date.now())
 

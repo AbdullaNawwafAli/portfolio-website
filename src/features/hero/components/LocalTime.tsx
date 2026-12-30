@@ -21,7 +21,10 @@ const subscribe = (onChange: () => void) => {
   }
 }
 
-// The server's time would be out of date by the time the page is shown
+/**
+ * No time while rendering on the server, as it would be out of date by the time
+ * the page is shown.
+ */
 const getServerTime = () => null
 
 /** The time where the Admin is, whatever time zone the Visitor is in */
@@ -30,6 +33,10 @@ const LocalTime = ({ location: label }: { location: string }) => {
   return location ? <Clock {...location} /> : null
 }
 
+/**
+ * The current time in a city. It is hidden until the time is known, but keeps
+ * its space so that nothing moves.
+ */
 const Clock = ({ city, timeZone }: Location) => {
   const formatter = useMemo(
     () =>
@@ -48,7 +55,6 @@ const Clock = ({ city, timeZone }: Location) => {
   )
 
   return (
-    // Hidden until the time is known, but keeps its space so nothing moves
     <p className={cn("intro-subtext", !time && "invisible")}>
       It&apos;s currently{" "}
       <span className="intro-time">{time ?? "12:00 PM"}</span> in {city}

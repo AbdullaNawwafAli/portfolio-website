@@ -7,9 +7,13 @@ import { createSkillsQueryOptions } from "@/features/skills/api"
 import { createWorkQueryOptions } from "@/features/work/api"
 import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 
-// Content is edited in the admin pages, so never freeze it at build time
+/** Content is edited here, so it is never frozen at build time. */
 export const dynamic = "force-dynamic"
 
+/**
+ * The home page for the Admin, where the hero is edited in place. It waits for
+ * the Bio, while the rest loads in the background.
+ */
 const AdminHomePage = async () => {
   const queryClient = getQueryClient()
 

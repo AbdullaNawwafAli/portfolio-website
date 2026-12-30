@@ -1,5 +1,6 @@
 import { ComponentProps } from "react"
 
+/** The GitHub logo. */
 const GithubIcon = (props: ComponentProps<"svg">) => {
   return (
     <svg

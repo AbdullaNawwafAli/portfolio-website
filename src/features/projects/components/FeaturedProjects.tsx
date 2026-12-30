@@ -7,6 +7,10 @@ import ProjectCard from "./ProjectCard"
 import { createProjectsQueryOptions } from "@/features/projects/api"
 import { splitFeatured } from "@/features/projects/utils/featuredProjects"
 
+/**
+ * The Featured Projects on the home page. Nothing is shown when there are none,
+ * as the hero stands on its own.
+ */
 const FeaturedProjects = () => {
   const { data } = useQuery(
     createProjectsQueryOptions({
@@ -15,7 +19,6 @@ const FeaturedProjects = () => {
     })
   )
 
-  // The hero stands on its own when nothing is featured
   if (!data?.length) return null
 
   return (

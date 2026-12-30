@@ -9,6 +9,7 @@ interface SkillGroupCardProps {
   actions?: ReactNode
 }
 
+/** A Skill Group in the list, with the logos and names of its Skills. */
 const SkillGroupCard = ({ data, actions }: SkillGroupCardProps) => (
   <Card className="entry-card">
     <CardHeader>

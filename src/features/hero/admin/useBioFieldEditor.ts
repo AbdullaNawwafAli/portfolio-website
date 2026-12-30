@@ -11,7 +11,10 @@ interface BioFieldEditorOptions {
   onRejected: () => void
 }
 
-/** The draft, validation and saving shared by the inline and popover editors */
+/**
+ * The draft, validation and saving shared by the inline and popover editors.
+ * Errors only show once the Admin has tried to save.
+ */
 export default function useBioFieldEditor({
   field,
   savedValue,
@@ -46,7 +49,6 @@ export default function useBioFieldEditor({
     setDraft,
     isDirty,
     isPending,
-    // Only complain once the Admin has tried to save
     error: hasTriedSaving ? error : null,
     reset,
     save,

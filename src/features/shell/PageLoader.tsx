@@ -7,7 +7,12 @@ import {
 import { usePathname } from "next/navigation"
 import { useEffect, useSyncExternalStore } from "react"
 
-/** Tints the current page while the next one loads, with the logo and a growing branch on top */
+/**
+ * Tints the current page while the next one loads, with the logo and a growing
+ * branch on top. The navigation ends when the path changes, which is only once
+ * the new page is shown. After a redirect, that can be another page than the
+ * one asked for.
+ */
 const PageLoader = () => {
   const pathname = usePathname()
   const pendingPath = useSyncExternalStore(
@@ -17,8 +22,6 @@ const PageLoader = () => {
   )
   const isLoading = pendingPath !== null && pendingPath !== pathname
 
-  // The path only changes once the new page is shown. It can be another page than the one
-  // asked for, after a redirect.
   useEffect(() => endNavigation, [pathname])
 
   return (

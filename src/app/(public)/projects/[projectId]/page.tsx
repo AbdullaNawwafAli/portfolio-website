@@ -19,6 +19,7 @@ interface ProjectPageProps {
   params: Promise<{ projectId: string }>
 }
 
+/** Gives the browser tab the name and description of the Project. */
 export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
@@ -30,6 +31,10 @@ export async function generateMetadata({
   return { title: project?.name, description: project?.description }
 }
 
+/**
+ * The page of one Project. The links to the other Projects are left out if the
+ * list can't be loaded.
+ */
 const ProjectPage = async ({ params }: ProjectPageProps) => {
   const { projectId } = await params
   const queryClient = getQueryClient()
@@ -39,7 +44,6 @@ const ProjectPage = async ({ params }: ProjectPageProps) => {
   )
   if (!project) notFound()
 
-  // For the links to the other projects, which are left out if this fails
   await queryClient.prefetchQuery(
     createProjectsQueryOptions({ staleTime: 1000 * 60 * 5 })
   )

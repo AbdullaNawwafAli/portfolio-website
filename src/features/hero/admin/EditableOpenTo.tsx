@@ -15,7 +15,15 @@ interface EditableOpenToProps {
   positions: TextProps
 }
 
-/** What the Admin is open to: only a plus until there are positions to show */
+/**
+ * What the Admin is open to: only a plus until there are positions to show.
+ *
+ * - Pressing the plus replaces it, so focus moves on to the text it reveals.
+ * - The buttons have a hidden edge, which makes them easier to tap without
+ *   moving the text.
+ * - When focus leaves, it goes back to the plus once an untouched editor has
+ *   closed. An editor with typed text stays open.
+ */
 const EditableOpenTo = ({ openTo, positions }: EditableOpenToProps) => {
   const [isAdding, setIsAdding] = useState(false)
   const groupRef = useRef<HTMLSpanElement>(null)
@@ -35,7 +43,6 @@ const EditableOpenTo = ({ openTo, positions }: EditableOpenToProps) => {
     mutationFn: () => savePositions(""),
   })
 
-  // The plus is gone once pressed, so move on to what it revealed
   useEffect(() => {
     if (!isAdding) return
     groupRef.current
@@ -50,7 +57,6 @@ const EditableOpenTo = ({ openTo, positions }: EditableOpenToProps) => {
         <Button
           variant="outline"
           size="icon-xs"
-          // The hidden edge makes it easier to tap without moving the text
           className="relative rounded-full align-middle after:absolute after:-inset-2.5"
           aria-label="Add positions you are open to"
           title="Add positions you are open to"
@@ -70,7 +76,6 @@ const EditableOpenTo = ({ openTo, positions }: EditableOpenToProps) => {
 
   const handleBlur = (e: FocusEvent) => {
     if (e.currentTarget.contains(e.relatedTarget)) return
-    // Wait for an untouched editor to close; one with typed text stays open
     setTimeout(() => {
       const group = groupRef.current
       if (!group || group.contains(document.activeElement)) return

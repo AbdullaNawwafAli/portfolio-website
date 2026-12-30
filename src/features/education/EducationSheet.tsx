@@ -5,6 +5,7 @@ import { createEducationQueryOptions, deleteEducationApi } from "./api"
 import EducationCard from "./EducationCard"
 import EducationForm from "./EducationForm"
 
+/** The button and sheet for the Education Entries. */
 const EducationSheet = ({ displayMode }: { displayMode?: boolean }) => (
   <EntrySheet
     title="Education"

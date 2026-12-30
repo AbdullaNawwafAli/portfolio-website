@@ -1,3 +1,4 @@
+/** The bottom of every page. */
 const Footer = () => {
   return (
     <footer className="footer-container">

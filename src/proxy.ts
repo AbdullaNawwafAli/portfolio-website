@@ -1,6 +1,7 @@
 import { auth } from "./app/auth"
 import { NextResponse } from "next/server"
 
+/** Sends anyone who isn't signed in from the admin pages to the login page. */
 export default auth((req) => {
   const isLoggedIn = !!req.auth
 

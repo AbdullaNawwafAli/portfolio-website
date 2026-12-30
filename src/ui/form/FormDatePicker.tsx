@@ -17,6 +17,7 @@ interface FormDatePickerProps extends FormControlProps {
   earliest?: Date
 }
 
+/** A date field that opens a calendar. */
 const FormDatePicker = ({
   clearable,
   disabled,

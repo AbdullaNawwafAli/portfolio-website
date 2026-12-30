@@ -7,11 +7,15 @@ import { mergeBioField, type BioField } from "@/features/hero/bioFields"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
+/**
+ * Saves one field of the Bio. Saves run one at a time, so that two quick edits
+ * can't undo each other, and a refetch already under way is cancelled, since it
+ * could bring the old value back.
+ */
 export default function useUpdateBioField() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    // Saves run one at a time, so two quick edits cannot undo each other
     scope: { id: "bio" },
     mutationFn: async ({
       field,
@@ -27,7 +31,6 @@ export default function useUpdateBioField() {
     },
     onSuccess: async (bio) => {
       const { queryKey } = createBioQueryOptions()
-      // A refetch already under way could bring the old value back
       await queryClient.cancelQueries({ queryKey })
       queryClient.setQueryData(queryKey, bio)
       toast("Bio updated successfully")

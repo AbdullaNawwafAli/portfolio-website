@@ -12,6 +12,7 @@ export interface CloudinaryImageProps {
   preload?: boolean
 }
 
+/** An image from Cloudinary, for use in server components too. */
 const CloudinaryImage = ({
   src,
   alt,

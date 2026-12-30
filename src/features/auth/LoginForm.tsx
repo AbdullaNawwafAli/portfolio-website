@@ -9,13 +9,16 @@ import { login } from "./actions"
 
 const FORM_ID = "login-form"
 
+/**
+ * Signs the Admin in. Submitting is allowed while there are errors, because one
+ * that no longer applies would otherwise block it.
+ */
 const LoginForm = () => {
   const [refusal, setRefusal] = useState<string>()
 
   const form = useAppForm({
     defaultValues: { name: "", password: "" },
     validators: { onSubmit: loginSchema },
-    // Otherwise an error that no longer applies would block logging in
     canSubmitWhenInvalid: true,
     onSubmitInvalid: () => focusFirstInvalid(FORM_ID),
     onSubmit: async ({ value }) => {

@@ -6,11 +6,14 @@ import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 import type { Metadata } from "next"
 
-// Content is edited in the admin pages, so never freeze it at build time
+/**
+ * Content is edited in the admin pages, so it is never frozen at build time.
+ */
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = { title: "Projects" }
 
+/** The page that lists every Project. */
 const ProjectsPage = async () => {
   const queryClient = getQueryClient()
 

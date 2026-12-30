@@ -1,3 +1,4 @@
+/** Turns a file into a data URL, for uploading or previewing it. */
 export async function convertToBase64(file: File) {
   const base64 = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader()

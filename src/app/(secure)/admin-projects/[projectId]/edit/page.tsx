@@ -8,6 +8,7 @@ interface EditProjectPageProps {
   params: Promise<{ projectId: string }>
 }
 
+/** The page for editing a Project. */
 const EditProjectPage = async ({ params }: EditProjectPageProps) => {
   const { projectId } = await params
 

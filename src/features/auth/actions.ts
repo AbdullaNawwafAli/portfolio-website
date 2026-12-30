@@ -4,12 +4,15 @@ import { signIn, signOut } from "@/app/auth"
 import { AuthError } from "next-auth"
 import type { LoginData } from "./schemas"
 
-/** Goes to the admin home, or returns the message to show when the login is refused */
+/**
+ * Goes to the admin home, or returns the message to show when the login is
+ * refused. The redirect of a successful login is thrown too, so everything but
+ * an AuthError has to pass through.
+ */
 export const login = async ({ name, password }: LoginData) => {
   try {
     await signIn("credentials", { name, password, redirectTo: "/admin-home" })
   } catch (error) {
-    // The redirect of a successful login is thrown too, and has to pass through
     if (!(error instanceof AuthError)) throw error
     return error.type === "CredentialsSignin"
       ? "Wrong name or password."
@@ -17,6 +20,7 @@ export const login = async ({ name, password }: LoginData) => {
   }
 }
 
+/** Signs the Admin out and goes to the public home page. */
 export const logout = async () => {
   await signOut({ redirectTo: "/" })
 }

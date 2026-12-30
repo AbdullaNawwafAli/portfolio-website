@@ -12,6 +12,10 @@ interface ChangeHeroPhotoPopoverProps {
   children: ReactElement
 }
 
+/**
+ * Replaces the hero photo, with a preview first. Clicking away never drops a
+ * chosen file; only Escape and Cancel do.
+ */
 const ChangeHeroPhotoPopover = ({
   onSave,
   children,
@@ -49,7 +53,6 @@ const ChangeHeroPhotoPopover = ({
         if (nextOpen) {
           setOpen(true)
         } else if (!form.state.values.heroPhoto) {
-          // Clicking away never drops a chosen file; Escape and Cancel do
           cancel()
         }
       }}

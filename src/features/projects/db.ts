@@ -37,6 +37,9 @@ interface TagRelation {
   }
 }
 
+/**
+ * Turns the tag relations of a Project into its Tags, in alphabetical order.
+ */
 const toTags = (relations: TagRelation[]) =>
   relations
     .map(({ tag: { skill, ...tag } }) => ({
@@ -45,10 +48,13 @@ const toTags = (relations: TagRelation[]) =>
     }))
     .sort((a, b) => a.text.localeCompare(b.text))
 
+/**
+ * Reads every Project: featured ones first, then ongoing ones, then the latest
+ * finished. This relies on Postgres putting nulls last when ascending and first
+ * when descending.
+ */
 export async function getProjectsDb() {
   const projects = await db.query.projectsTable.findMany({
-    // Postgres puts nulls last when ascending, so featured projects come first,
-    // and first when descending, so ongoing projects lead the others
     orderBy: [
       asc(projectsTable.featuredPosition),
       desc(projectsTable.finishDate),
@@ -61,6 +67,7 @@ export async function getProjectsDb() {
   return projects.map((project) => ({ ...project, tags: toTags(project.tags) }))
 }
 
+/** Reads one Project, or undefined when it doesn't exist. */
 export async function getProjectByIdDb(id: string) {
   const project = await db.query.projectsTable.findFirst({
     where: eq(projectsTable.id, id),
@@ -72,6 +79,7 @@ export async function getProjectByIdDb(id: string) {
   return { ...project, tags: toTags(project.tags) }
 }
 
+/** Adds a Project with its Media and Tags, and returns its id. */
 export async function createProjectDb({
   media,
   tags,
@@ -92,6 +100,10 @@ export async function createProjectDb({
   })
 }
 
+/**
+ * Replaces a Project with its Media and Tags. Returns the files that are no
+ * longer used, or null when the Project doesn't exist.
+ */
 export async function updateProjectDb({
   id,
   updatedData: { media, tags, featured, ...details },
@@ -120,6 +132,10 @@ export async function updateProjectDb({
   })
 }
 
+/**
+ * Deletes a Project and closes the gap it leaves among the featured ones.
+ * Returns its files, or null when the Project doesn't exist.
+ */
 export async function deleteProjectDb({ id }: deleteProjectDataDto) {
   return db.transaction(async (tx) => {
     const media = await tx.query.projectsMediaTable.findMany({
@@ -156,6 +172,7 @@ export async function updateFeaturedDb({ ids }: updateFeaturedDataDto) {
   })
 }
 
+/** Reads the ids of the Featured Projects, in order. */
 async function getFeaturedIds(tx: Transaction) {
   const featured = await tx
     .select({ id: projectsTable.id })
@@ -177,10 +194,13 @@ async function setFeatured(tx: Transaction, id: string, featured: boolean) {
   )
 }
 
+/**
+ * Features exactly these Projects, in this order. Positions are unique, so they
+ * are all freed before being given out again.
+ */
 async function saveFeaturedOrder(tx: Transaction, ids: string[]) {
   if (ids.length > MAX_FEATURED_PROJECTS) throw new FeaturedLimitError()
 
-  // Positions are unique, so they are all freed before being given out again
   await tx
     .update(projectsTable)
     .set({ featuredPosition: null })
@@ -194,6 +214,7 @@ async function saveFeaturedOrder(tx: Transaction, ids: string[]) {
   }
 }
 
+/** Adds Media to a Project, in the given order. */
 async function insertMedia(
   tx: Transaction,
   projectId: string,
@@ -204,6 +225,7 @@ async function insertMedia(
     .values(media.map((item, order) => ({ ...item, projectId, order })))
 }
 
+/** Turns Media into the files to delete from Cloudinary. */
 function toCloudinaryFiles(
   media: Pick<ProjectMediaDto, "cloudinaryId" | "type">[]
 ): CloudinaryFile[] {

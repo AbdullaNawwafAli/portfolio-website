@@ -10,6 +10,7 @@ const numerals: [number, string][] = [
   [1, "I"],
 ]
 
+/** Writes a whole number above 0 in Roman numerals. */
 export function romanNumeral(value: number) {
   let rest = value
   let result = ""

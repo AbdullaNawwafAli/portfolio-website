@@ -1,7 +1,9 @@
 import type { ComponentProps } from "react"
 
-/* A right-pointing chevron in the style of Cinzel Decorative: heavy at the
-   point, thinning towards tips that curl like the font's swashes */
+/**
+ * A right-pointing chevron in the style of Cinzel Decorative: heavy at the
+ * point, thinning towards tips that curl like the font's swashes.
+ */
 const ChevronOrnamentIcon = (props: ComponentProps<"svg">) => (
   <svg
     width={24}

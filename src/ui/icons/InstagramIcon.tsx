@@ -1,5 +1,6 @@
 import { ComponentProps } from "react"
 
+/** The Instagram logo. */
 const InstagramIcon = (props: ComponentProps<"svg">) => {
   return (
     <svg

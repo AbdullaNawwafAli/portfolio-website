@@ -5,6 +5,7 @@ interface PageLayoutWrapperProps {
   className?: string
 }
 
+/** The main area of a page, with the usual spacing. */
 const PageLayoutWrapper = ({
   children,
   className = "",

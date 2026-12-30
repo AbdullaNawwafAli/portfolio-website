@@ -1,5 +1,6 @@
 import type { ProjectData } from "@/features/projects/types"
 
+/** Turns a date into a number to sort by. No date counts as the latest. */
 const time = (date: Date | string | null) =>
   date ? new Date(date).getTime() : Infinity
 
@@ -17,6 +18,7 @@ export function compareProjects(a: ProjectData, b: ProjectData) {
   )
 }
 
+/** Separates the Featured Projects from the others, keeping their order. */
 export function splitFeatured(projects: ProjectData[]) {
   return {
     featured: projects.filter((project) => project.featuredPosition !== null),

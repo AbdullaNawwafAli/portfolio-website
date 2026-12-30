@@ -3,6 +3,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react"
 
 type Direction = "up" | "down"
 
+/** The id of a move button, for giving it focus. */
 const buttonId = (id: string, direction: Direction) => `${id}-move-${direction}`
 
 /**

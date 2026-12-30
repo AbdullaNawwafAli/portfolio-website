@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
 
+/**
+ * Downloads a PDF from Cloudinary. The id may only hold folder and file names,
+ * so that the path can't escape this site's Cloudinary cloud and the name is
+ * safe to use in the download header.
+ */
 export async function GET(req: NextRequest) {
   const publicId = req.nextUrl.searchParams.get("publicId")
   const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
 
-  // Folder and file names only, so the path can't escape our Cloudinary cloud
-  // and the name is safe to use in the download header
   if (!publicId || !/^[\w-]+(\/[\w-]+)*$/.test(publicId)) {
     return NextResponse.json({ error: "Invalid publicId" }, { status: 400 })
   }

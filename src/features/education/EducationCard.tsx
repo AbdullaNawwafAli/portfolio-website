@@ -9,6 +9,7 @@ interface EducationCardProps {
   actions?: ReactNode
 }
 
+/** An Education Entry in the list. */
 const EducationCard = ({ data, actions }: EducationCardProps) => (
   <Card className="entry-card">
     <CardHeader>

@@ -24,6 +24,11 @@ import Link from "next/link"
 import { useLayoutEffect, useRef, useState } from "react"
 import useSaveFeatured from "./useSaveFeatured"
 
+/**
+ * Every Project for the Admin, with buttons to feature them and to order the
+ * featured ones. The cards only move on a later render, so what gets focus is
+ * remembered until then.
+ */
 const AdminProjects = () => {
   const { data, isPending, isError, isFetching, refetch } = useQuery(
     createProjectsQueryOptions({ staleTime: 1000 * 60 * 5 })
@@ -31,7 +36,6 @@ const AdminProjects = () => {
   const { mutate: saveFeatured } = useSaveFeatured()
   const [announcement, setAnnouncement] = useState("")
 
-  // The cards only move on a later render, which is when focus can follow
   const restoreFocus = useRef<(() => void) | null>(null)
   useLayoutEffect(() => {
     restoreFocus.current?.()
@@ -171,6 +175,7 @@ const AdminProjects = () => {
   )
 }
 
+/** The id of a Project's Feature button, for giving it focus. */
 const featureButtonId = (id: string) => `${id}-feature`
 
 export default AdminProjects

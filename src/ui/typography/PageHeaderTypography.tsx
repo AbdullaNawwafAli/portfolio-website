@@ -6,6 +6,7 @@ interface PageHeaderTypographyProps {
   className?: string
 }
 
+/** The main heading of a page. */
 const PageHeaderTypography = ({
   children,
   className,

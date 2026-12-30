@@ -25,6 +25,7 @@ interface ProjectMediaViewerProps {
   projectId: string
 }
 
+/** The Media of a Project. Shows nothing when there is none. */
 const ProjectMediaViewer = ({ projectId }: ProjectMediaViewerProps) => {
   const { data } = useQuery(
     createProjectByIdQueryOption(
@@ -38,6 +39,16 @@ const ProjectMediaViewer = ({ projectId }: ProjectMediaViewerProps) => {
   return <MediaCarousel media={data.media} />
 }
 
+/**
+ * A carousel of images and videos that starts at the Thumbnail.
+ *
+ * - The content is moved into place by a style until the carousel starts and
+ *   takes over.
+ * - Videos pause when they go out of view. They have their own full screen
+ *   button.
+ * - Images open at full size when clicked. The button below does the same for
+ *   the keyboard, so the image itself is skipped when tabbing.
+ */
 const MediaCarousel = ({ media }: { media: ProjectMediaData[] }) => {
   const [startIndex] = useState(() => media.indexOf(getThumbnail(media)))
   const [carousel, setCarousel] = useState<CarouselApi>()
@@ -50,7 +61,6 @@ const MediaCarousel = ({ media }: { media: ProjectMediaData[] }) => {
     const update = () => {
       const index = carousel.selectedScrollSnap()
       setSelected(index)
-      // A video that is out of view shouldn't keep playing
       carousel.slideNodes().forEach((slide, i) => {
         if (i !== index) slide.querySelector("video")?.pause()
       })
@@ -67,7 +77,6 @@ const MediaCarousel = ({ media }: { media: ProjectMediaData[] }) => {
   const hasMany = media.length > 1
   const current = media[selected]
   const caption = current?.description
-  // A video has its own full screen button
   const isImage = current?.type === "img"
 
   return (
@@ -83,7 +92,6 @@ const MediaCarousel = ({ media }: { media: ProjectMediaData[] }) => {
       >
         <CarouselContent
           className="ml-0"
-          // Shows the thumbnail before the carousel starts, which then takes over
           style={{ transform: `translate3d(${startIndex * -100}%, 0, 0)` }}
         >
           {media.map((item, index) => (
@@ -108,7 +116,6 @@ const MediaCarousel = ({ media }: { media: ProjectMediaData[] }) => {
                   <Button
                     variant="ghost"
                     className="project-media-open"
-                    // The button below does the same for the keyboard
                     tabIndex={-1}
                     onClick={() => setIsFullSize(true)}
                   >

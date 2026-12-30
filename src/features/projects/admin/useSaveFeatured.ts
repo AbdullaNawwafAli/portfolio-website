@@ -8,14 +8,18 @@ import { toast } from "sonner"
 
 const mutationKey = ["save-featured"]
 
-/** Features exactly the given projects, in that order, showing it right away */
+/**
+ * Features exactly the given projects, in that order, showing it right away.
+ * Saves run one at a time, so that the last click wins. Only the last one
+ * refetches, because an earlier one would bring back the order from before the
+ * later ones.
+ */
 export default function useSaveFeatured() {
   const queryClient = useQueryClient()
   const { queryKey } = createProjectsQueryOptions()
 
   return useMutation({
     mutationKey,
-    // Saves one at a time, so that the last click wins
     scope: { id: "save-featured" },
     mutationFn: (ids: string[]) => updateFeaturedApi({ ids }),
     onMutate: async (ids) => {
@@ -29,7 +33,6 @@ export default function useSaveFeatured() {
       toast.error("Failed to save featured projects. Please try again.")
     },
     onSettled: () => {
-      // An earlier save would bring back the order from before the later ones
       if (queryClient.isMutating({ mutationKey }) > 1) return
       return Promise.all([
         queryClient.invalidateQueries({ queryKey }),

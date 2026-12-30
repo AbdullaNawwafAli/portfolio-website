@@ -13,6 +13,7 @@ export const TagBadge = ({ children }: { children: ReactNode }) => (
   </Badge>
 )
 
+/** A Tag, with the logo of the Skill it is linked to. */
 const ProjectTag = ({ tag }: { tag: ProjectTagData }) => (
   <TagBadge>
     <SkillLogo cloudinaryId={tag.skillLogoCloudinaryId} />
