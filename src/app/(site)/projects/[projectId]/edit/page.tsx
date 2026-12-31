@@ -1,5 +1,5 @@
 import { requireAdminPage } from "@/features/auth/isAdmin"
-import ProjectForm from "@/features/projects/form/ProjectForm"
+import ProjectForm from "@/features/projects/components/form/ProjectForm"
 import { projectQuery } from "@/features/projects/data/api"
 import { getQueryClient } from "@/lib/query/getQueryClient"
 import PageLayoutWrapper from "@/ui/page/PageLayoutWrapper"

@@ -40,14 +40,14 @@ Bun installs packages and runs scripts; Next.js itself runs on Node.
 - `src/server`: code that never reaches the browser: helpers for API routes, Cloudinary, and the database schema and migrations in `src/server/db`
 - `docker`: development Dockerfile and Compose file
 
-A feature sorts its files into labelled folders. The larger ones have a `data` folder:
+A feature keeps its components in a `components` folder, grouped by what they are for, such as `view`, `list`, `form` and `edit`. Its CSS, and hooks and helpers that only serve those components, sit beside them. Everything else stays outside it. The larger features have a `data` folder:
 
 - `api.ts`: calls to the API and their TanStack Query options
 - `db.ts`: database queries, for the server only
 - `schemas.ts`: Zod schemas for the forms and the API, and the types of the data. Import the types with `import type`, so that Visitors don't download Zod.
 - `constants.ts`: values that are also needed without the schemas
 
-Components are grouped by what they are for, such as `view`, `list`, `form` and `edit`. Features don't contain other features.
+Features don't contain other features.
 
 Aim for 3 to 5 files in a folder. When it grows past that, group related files in a subfolder, or merge small ones that belong together. `src/ui/shadcn` and the migrations are exceptions, because tools manage them.
 

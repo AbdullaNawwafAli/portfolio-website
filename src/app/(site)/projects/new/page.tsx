@@ -1,5 +1,5 @@
 import { requireAdminPage } from "@/features/auth/isAdmin"
-import ProjectForm from "@/features/projects/form/ProjectForm"
+import ProjectForm from "@/features/projects/components/form/ProjectForm"
 import PageLayoutWrapper from "@/ui/page/PageLayoutWrapper"
 import type { Metadata } from "next"
 

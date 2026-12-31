@@ -1,4 +1,4 @@
-import LoginForm from "@/features/auth/login/LoginForm"
+import LoginForm from "@/features/auth/components/LoginForm"
 import PageHeaderTypography from "@/ui/page/PageHeaderTypography"
 import PageLayoutWrapper from "@/ui/page/PageLayoutWrapper"
 

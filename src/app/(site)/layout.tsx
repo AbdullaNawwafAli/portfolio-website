@@ -1,6 +1,6 @@
 import { isAdmin } from "@/features/auth/isAdmin"
-import Footer from "@/features/shell/Footer"
-import Navbar from "@/features/shell/nav/Navbar"
+import Footer from "@/features/shell/components/Footer"
+import Navbar from "@/features/shell/components/nav/Navbar"
 
 /**
  * Content is edited on the site itself, so no page is frozen at build time.

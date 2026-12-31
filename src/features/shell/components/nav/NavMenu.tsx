@@ -1,0 +1,123 @@
+"use client"
+import LogoutButton from "@/features/auth/components/LogoutButton"
+import { Button } from "@/ui/shadcn/button"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/ui/shadcn/sheet"
+import { MenuIcon } from "lucide-react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { useRef, useState } from "react"
+
+interface NavMenuProps {
+  isAdmin: boolean
+}
+
+const pages = [
+  { numeral: "I", label: "Home", href: "/" },
+  { numeral: "II", label: "Projects", href: "/projects" },
+]
+
+/**
+ * The site's menu: a panel around the header, revealed from the top of the
+ * screen.
+ *
+ * - Focus starts on the first page, since Radix passes over links and would
+ *   start on the close button.
+ * - The logo and the close button lie right on top of the ones on the page, so
+ *   that they look like the same ones. The CSS turns the menu icon into an X.
+ */
+const NavMenu = ({ isAdmin }: NavMenuProps) => {
+  const pathname = usePathname()
+  const [open, setOpen] = useState(false)
+  const firstPageRef = useRef<HTMLAnchorElement>(null)
+
+  const close = () => setOpen(false)
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="menu-toggle"
+          aria-label="Open menu"
+        >
+          <MenuIcon className="menu-icon" />
+        </Button>
+      </SheetTrigger>
+
+      <SheetContent
+        side="top"
+        showCloseButton={false}
+        aria-describedby={undefined}
+        className="menu-panel"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          firstPageRef.current?.focus()
+        }}
+      >
+        <SheetHeader className="navbar-container p-0">
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <Link
+            href="/"
+            className="navbar-logo"
+            aria-label="De me omnia by Ryfaem, home"
+            onClick={close}
+          >
+            <span className="navbar-logo-image" />
+          </Link>
+
+          <div className="navbar-menu">
+            <SheetClose asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="menu-toggle"
+                aria-label="Close menu"
+              >
+                <MenuIcon className="menu-icon" />
+              </Button>
+            </SheetClose>
+          </div>
+        </SheetHeader>
+
+        <nav aria-label="Main">
+          <ol className="flex flex-col gap-1">
+            {pages.map(({ numeral, label, href }, index) => (
+              <li key={label}>
+                <Button variant="ghost" className="menu-link" asChild>
+                  <Link
+                    ref={index === 0 ? firstPageRef : undefined}
+                    href={href}
+                    aria-current={pathname === href ? "page" : undefined}
+                    onClick={close}
+                  >
+                    <span className="inline-block w-6" aria-hidden="true">
+                      {numeral}.
+                    </span>
+                    {label}
+                  </Link>
+                </Button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        {isAdmin && (
+          <SheetFooter className="border-t px-0 pt-4 pb-0">
+            <LogoutButton />
+          </SheetFooter>
+        )}
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+export default NavMenu

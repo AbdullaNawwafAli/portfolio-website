@@ -5,9 +5,9 @@ import {
   workApi,
 } from "@/features/background/data/api"
 import { bioQuery } from "@/features/hero/data/api"
-import Hero from "@/features/hero/view/Hero"
+import Hero from "@/features/hero/components/view/Hero"
 import { projectsQuery } from "@/features/projects/data/api"
-import FeaturedProjects from "@/features/projects/list/FeaturedProjects"
+import FeaturedProjects from "@/features/projects/components/list/FeaturedProjects"
 import { getQueryClient } from "@/lib/query/getQueryClient"
 import PageLayoutWrapper from "@/ui/page/PageLayoutWrapper"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
