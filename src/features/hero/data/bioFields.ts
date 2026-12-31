@@ -1,5 +1,9 @@
-import { editHeroFormSchema } from "./schemas"
-import type { BioData, updateBioDataDto, updatedBioDataDto } from "./types"
+import {
+  editHeroFormSchema,
+  type BioData,
+  type updateBioDataDto,
+  type updatedBioDataDto,
+} from "./schemas"
 
 export type BioField = keyof updatedBioDataDto
 export type BioFileField = "bioPictureCloudinaryId" | "resumePdfCloudinaryId"

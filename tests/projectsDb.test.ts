@@ -38,7 +38,7 @@ describe.skipIf(!server)("projects database", () => {
   let pool: Pool
   let projects: typeof import("@/features/projects/db")
   let skills: typeof import("@/features/background/db")
-  let hero: typeof import("@/features/hero/db")
+  let hero: typeof import("@/features/hero/data/db")
 
   const migrate = async (tags: string[]) => {
     for (const tag of tags) {
@@ -59,7 +59,7 @@ describe.skipIf(!server)("projects database", () => {
     }))
     projects = await import("@/features/projects/db")
     skills = await import("@/features/background/db")
-    hero = await import("@/features/hero/db")
+    hero = await import("@/features/hero/data/db")
   })
 
   afterAll(async () => {

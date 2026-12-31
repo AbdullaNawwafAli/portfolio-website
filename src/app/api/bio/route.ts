@@ -1,5 +1,8 @@
-import { createBioDb, getBioDb, updateBioDb } from "@/features/hero/db"
-import { createBioApiSchema, updateBioApiSchema } from "@/features/hero/schemas"
+import { createBioDb, getBioDb, updateBioDb } from "@/features/hero/data/db"
+import {
+  createBioApiSchema,
+  updateBioApiSchema,
+} from "@/features/hero/data/schemas"
 import { answerChange } from "@/server/api/crudRoutes"
 import { adminRoute, publicRoute } from "@/server/api/routes"
 import { NextResponse } from "next/server"

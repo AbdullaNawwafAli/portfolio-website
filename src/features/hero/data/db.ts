@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm"
 import { db } from "@/server/db/drizzle"
-import { bioTable } from "@/server/db/drizzle/schema/index"
+import { bioTable } from "@/server/db/drizzle/schema"
 import type { CloudinaryFile } from "@/server/cloudinary"
 import { getRemovedFiles } from "@/utils/getRemovedFiles"
 import type { BioFileField } from "./bioFields"
-import type { createBioDataDto, updateBioDataDto } from "./types"
+import type { createBioDataDto, updateBioDataDto } from "./schemas"
 
 /** Reads the Bio, or undefined when there is none yet. */
 export const getBioDb = () => db.query.bioTable.findFirst()

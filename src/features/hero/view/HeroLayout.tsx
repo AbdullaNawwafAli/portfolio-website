@@ -2,6 +2,14 @@ import CrescentIcon from "@/ui/icons/CrescentIcon"
 import { Separator } from "@/ui/shadcn/separator"
 import { cn } from "@/utils/shadcn"
 import type { ReactNode } from "react"
+import { GithubIcon, InstagramIcon, LinkedinIcon } from "@/ui/icons/SocialIcons"
+
+/** The Bio's links to other sites, in the order they are shown */
+export const socialLinks = [
+  { field: "githubUrl", name: "GitHub", Icon: GithubIcon },
+  { field: "linkedInUrl", name: "LinkedIn", Icon: LinkedinIcon },
+  { field: "instagramUrl", name: "Instagram", Icon: InstagramIcon },
+] as const
 
 interface HeroLayoutProps {
   greeting: ReactNode

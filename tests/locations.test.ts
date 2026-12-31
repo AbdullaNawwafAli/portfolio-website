@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { DEFAULT_LOCATION } from "@/features/hero/constants"
+import { DEFAULT_LOCATION } from "@/features/hero/data/constants"
 import { findLocation, LOCATIONS } from "@/lib/locations/locations"
 import { withoutAccents } from "@/utils/textUtils"
 

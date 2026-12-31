@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from "bun:test"
-import { createBioApiSchema } from "@/features/hero/schemas"
+import { createBioApiSchema } from "@/features/hero/data/schemas"
 import {
   draftToBio,
   EMPTY_HERO_DRAFT,

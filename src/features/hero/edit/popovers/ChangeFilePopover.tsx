@@ -1,4 +1,4 @@
-import { heroFileSchemas } from "@/features/hero/schemas"
+import { heroFileSchemas } from "@/features/hero/data/schemas"
 import { useAppForm } from "@/ui/form/useAppForm"
 import { useStore } from "@tanstack/react-form"
 import { useMutation } from "@tanstack/react-query"

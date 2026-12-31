@@ -1,7 +1,7 @@
 import { Field, FieldError, FieldLabel } from "@/ui/shadcn/field"
 import { Input } from "@/ui/shadcn/input"
 import { useId, useRef, useState, type ReactElement } from "react"
-import EditorPopover from "./EditorPopover"
+import EditorPopover from "@/features/hero/edit/popovers/EditorPopover"
 import useBioFieldEditor from "./useBioFieldEditor"
 
 interface EditableLinkProps {

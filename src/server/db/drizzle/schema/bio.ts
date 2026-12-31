@@ -5,7 +5,7 @@ import {
   DEFAULT_LOCATION,
   DEFAULT_OPEN_TO,
   DEFAULT_ROLE_INTRO,
-} from "../../../../features/hero/constants"
+} from "../../../../features/hero/data/constants"
 
 export const bioTable = pgTable("bio", {
   id: uuid("id").primaryKey().defaultRandom(),

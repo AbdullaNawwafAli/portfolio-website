@@ -1,4 +1,4 @@
-import { getBioFieldError, type BioField } from "@/features/hero/bioFields"
+import { getBioFieldError, type BioField } from "@/features/hero/data/bioFields"
 import { useMutation } from "@tanstack/react-query"
 import { useState } from "react"
 

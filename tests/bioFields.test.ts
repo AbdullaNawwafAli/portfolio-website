@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { updateBioApiSchema } from "@/features/hero/schemas"
-import { getBioFieldError, mergeBioField } from "@/features/hero/bioFields"
+import { updateBioApiSchema } from "@/features/hero/data/schemas"
+import { getBioFieldError, mergeBioField } from "@/features/hero/data/bioFields"
 
 const bio = {
   id: crypto.randomUUID(),

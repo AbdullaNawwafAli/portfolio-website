@@ -1,20 +1,17 @@
-import HeroLayout from "@/features/hero/HeroLayout"
-import LocalTime from "@/features/hero/LocalTime"
-import { socialLinks } from "@/features/hero/socialLinks"
+import HeroLayout, { socialLinks } from "@/features/hero/view/HeroLayout"
+import LocalTime from "@/features/hero/view/LocalTime"
 import BackgroundSheets from "@/features/background/BackgroundSheets"
-import type { updatedBioDataDto } from "@/features/hero/types"
-import type { BioField } from "@/features/hero/bioFields"
+import type { updatedBioDataDto } from "@/features/hero/data/schemas"
+import type { BioField } from "@/features/hero/data/bioFields"
 import { Button } from "@/ui/shadcn/button"
 import { ArrowDownToLine, ImagePlus, Mail } from "lucide-react"
-import type { ReactNode } from "react"
+import { type ReactNode, useCallback } from "react"
 import type { HeroPart } from "./heroDraft"
-import ChangeFilePopover from "./ChangeFilePopover"
-import EditableLink from "./EditableLink"
-import EditableLocation from "./EditableLocation"
-import EditableOpenTo from "./EditableOpenTo"
-import EditablePencil from "./EditablePencil"
-import EditableText from "./EditableText"
-import LocalPhoto from "./LocalPhoto"
+import ChangeFilePopover from "./popovers/ChangeFilePopover"
+import EditableLink from "./fields/EditableLink"
+import EditableLocation from "./fields/EditableLocation"
+import EditableOpenTo from "./fields/EditableOpenTo"
+import EditableText, { EditablePencil } from "./fields/EditableText"
 
 interface EditableHeroProps {
   fields: updatedBioDataDto
@@ -214,6 +211,28 @@ const EditableHero = ({
         }
       />
     </div>
+  )
+}
+
+interface LocalPhotoProps {
+  file: File
+  alt: string
+}
+
+/** A photo that has been chosen but not uploaded, cropped like the hero's */
+export const LocalPhoto = ({ file, alt }: LocalPhotoProps) => {
+  const showFile = useCallback(
+    (img: HTMLImageElement) => {
+      const objectUrl = URL.createObjectURL(file)
+      img.src = objectUrl
+      return () => URL.revokeObjectURL(objectUrl)
+    },
+    [file]
+  )
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- a local file has nothing to optimize
+    <img ref={showFile} alt={alt} className="hero-image" />
   )
 }
 

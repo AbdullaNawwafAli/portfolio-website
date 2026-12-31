@@ -4,10 +4,13 @@ import {
   DEFAULT_LOCATION,
   DEFAULT_OPEN_TO,
   DEFAULT_ROLE_INTRO,
-} from "@/features/hero/constants"
-import type { createBioDataDto, updatedBioDataDto } from "@/features/hero/types"
-import type { BioField } from "@/features/hero/bioFields"
-import { createHeroSchema } from "@/features/hero/schemas"
+} from "@/features/hero/data/constants"
+import {
+  type createBioDataDto,
+  type updatedBioDataDto,
+  createHeroSchema,
+} from "@/features/hero/data/schemas"
+import type { BioField } from "@/features/hero/data/bioFields"
 
 /** A part of the hero that can be filled in */
 export type HeroPart = BioField | "heroPhoto" | "resumePdf"

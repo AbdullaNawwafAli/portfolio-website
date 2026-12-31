@@ -1,6 +1,6 @@
 import { requestJson } from "@/lib/requestJson"
 import { queryOptions } from "@tanstack/react-query"
-import type { BioData, createBioDataDto, updateBioDataDto } from "./types"
+import type { BioData, createBioDataDto, updateBioDataDto } from "./schemas"
 
 const PATH = "/api/bio"
 

@@ -3,13 +3,13 @@ import {
   createBioApi,
   getBioApi,
   updateBioApi,
-} from "@/features/hero/api"
+} from "@/features/hero/data/api"
 import {
   mergeBioField,
   type BioField,
   type BioFileField,
-} from "@/features/hero/bioFields"
-import type { BioData } from "@/features/hero/types"
+} from "@/features/hero/data/bioFields"
+import type { BioData } from "@/features/hero/data/schemas"
 import { uploadFile } from "@/lib/cloudinary"
 import {
   useMutation,

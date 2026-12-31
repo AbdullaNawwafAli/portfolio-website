@@ -1,10 +1,17 @@
 import useBioFieldEditor from "./useBioFieldEditor"
-import { editHeroFormSchema } from "@/features/hero/schemas"
+import { editHeroFormSchema } from "@/features/hero/data/schemas"
 import { Button } from "@/ui/shadcn/button"
 import { isComposing } from "@/utils/isComposing"
 import { cn } from "@/utils/shadcn"
 import { useId, useRef, useState, type KeyboardEvent } from "react"
-import EditablePencil from "./EditablePencil"
+import { SquarePen } from "lucide-react"
+
+/** Shown by Hero.css while its .editable parent is hovered or focused */
+export const EditablePencil = () => (
+  <span className="editable-pencil" aria-hidden="true">
+    <SquarePen />
+  </span>
+)
 
 interface EditableTextProps {
   field:

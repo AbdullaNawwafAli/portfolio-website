@@ -4,10 +4,9 @@ import { Button } from "@/ui/shadcn/button"
 import { toast } from "sonner"
 import Link from "next/link"
 import BackgroundSheets from "@/features/background/BackgroundSheets"
-import HeroLayout from "./HeroLayout"
+import HeroLayout, { socialLinks } from "./HeroLayout"
 import LocalTime from "./LocalTime"
-import { socialLinks } from "./socialLinks"
-import type { BioData } from "./types"
+import type { BioData } from "@/features/hero/data/schemas"
 
 /** The hero as Visitors see it. */
 const HeroView = ({ bio }: { bio: BioData }) => {

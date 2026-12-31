@@ -1,11 +1,11 @@
 "use client"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import dynamic from "next/dynamic"
-import { bioQuery } from "./api"
+import { bioQuery } from "@/features/hero/data/api"
 import HeroView from "./HeroView"
 
 /** Loaded on its own, so that Visitors don't download the editor. */
-const HeroEditor = dynamic(() => import("./edit/HeroEditor"))
+const HeroEditor = dynamic(() => import("@/features/hero/edit/HeroEditor"))
 
 /** The hero, which the Admin edits in place. */
 const Hero = ({ isAdmin }: { isAdmin: boolean }) => {
