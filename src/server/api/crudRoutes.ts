@@ -67,7 +67,7 @@ export const crudRoutes = <T extends z.ZodType>({
 })
 
 /** Answers with the id of what was changed, after deleting its unused files. */
-const answerChange = async (change: Changed) => {
+export const answerChange = async (change: Changed) => {
   const changed = await change
   if (!changed) return notFoundResponse()
   if (changed.removedFiles) await deleteCloudinaryFiles(changed.removedFiles)

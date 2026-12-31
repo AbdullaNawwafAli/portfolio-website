@@ -31,9 +31,6 @@ export const fileUploadApiSchema = z.object({
     .object({
       folder: z.string(),
       resource_type: z.enum(["image", "video"]),
-      public_id: z.string().min(1),
-      overwrite: z.boolean(),
-      invalidate: z.boolean(),
     })
     .partial()
     .default({}),

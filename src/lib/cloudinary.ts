@@ -20,17 +20,6 @@ export const uploadFile = async (
   return publicId
 }
 
-/** Puts another file in the place of an uploaded one, which keeps its id. */
-export const replaceFile = async (cloudinaryId: string, file: File) =>
-  requestJson(UPLOAD_PATH, {
-    method: "POST",
-    body: {
-      base64File: await convertToBase64(file),
-      params: { public_id: cloudinaryId, overwrite: true, invalidate: true },
-    },
-    failure: "Failed to replace file on Cloudinary",
-  })
-
 /** The address of a video, in the best format and quality for the browser. */
 export const getVideoUrl = (cloudinaryId: string) =>
   `${videoBaseUrl}/f_auto:video,q_auto/${cloudinaryId}`

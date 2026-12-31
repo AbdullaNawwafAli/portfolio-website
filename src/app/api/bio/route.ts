@@ -1,6 +1,7 @@
 import { createBioDb, getBioDb, updateBioDb } from "@/features/hero/db"
 import { createBioApiSchema, updateBioApiSchema } from "@/features/hero/schemas"
-import { adminRoute, notFoundResponse, publicRoute } from "@/server/api/routes"
+import { answerChange } from "@/server/api/crudRoutes"
+import { adminRoute, publicRoute } from "@/server/api/routes"
 import { NextResponse } from "next/server"
 
 /** Returns the Bio, or null when there is none yet. */
@@ -17,14 +18,9 @@ export const POST = adminRoute({
     NextResponse.json(await createBioDb(createBioData), { status: 201 }),
 })
 
-/** Replaces the text and links of the Bio. */
+/** Replaces the text and links of the Bio, and any file that is given. */
 export const PUT = adminRoute({
   schema: updateBioApiSchema,
   failure: "Error updating bio",
-  handle: async (data) => {
-    const updated = await updateBioDb(data)
-    if (!updated.length) return notFoundResponse()
-
-    return NextResponse.json({ message: "Updated bio successfully" })
-  },
+  handle: (change) => answerChange(updateBioDb(change)),
 })

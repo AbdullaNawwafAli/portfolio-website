@@ -1,12 +1,8 @@
 import type { BioData } from "@/features/hero/types"
-import { replaceFile } from "@/lib/cloudinary"
 import CloudinaryImage from "@/ui/CloudinaryImage"
 import { Button } from "@/ui/shadcn/button"
-import { useMutation } from "@tanstack/react-query"
 import Link from "next/link"
-import { useState } from "react"
-import { toast } from "sonner"
-import { useUpdateBioField } from "./useSaveBio"
+import { useReplaceBioFile, useUpdateBioField } from "./useSaveBio"
 import EditableHero from "./EditableHero"
 import SetUpHero from "./SetUpHero"
 
@@ -17,38 +13,12 @@ import SetUpHero from "./SetUpHero"
 const HeroEditor = ({ bio }: { bio: BioData | null }) =>
   bio ? <SavedHero bio={bio} /> : <SetUpHero />
 
-/**
- * The hero of an existing Bio, where each part saves on its own. Replaced files
- * keep their address, so a new version number gets past the browser's cache.
- */
+/** The hero of an existing Bio, where each part saves on its own. */
 const SavedHero = ({ bio }: { bio: BioData }) => {
   const { bioPictureCloudinaryId, resumePdfCloudinaryId } = bio
-  const [imgVersion, setImgVersion] = useState<number | undefined>(undefined)
-  const [pdfVersion, setPdfVersion] = useState(() => Date.now())
-
   const updateField = useUpdateBioField()
-
-  const replacePhoto = useMutation({
-    mutationFn: (photo: File) => replaceFile(bioPictureCloudinaryId, photo),
-    onSuccess: () => {
-      toast("Hero Photo Changed Successfully")
-      setImgVersion(Date.now())
-    },
-    onError: () => {
-      toast.error("Failed to change photo. Please try again.")
-    },
-  })
-
-  const replaceResume = useMutation({
-    mutationFn: (resume: File) => replaceFile(resumePdfCloudinaryId, resume),
-    onSuccess: () => {
-      toast("Resume PDF changed Successfully")
-      setPdfVersion(Date.now())
-    },
-    onError: () => {
-      toast.error("Failed to change resume. Please try again.")
-    },
-  })
+  const replacePhoto = useReplaceBioFile("bioPictureCloudinaryId", "Photo")
+  const replaceResume = useReplaceBioFile("resumePdfCloudinaryId", "Resume")
 
   return (
     <EditableHero
@@ -62,13 +32,12 @@ const SavedHero = ({ bio }: { bio: BioData }) => {
           sizes="(min-width: 768px) 285px, 208px"
           preload
           className="hero-image"
-          version={imgVersion}
         />
       }
       currentResume={
         <Button asChild size="sm" variant="link" className="ml-auto px-0">
           <Link
-            href={`https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/${resumePdfCloudinaryId}.pdf?v=${pdfVersion}`}
+            href={`https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/${resumePdfCloudinaryId}.pdf`}
             target="_blank"
           >
             View current PDF

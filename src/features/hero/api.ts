@@ -18,7 +18,7 @@ export const createBioApi = (createBioData: createBioDataDto) =>
     failure: "Failed to create bio",
   })
 
-/** Replaces the text and links of the Bio. */
+/** Replaces the text and links of the Bio, and any file that is given. */
 export const updateBioApi = ({ id, updatedData }: updateBioDataDto) =>
   requestJson(PATH, {
     method: "PUT",

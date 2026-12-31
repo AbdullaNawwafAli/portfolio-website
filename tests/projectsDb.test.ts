@@ -38,6 +38,7 @@ describe.skipIf(!server)("projects database", () => {
   let pool: Pool
   let projects: typeof import("@/features/projects/db")
   let skills: typeof import("@/features/background/db")
+  let hero: typeof import("@/features/hero/db")
 
   const migrate = async (tags: string[]) => {
     for (const tag of tags) {
@@ -58,6 +59,7 @@ describe.skipIf(!server)("projects database", () => {
     }))
     projects = await import("@/features/projects/db")
     skills = await import("@/features/background/db")
+    hero = await import("@/features/hero/db")
   })
 
   afterAll(async () => {
@@ -267,6 +269,54 @@ describe.skipIf(!server)("projects database", () => {
       ["b", true],
     ])
     await clear()
+  })
+
+  test("saving the bio reports only the files it replaced", async () => {
+    const text = {
+      greeting: "Hello, my name is",
+      name: "Ada Lovelace",
+      roleIntro: "and I am a",
+      nameSubtext: "Mathematician",
+      basedIn: "Based in",
+      location: "London, United Kingdom",
+      openTo: "open to",
+      positions: "",
+      heroDescription: "I write programs for engines.",
+      email: "ada@example.com",
+      instagramUrl: "https://instagram.com/ada",
+      linkedInUrl: "https://linkedin.com/in/ada",
+      githubUrl: "https://github.com/ada",
+    }
+    const [{ id }] = await hero.createBioDb({
+      ...text,
+      bioPictureCloudinaryId: "photo",
+      resumePdfCloudinaryId: "resume",
+    })
+
+    const edited = { ...text, name: "Ada King" }
+    expect(await hero.updateBioDb({ id, updatedData: edited })).toEqual({
+      id,
+      removedFiles: [],
+    })
+    expect(
+      await hero.updateBioDb({
+        id,
+        updatedData: { ...edited, bioPictureCloudinaryId: "new-photo" },
+      })
+    ).toEqual({
+      id,
+      removedFiles: [{ cloudinaryId: "photo", resourceType: "image" }],
+    })
+    expect(await hero.getBioDb()).toEqual({
+      id,
+      ...edited,
+      bioPictureCloudinaryId: "new-photo",
+      resumePdfCloudinaryId: "resume",
+    })
+
+    expect(
+      await hero.updateBioDb({ id: crypto.randomUUID(), updatedData: text })
+    ).toBeNull()
   })
 
   test("tags are shared, whatever their capitals, and go when unused", async () => {

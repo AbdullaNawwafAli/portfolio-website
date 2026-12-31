@@ -7,7 +7,6 @@ interface CloudinaryImageProps {
   width: number
   height: number
   className?: string
-  version?: number
   sizes?: string
   preload?: boolean
 }
@@ -19,7 +18,6 @@ const CloudinaryImage = ({
   width,
   height,
   className,
-  version,
   sizes,
   preload,
 }: CloudinaryImageProps) => {
@@ -30,7 +28,6 @@ const CloudinaryImage = ({
       width={width}
       height={height}
       className={className}
-      version={version}
       sizes={sizes}
       preload={preload}
     />

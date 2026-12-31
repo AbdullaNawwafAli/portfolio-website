@@ -55,14 +55,18 @@ export const heroFileSchemas = {
 /** Everything a Bio needs before it can be created */
 export const createHeroSchema = editHeroFormSchema.extend(heroFileSchemas)
 
-export const createBioApiSchema = z.object({
-  createBioData: editHeroFormSchema.extend({
-    bioPictureCloudinaryId: cloudinaryIdSchema,
-    resumePdfCloudinaryId: cloudinaryIdSchema,
-  }),
+/** The files of a Bio, once they are uploaded */
+const bioFileIdsSchema = z.object({
+  bioPictureCloudinaryId: cloudinaryIdSchema,
+  resumePdfCloudinaryId: cloudinaryIdSchema,
 })
 
+export const createBioApiSchema = z.object({
+  createBioData: editHeroFormSchema.extend(bioFileIdsSchema.shape),
+})
+
+/** A file that is left out stays as it is */
 export const updateBioApiSchema = z.object({
   id: z.uuid(),
-  updatedData: editHeroFormSchema,
+  updatedData: editHeroFormSchema.extend(bioFileIdsSchema.partial().shape),
 })

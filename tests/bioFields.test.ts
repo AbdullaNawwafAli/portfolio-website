@@ -34,6 +34,13 @@ describe("editing one bio field", () => {
     expect(body.updatedData).not.toHaveProperty("bioPictureCloudinaryId")
   })
 
+  test("replaces one file and leaves the other out", () => {
+    const body = mergeBioField(bio, "bioPictureCloudinaryId", "new-photo")
+    expect(updateBioApiSchema.parse(body)).toEqual(body)
+    expect(body.updatedData.bioPictureCloudinaryId).toBe("new-photo")
+    expect(body.updatedData).not.toHaveProperty("resumePdfCloudinaryId")
+  })
+
   test("validates only the field being edited", () => {
     expect(getBioFieldError("name", "Ada Lovelace")).toBeNull()
     expect(getBioFieldError("name", "Ada")).toContain("at least 5")
