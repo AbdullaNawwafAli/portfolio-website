@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 import {
   fromFormLocation,
   toFormLocation,
-} from "@/features/background/forms/entryLocation"
+} from "@/features/background/forms/shared/entryLocation"
 
 describe("an entry's location in the form", () => {
   test("is the city and country picked from the list", () => {

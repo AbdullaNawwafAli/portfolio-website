@@ -7,10 +7,10 @@ import {
   skillInfoTable,
   skillTypeTable,
   workTable,
-} from "@/server/db/drizzle/schema/index"
+} from "@/server/db/drizzle/schema"
 import { getRemovedFiles } from "@/utils/getRemovedFiles"
 import { and, asc, desc, eq, notInArray } from "drizzle-orm"
-import type { EducationInput, SkillGroupInput, WorkInput } from "./types"
+import type { EducationInput, SkillGroupInput, WorkInput } from "./schemas"
 
 /** The table of the Work Entries or of the Education Entries */
 type DatedTable = typeof workTable | typeof educationTable

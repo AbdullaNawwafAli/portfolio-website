@@ -1,21 +1,25 @@
-import { workApi } from "@/features/background/api"
-import { createWorkSchema } from "@/features/background/schemas"
-import type { EntryFormProps } from "@/features/background/sheet/types"
-import type { WorkData } from "@/features/background/types"
+import { workApi } from "@/features/background/data/api"
+import {
+  createWorkSchema,
+  type WorkData,
+} from "@/features/background/data/schemas"
+import type { EntryFormProps } from "@/features/background/forms/shared/EntryForm"
 import { focusFirstInvalid } from "@/ui/form/focusFirstInvalid"
 import { useAppForm } from "@/ui/form/useAppForm"
 import { InputGroup, InputGroupTextarea } from "@/ui/shadcn/input-group"
 import { isComposing } from "@/utils/isComposing"
 import { useState } from "react"
-import { fromFormDates, toFormDates } from "./entryDates"
-import EntryDateFields from "./EntryDateFields"
-import EntryForm from "./EntryForm"
-import EntryRows from "./EntryRows"
+import EntryDateFields, {
+  fromFormDates,
+  toFormDates,
+} from "./shared/EntryDateFields"
+import EntryForm from "./shared/EntryForm"
+import EntryRows from "./shared/EntryRows"
 import {
   fromFormLocation,
   LOCATION_FIELD,
   toFormLocation,
-} from "./entryLocation"
+} from "./shared/entryLocation"
 
 /** The id of a responsibility's text box, for giving it focus. */
 const rowId = (index: number) => `responsibilities[${index}]`

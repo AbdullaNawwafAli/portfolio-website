@@ -1,15 +1,17 @@
-import { skillsApi } from "@/features/background/api"
-import { createSkillsSchema } from "@/features/background/schemas"
-import type { EntryFormProps } from "@/features/background/sheet/types"
-import type { SkillGroupData } from "@/features/background/types"
+import { skillsApi } from "@/features/background/data/api"
+import {
+  createSkillsSchema,
+  type SkillGroupData,
+} from "@/features/background/data/schemas"
+import type { EntryFormProps } from "@/features/background/forms/shared/EntryForm"
 import { focusFirstInvalid } from "@/ui/form/focusFirstInvalid"
 import { useAppForm } from "@/ui/form/useAppForm"
 import { uploadFile } from "@/lib/cloudinary"
 import { FieldError } from "@/ui/shadcn/field"
 import { Input } from "@/ui/shadcn/input"
 import { useState } from "react"
-import EntryForm from "./EntryForm"
-import EntryRows from "./EntryRows"
+import EntryForm from "./shared/EntryForm"
+import EntryRows from "./shared/EntryRows"
 import SkillLogoInput from "./SkillLogoInput"
 
 interface SkillFormItem {

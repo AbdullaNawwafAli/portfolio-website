@@ -7,7 +7,7 @@ import type {
   SkillGroupInput,
   WorkData,
   WorkInput,
-} from "./types"
+} from "./schemas"
 
 /** Makes the calls for one kind of entry, which all work the same way. */
 const createEntryApi = <TData extends { id: string }, TInput>(

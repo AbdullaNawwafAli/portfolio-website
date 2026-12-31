@@ -1,5 +1,9 @@
 import { isAdmin } from "@/features/auth/isAdmin"
-import { educationApi, skillsApi, workApi } from "@/features/background/api"
+import {
+  educationApi,
+  skillsApi,
+  workApi,
+} from "@/features/background/data/api"
 import { bioQuery } from "@/features/hero/data/api"
 import Hero from "@/features/hero/view/Hero"
 import { projectsQuery } from "@/features/projects/data/api"

@@ -37,7 +37,7 @@ const rebuild = migrations.indexOf("0010_projects_rebuild")
 describe.skipIf(!server)("projects database", () => {
   let pool: Pool
   let projects: typeof import("@/features/projects/data/db")
-  let skills: typeof import("@/features/background/db")
+  let skills: typeof import("@/features/background/data/db")
   let hero: typeof import("@/features/hero/data/db")
 
   const migrate = async (tags: string[]) => {
@@ -58,7 +58,7 @@ describe.skipIf(!server)("projects database", () => {
       db: drizzle(pool, { schema }),
     }))
     projects = await import("@/features/projects/data/db")
-    skills = await import("@/features/background/db")
+    skills = await import("@/features/background/data/db")
     hero = await import("@/features/hero/data/db")
   })
 

@@ -2,7 +2,7 @@
 import { Skeleton } from "@/ui/shadcn/skeleton"
 import { BriefcaseBusiness, GraduationCap, Wrench } from "lucide-react"
 import dynamic from "next/dynamic"
-import { educationApi, skillsApi, workApi } from "./api"
+import { educationApi, skillsApi, workApi } from "./data/api"
 import DatedEntryCard from "./cards/DatedEntryCard"
 import SkillGroupCard from "./cards/SkillGroupCard"
 import EntrySheet from "./sheet/EntrySheet"

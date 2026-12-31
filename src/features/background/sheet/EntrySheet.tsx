@@ -17,9 +17,9 @@ import { flushSync } from "react-dom"
 import { toast } from "sonner"
 import EntryList, { type EntryListProps } from "./EntryList"
 import { FormHeader, ListHeader } from "./EntrySheetHeaders"
-import EntryUndo from "./EntryUndo"
-import type { EntryFormProps } from "./types"
-import useDeferredDelete from "./useDeferredDelete"
+import EntryUndo from "./undo/EntryUndo"
+import type { EntryFormProps } from "@/features/background/forms/shared/EntryForm"
+import useDeferredDelete from "./undo/useDeferredDelete"
 
 interface EntrySheetProps<T extends { id: string }> extends Pick<
   EntryListProps<T>,

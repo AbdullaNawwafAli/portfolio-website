@@ -1,5 +1,5 @@
 "use client"
-import { skillsApi } from "@/features/background/api"
+import { skillsApi } from "@/features/background/data/api"
 import { SkillLogo } from "@/features/projects/shared/ProjectTag"
 import { projectsQuery } from "@/features/projects/data/api"
 import type { ProjectTagDto } from "@/features/projects/data/schemas"

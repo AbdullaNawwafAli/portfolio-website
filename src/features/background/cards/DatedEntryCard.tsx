@@ -1,4 +1,7 @@
-import type { EducationData, WorkData } from "@/features/background/types"
+import type {
+  EducationData,
+  WorkData,
+} from "@/features/background/data/schemas"
 import { toLabel } from "@/lib/locations/locations"
 import {
   Card,

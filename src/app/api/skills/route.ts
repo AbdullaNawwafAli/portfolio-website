@@ -3,8 +3,8 @@ import {
   deleteSkillsDb,
   getSkillsDb,
   updateSkillsDb,
-} from "@/features/background/db"
-import { createSkillGroupApiSchema } from "@/features/background/schemas"
+} from "@/features/background/data/db"
+import { createSkillGroupApiSchema } from "@/features/background/data/schemas"
 import { crudRoutes } from "@/server/api/crudRoutes"
 
 /** Lists, adds, replaces and deletes Skill Groups. */

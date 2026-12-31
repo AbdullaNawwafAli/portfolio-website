@@ -1,18 +1,22 @@
-import { educationApi } from "@/features/background/api"
-import { createEducationSchema } from "@/features/background/schemas"
-import type { EntryFormProps } from "@/features/background/sheet/types"
-import type { EducationData } from "@/features/background/types"
+import { educationApi } from "@/features/background/data/api"
+import {
+  createEducationSchema,
+  type EducationData,
+} from "@/features/background/data/schemas"
+import type { EntryFormProps } from "@/features/background/forms/shared/EntryForm"
 import { focusFirstInvalid } from "@/ui/form/focusFirstInvalid"
 import { useAppForm } from "@/ui/form/useAppForm"
 import { useState } from "react"
-import { fromFormDates, toFormDates } from "./entryDates"
-import EntryDateFields from "./EntryDateFields"
-import EntryForm from "./EntryForm"
+import EntryDateFields, {
+  fromFormDates,
+  toFormDates,
+} from "./shared/EntryDateFields"
+import EntryForm from "./shared/EntryForm"
 import {
   fromFormLocation,
   LOCATION_FIELD,
   toFormLocation,
-} from "./entryLocation"
+} from "./shared/entryLocation"
 
 /**
  * The fields for adding or editing an Education Entry. Saving is allowed while
