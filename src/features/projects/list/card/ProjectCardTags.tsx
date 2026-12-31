@@ -1,6 +1,6 @@
 "use client"
-import ProjectTag, { TagBadge } from "@/features/projects/ProjectTag"
-import type { ProjectTagData } from "@/features/projects/types"
+import ProjectTag, { TagBadge } from "@/features/projects/shared/ProjectTag"
+import type { ProjectTagData } from "@/features/projects/data/schemas"
 import { countFitting } from "@/features/projects/utils/countFitting"
 import { useEffect, useRef, useState } from "react"
 

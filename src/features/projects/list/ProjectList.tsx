@@ -1,8 +1,8 @@
 "use client"
-import { projectsQuery } from "@/features/projects/api"
-import { MAX_FEATURED_PROJECTS } from "@/features/projects/constants"
-import type { ProjectData } from "@/features/projects/types"
-import { splitFeatured } from "@/features/projects/utils/featuredProjects"
+import { projectsQuery } from "@/features/projects/data/api"
+import { MAX_FEATURED_PROJECTS } from "@/features/projects/data/constants"
+import type { ProjectData } from "@/features/projects/data/schemas"
+import { splitFeatured } from "@/features/projects/utils/projectOrder"
 import LoadError from "@/ui/LoadError"
 import { Button } from "@/ui/shadcn/button"
 import {
@@ -19,7 +19,7 @@ import { Folder } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import FeatureButtons from "./FeatureButtons"
-import ProjectCard from "./ProjectCard"
+import ProjectCard from "./card/ProjectCard"
 import useSaveFeatured from "./useSaveFeatured"
 
 interface ProjectListProps {

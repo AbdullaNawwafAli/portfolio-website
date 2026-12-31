@@ -1,11 +1,13 @@
 "use client"
-
-import { createProjectApi, updateProjectApi } from "@/features/projects/api"
-import { createProjectSchema } from "@/features/projects/schemas"
-import type {
-  createProjectDataDto,
-  ProjectData,
-} from "@/features/projects/types"
+import {
+  createProjectApi,
+  updateProjectApi,
+} from "@/features/projects/data/api"
+import {
+  createProjectSchema,
+  type createProjectDataDto,
+  type ProjectData,
+} from "@/features/projects/data/schemas"
 import { getThumbnail } from "@/features/projects/utils/projectMedia"
 import DiscardChangesDialog from "@/ui/DiscardChangesDialog"
 import { focusFirstInvalid } from "@/ui/form/focusFirstInvalid"
@@ -21,16 +23,14 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
 import FeaturedCheckbox from "./FeaturedCheckbox"
-import MediaItemButtons from "./MediaItemButtons"
-import MediaTextInput from "./MediaTextInput"
-import { toFormValues } from "./projectFormValues"
+import { MediaItemButtons, MediaTextInput } from "./media/MediaItemFields"
+import { toFormValues, useMediaUpload } from "./projectFormData"
 import ProjectMediaField, {
   altInputId,
   isMissingAlt,
-} from "./ProjectMediaField"
+} from "./media/ProjectMediaField"
 import ProjectTagsField from "./ProjectTagsField"
 import { useLeaveGuard } from "./useLeaveGuard"
-import { useMediaUpload } from "./useMediaUpload"
 
 const formId = "project-form"
 

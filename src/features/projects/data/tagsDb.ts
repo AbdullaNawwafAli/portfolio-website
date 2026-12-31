@@ -1,10 +1,10 @@
-import type { ProjectTagDto } from "./types"
+import type { ProjectTagDto } from "./schemas"
 import type { Transaction } from "@/server/db/drizzle"
 import {
   projectsTagsRelationTable,
   projectsTagsTable,
   skillInfoTable,
-} from "@/server/db/drizzle/schema/index"
+} from "@/server/db/drizzle/schema"
 import { and, eq, inArray, isNull, notExists, sql } from "drizzle-orm"
 
 /** Matches Tags by name, whatever their capitals. */

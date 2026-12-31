@@ -1,12 +1,12 @@
-import { FEATURED_LIMIT_MESSAGE } from "@/features/projects/constants"
+import { FEATURED_LIMIT_MESSAGE } from "@/features/projects/data/constants"
 import {
   createProjectDb,
   deleteProjectDb,
   FeaturedLimitError,
   getProjectsDb,
   updateProjectDb,
-} from "@/features/projects/db"
-import { createProjectApiSchema } from "@/features/projects/schemas"
+} from "@/features/projects/data/db"
+import { createProjectApiSchema } from "@/features/projects/data/schemas"
 import { crudRoutes } from "@/server/api/crudRoutes"
 import { NextResponse } from "next/server"
 

@@ -3,13 +3,10 @@ import type {
   createProjectDataDto,
   ProjectMediaDto,
   updateProjectDataDto,
-} from "./types"
+} from "./schemas"
 import { CloudinaryFile } from "@/server/cloudinary"
 import { db, type Transaction } from "@/server/db/drizzle"
-import {
-  projectsMediaTable,
-  projectsTable,
-} from "@/server/db/drizzle/schema/index"
+import { projectsMediaTable, projectsTable } from "@/server/db/drizzle/schema"
 import { getRemovedFiles } from "@/utils/getRemovedFiles"
 import { asc, desc, eq, inArray, isNotNull } from "drizzle-orm"
 import { deleteUnusedTags, setProjectTags } from "./tagsDb"

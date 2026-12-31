@@ -1,9 +1,8 @@
 "use client"
-
 import { skillsApi } from "@/features/background/api"
-import SkillLogo from "@/features/projects/SkillLogo"
-import { projectsQuery } from "@/features/projects/api"
-import type { ProjectTagDto } from "@/features/projects/types"
+import { SkillLogo } from "@/features/projects/shared/ProjectTag"
+import { projectsQuery } from "@/features/projects/data/api"
+import type { ProjectTagDto } from "@/features/projects/data/schemas"
 import { Badge } from "@/ui/shadcn/badge"
 import { Button } from "@/ui/shadcn/button"
 import {

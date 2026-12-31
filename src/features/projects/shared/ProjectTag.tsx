@@ -1,7 +1,23 @@
-import type { ProjectTagData } from "@/features/projects/types"
+import type { ProjectTagData } from "@/features/projects/data/schemas"
 import { Badge } from "@/ui/shadcn/badge"
 import type { ReactNode } from "react"
-import SkillLogo from "./SkillLogo"
+import CloudinaryImage from "@/ui/CloudinaryImage"
+
+/** The small logo in front of a tag that is linked to a skill */
+export const SkillLogo = ({
+  cloudinaryId,
+}: {
+  cloudinaryId?: string | null
+}) =>
+  cloudinaryId ? (
+    <CloudinaryImage
+      src={cloudinaryId}
+      alt=""
+      width={16}
+      height={16}
+      className="size-4 shrink-0 object-contain"
+    />
+  ) : null
 
 /** The outlined box around a tag, or around a count of tags */
 export const TagBadge = ({ children }: { children: ReactNode }) => (

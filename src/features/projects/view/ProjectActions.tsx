@@ -1,5 +1,5 @@
 "use client"
-import { deleteProjectApi } from "@/features/projects/api"
+import { deleteProjectApi } from "@/features/projects/data/api"
 import ConfirmDeleteButton from "@/ui/ConfirmDeleteButton"
 import { Button } from "@/ui/shadcn/button"
 import { useMutation, useQueryClient } from "@tanstack/react-query"

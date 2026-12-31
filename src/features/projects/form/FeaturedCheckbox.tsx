@@ -1,5 +1,5 @@
-import { projectsQuery } from "@/features/projects/api"
-import { MAX_FEATURED_PROJECTS } from "@/features/projects/constants"
+import { projectsQuery } from "@/features/projects/data/api"
+import { MAX_FEATURED_PROJECTS } from "@/features/projects/data/constants"
 import { Checkbox } from "@/ui/shadcn/checkbox"
 import {
   Field,

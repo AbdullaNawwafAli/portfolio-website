@@ -1,4 +1,4 @@
-import { syncSkillTags } from "@/features/projects/tagsDb"
+import { syncSkillTags } from "@/features/projects/data/tagsDb"
 import type { Update } from "@/schemas/apiSchemas"
 import type { CloudinaryFile } from "@/server/cloudinary"
 import { db } from "@/server/db/drizzle"

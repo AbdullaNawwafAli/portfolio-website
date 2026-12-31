@@ -1,7 +1,6 @@
 "use client"
-
-import ProjectMediaThumb from "@/features/projects/ProjectMediaThumb"
-import type { ProjectMediaType } from "@/features/projects/types"
+import ProjectMediaThumb from "@/features/projects/shared/ProjectMediaThumb"
+import type { ProjectMediaType } from "@/features/projects/data/schemas"
 import {
   addMedia,
   chooseThumbnail,

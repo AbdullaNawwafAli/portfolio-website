@@ -1,7 +1,7 @@
 "use client"
-import ProjectMediaImage from "@/features/projects/ProjectMediaImage"
-import { projectQuery } from "@/features/projects/api"
-import type { ProjectMediaData } from "@/features/projects/types"
+import ProjectMediaImage from "@/features/projects/shared/ProjectMediaImage"
+import { projectQuery } from "@/features/projects/data/api"
+import type { ProjectMediaData } from "@/features/projects/data/schemas"
 import { getThumbnail } from "@/features/projects/utils/projectMedia"
 import {
   Carousel,

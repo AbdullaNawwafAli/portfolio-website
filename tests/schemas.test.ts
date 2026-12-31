@@ -7,7 +7,7 @@ import {
 import {
   createProjectApiSchema,
   updateFeaturedApiSchema,
-} from "@/features/projects/schemas"
+} from "@/features/projects/data/schemas"
 
 const work = {
   companyName: "Acme",

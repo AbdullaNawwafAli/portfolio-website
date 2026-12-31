@@ -4,7 +4,7 @@ import type {
   createProjectDataDto,
   ProjectData,
   updateProjectDataDto,
-} from "./types"
+} from "./schemas"
 
 const PATH = "/api/projects"
 

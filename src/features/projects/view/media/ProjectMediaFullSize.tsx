@@ -1,5 +1,5 @@
-import ProjectMediaImage from "@/features/projects/ProjectMediaImage"
-import type { ProjectMediaData } from "@/features/projects/types"
+import ProjectMediaImage from "@/features/projects/shared/ProjectMediaImage"
+import type { ProjectMediaData } from "@/features/projects/data/schemas"
 import { Button } from "@/ui/shadcn/button"
 import {
   DialogClose,

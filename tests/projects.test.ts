@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test"
-import type { ProjectData } from "@/features/projects/types"
-import { withFeatured } from "@/features/projects/utils/featuredProjects"
-import { getNeighbours } from "@/features/projects/utils/getNeighbours"
+import type { ProjectData } from "@/features/projects/data/schemas"
+import {
+  withFeatured,
+  getNeighbours,
+} from "@/features/projects/utils/projectOrder"
 import { addMedia, removeMedia } from "@/features/projects/utils/projectMedia"
 import { moveItem } from "@/utils/moveItem"
 import { romanNumeral } from "@/utils/romanNumeral"

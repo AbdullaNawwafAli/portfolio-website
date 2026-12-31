@@ -1,4 +1,4 @@
-import type { ProjectData } from "@/features/projects/types"
+import type { ProjectData } from "@/features/projects/data/schemas"
 
 /** Turns a date into a number to sort by. No date counts as the latest. */
 const time = (date: Date | string | null) =>
@@ -34,4 +34,15 @@ export function withFeatured(projects: ProjectData[], ids: string[]) {
       return { ...project, featuredPosition: index < 0 ? null : index + 1 }
     })
     .sort(compareProjects)
+}
+
+/** The items just before and after the one with this id */
+export function getNeighbours<T extends { id: string }>(
+  items: T[],
+  id: string
+): { previous?: T; next?: T } {
+  const index = items.findIndex((item) => item.id === id)
+  if (index < 0) return {}
+
+  return { previous: items[index - 1], next: items[index + 1] }
 }

@@ -1,5 +1,5 @@
 import { isAdmin } from "@/features/auth/isAdmin"
-import { projectsQuery } from "@/features/projects/api"
+import { projectsQuery } from "@/features/projects/data/api"
 import ProjectList from "@/features/projects/list/ProjectList"
 import { getQueryClient } from "@/lib/query/getQueryClient"
 import { Button } from "@/ui/shadcn/button"

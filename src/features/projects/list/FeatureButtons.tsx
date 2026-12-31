@@ -1,5 +1,5 @@
-import { MAX_FEATURED_PROJECTS } from "@/features/projects/constants"
-import type { ProjectData } from "@/features/projects/types"
+import { MAX_FEATURED_PROJECTS } from "@/features/projects/data/constants"
+import type { ProjectData } from "@/features/projects/data/schemas"
 import MoveButtons, { focusMoveButton } from "@/ui/MoveButtons"
 import { Button } from "@/ui/shadcn/button"
 import { moveItem } from "@/utils/moveItem"

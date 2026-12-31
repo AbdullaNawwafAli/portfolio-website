@@ -1,4 +1,4 @@
-import type { ProjectData } from "@/features/projects/types"
+import type { ProjectData } from "@/features/projects/data/schemas"
 import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
 import { formatDateRange } from "@/utils/dateUtils"
 import type { ReactNode } from "react"

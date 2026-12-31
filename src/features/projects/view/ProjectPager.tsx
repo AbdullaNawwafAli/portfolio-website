@@ -1,6 +1,6 @@
 "use client"
-import { projectsQuery } from "@/features/projects/api"
-import { getNeighbours } from "@/features/projects/utils/getNeighbours"
+import { projectsQuery } from "@/features/projects/data/api"
+import { getNeighbours } from "@/features/projects/utils/projectOrder"
 import { Button } from "@/ui/shadcn/button"
 import { Separator } from "@/ui/shadcn/separator"
 import { useQuery } from "@tanstack/react-query"

@@ -1,5 +1,5 @@
-import { updateFeaturedDb } from "@/features/projects/db"
-import { updateFeaturedApiSchema } from "@/features/projects/schemas"
+import { updateFeaturedDb } from "@/features/projects/data/db"
+import { updateFeaturedApiSchema } from "@/features/projects/data/schemas"
 import { adminRoute, notFoundResponse } from "@/server/api/routes"
 import { NextResponse } from "next/server"
 

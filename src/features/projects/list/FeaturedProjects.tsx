@@ -3,9 +3,9 @@ import { Button } from "@/ui/shadcn/button"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowRight } from "lucide-react"
 import Link from "next/link"
-import ProjectCard from "./ProjectCard"
-import { projectsQuery } from "@/features/projects/api"
-import { splitFeatured } from "@/features/projects/utils/featuredProjects"
+import ProjectCard from "./card/ProjectCard"
+import { projectsQuery } from "@/features/projects/data/api"
+import { splitFeatured } from "@/features/projects/utils/projectOrder"
 
 /**
  * The Featured Projects on the home page. Nothing is shown when there are none,

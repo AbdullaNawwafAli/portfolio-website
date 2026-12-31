@@ -1,4 +1,4 @@
-import type { ProjectMediaData } from "@/features/projects/types"
+import type { ProjectMediaData } from "@/features/projects/data/schemas"
 import CloudinaryImage from "@/ui/CloudinaryImage"
 import { getVideoPosterUrl } from "@/lib/cloudinary"
 import Image from "next/image"

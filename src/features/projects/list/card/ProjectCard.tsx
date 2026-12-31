@@ -1,10 +1,51 @@
-import { ProjectData } from "@/features/projects/types"
+import { ProjectData } from "@/features/projects/data/schemas"
 import { formatDateRange } from "@/utils/dateUtils"
 import { romanNumeral } from "@/utils/romanNumeral"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import ProjectCardTags from "./ProjectCardTags"
-import ProjectCover from "./ProjectCover"
+import ProjectMediaImage from "@/features/projects/shared/ProjectMediaImage"
+import { getThumbnail } from "@/features/projects/utils/projectMedia"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+} from "@/ui/shadcn/empty"
+import { Images } from "lucide-react"
+
+interface ProjectCoverProps {
+  project: ProjectData
+  sizes: string
+}
+
+/** The project's thumbnail, filling its frame */
+const ProjectCover = ({ project, sizes }: ProjectCoverProps) => {
+  const thumbnail = getThumbnail(project.media)
+
+  if (!thumbnail) {
+    return (
+      <Empty className="h-full">
+        <EmptyHeader>
+          <EmptyMedia>
+            <Images className="size-8 text-muted-foreground" />
+          </EmptyMedia>
+          <EmptyDescription>No photos yet</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    )
+  }
+
+  return (
+    <ProjectMediaImage
+      item={thumbnail}
+      width={1200}
+      height={800}
+      sizes={sizes}
+      className="project-card-image"
+    />
+  )
+}
 
 interface ProjectCardProps {
   data: ProjectData

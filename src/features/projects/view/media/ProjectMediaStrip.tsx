@@ -1,6 +1,6 @@
-import ProjectMediaImage from "@/features/projects/ProjectMediaImage"
-import ProjectMediaThumb from "@/features/projects/ProjectMediaThumb"
-import type { ProjectMediaData } from "@/features/projects/types"
+import ProjectMediaImage from "@/features/projects/shared/ProjectMediaImage"
+import ProjectMediaThumb from "@/features/projects/shared/ProjectMediaThumb"
+import type { ProjectMediaData } from "@/features/projects/data/schemas"
 import { Play } from "lucide-react"
 import { useEffect, useRef } from "react"
 
