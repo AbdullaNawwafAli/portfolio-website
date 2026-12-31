@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test"
 import { apiUrl } from "@/lib/apiUrl"
 import { formatDate, formatDateRange, toUtcDate } from "@/utils/dateUtils"
-import { getRemovedFiles } from "@/utils/getRemovedFiles"
+import { getRemovedFiles } from "@/utils/listUtils"
 
 const originalTimezone = process.env.TZ
 const originalApiUrl = process.env.NEXT_PUBLIC_API_URL

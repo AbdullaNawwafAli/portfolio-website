@@ -1,6 +1,6 @@
 "use client"
 import { deleteProjectApi } from "@/features/projects/data/api"
-import ConfirmDeleteButton from "@/ui/ConfirmDeleteButton"
+import ConfirmDeleteButton from "@/ui/dialogs/ConfirmDeleteButton"
 import { Button } from "@/ui/shadcn/button"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { SquarePen } from "lucide-react"

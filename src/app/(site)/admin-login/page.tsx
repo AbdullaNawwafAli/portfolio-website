@@ -1,6 +1,6 @@
-import LoginForm from "@/features/auth/LoginForm"
-import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
-import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
+import LoginForm from "@/features/auth/login/LoginForm"
+import PageHeaderTypography from "@/ui/page/PageHeaderTypography"
+import PageLayoutWrapper from "@/ui/page/PageLayoutWrapper"
 
 /** The page where the Admin signs in. */
 const AdminLoginPage = () => {

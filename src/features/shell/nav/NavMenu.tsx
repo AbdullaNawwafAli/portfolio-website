@@ -1,5 +1,5 @@
 "use client"
-import LogoutButton from "@/features/auth/LogoutButton"
+import LogoutButton from "@/features/auth/login/LogoutButton"
 import { Button } from "@/ui/shadcn/button"
 import {
   Sheet,

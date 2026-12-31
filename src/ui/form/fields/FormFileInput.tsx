@@ -1,4 +1,4 @@
-import FormBase, { type FormControlProps, useControl } from "./FormBase"
+import FormBase, { type FormControlProps, useControl } from "@/ui/form/FormBase"
 import {
   InputGroup,
   InputGroupAddon,
@@ -6,7 +6,6 @@ import {
   InputGroupInput,
 } from "@/ui/shadcn/input-group"
 import { X } from "lucide-react"
-
 import { useRef } from "react"
 
 interface FormFileInputProps extends FormControlProps {

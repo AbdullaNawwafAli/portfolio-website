@@ -1,5 +1,5 @@
 "use client"
-import DiscardChangesDialog from "@/ui/DiscardChangesDialog"
+import DiscardChangesDialog from "@/ui/dialogs/DiscardChangesDialog"
 import LoadError from "@/ui/LoadError"
 import { useUnsavedChangesWarning } from "@/ui/form/useUnsavedChangesWarning"
 import { Button } from "@/ui/shadcn/button"

@@ -1,7 +1,6 @@
 "use client"
-
 import * as React from "react"
-import FormBase, { type FormControlProps, useControl } from "./FormBase"
+import FormBase, { type FormControlProps, useControl } from "@/ui/form/FormBase"
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/shadcn/popover"
 import { Button } from "@/ui/shadcn/button"
 import { X } from "lucide-react"

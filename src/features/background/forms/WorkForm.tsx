@@ -7,7 +7,7 @@ import type { EntryFormProps } from "@/features/background/forms/shared/EntryFor
 import { focusFirstInvalid } from "@/ui/form/focusFirstInvalid"
 import { useAppForm } from "@/ui/form/useAppForm"
 import { InputGroup, InputGroupTextarea } from "@/ui/shadcn/input-group"
-import { isComposing } from "@/utils/isComposing"
+import { isComposing } from "@/utils/textUtils"
 import { useState } from "react"
 import EntryDateFields, {
   fromFormDates,

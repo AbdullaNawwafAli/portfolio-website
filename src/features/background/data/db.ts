@@ -8,7 +8,7 @@ import {
   skillTypeTable,
   workTable,
 } from "@/server/db/drizzle/schema"
-import { getRemovedFiles } from "@/utils/getRemovedFiles"
+import { getRemovedFiles } from "@/utils/listUtils"
 import { and, asc, desc, eq, notInArray } from "drizzle-orm"
 import type { EducationInput, SkillGroupInput, WorkInput } from "./schemas"
 

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm"
 import { db } from "@/server/db/drizzle"
 import { bioTable } from "@/server/db/drizzle/schema"
 import type { CloudinaryFile } from "@/server/cloudinary"
-import { getRemovedFiles } from "@/utils/getRemovedFiles"
+import { getRemovedFiles } from "@/utils/listUtils"
 import type { BioFileField } from "./bioFields"
 import type { createBioDataDto, updateBioDataDto } from "./schemas"
 

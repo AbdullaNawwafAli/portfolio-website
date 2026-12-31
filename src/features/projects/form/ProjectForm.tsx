@@ -9,11 +9,11 @@ import {
   type ProjectData,
 } from "@/features/projects/data/schemas"
 import { getThumbnail } from "@/features/projects/utils/projectMedia"
-import DiscardChangesDialog from "@/ui/DiscardChangesDialog"
+import DiscardChangesDialog from "@/ui/dialogs/DiscardChangesDialog"
 import { focusFirstInvalid } from "@/ui/form/focusFirstInvalid"
 import { useAppForm } from "@/ui/form/useAppForm"
 import { Button } from "@/ui/shadcn/button"
-import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
+import PageHeaderTypography from "@/ui/page/PageHeaderTypography"
 import { toUtcDate } from "@/utils/dateUtils"
 import { useStore } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"

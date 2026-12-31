@@ -1,6 +1,6 @@
 import { Button } from "@/ui/shadcn/button"
-import PageHeaderTypography from "@/ui/typography/PageHeaderTypography"
-import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
+import PageHeaderTypography from "@/ui/page/PageHeaderTypography"
+import PageLayoutWrapper from "@/ui/page/PageLayoutWrapper"
 import Link from "next/link"
 
 /** Shown for an address that doesn't exist. */

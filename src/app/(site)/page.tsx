@@ -9,7 +9,7 @@ import Hero from "@/features/hero/view/Hero"
 import { projectsQuery } from "@/features/projects/data/api"
 import FeaturedProjects from "@/features/projects/list/FeaturedProjects"
 import { getQueryClient } from "@/lib/query/getQueryClient"
-import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
+import PageLayoutWrapper from "@/ui/page/PageLayoutWrapper"
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query"
 
 /**

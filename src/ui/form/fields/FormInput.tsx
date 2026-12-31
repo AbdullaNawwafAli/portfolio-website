@@ -1,4 +1,5 @@
-import FormBase, { type FormControlProps, useControl } from "./FormBase"
+import { Input } from "@/ui/shadcn/input"
+import FormBase, { type FormControlProps, useControl } from "@/ui/form/FormBase"
 import {
   InputGroup,
   InputGroupAddon,
@@ -7,12 +8,33 @@ import {
 } from "@/ui/shadcn/input-group"
 import { cn } from "@/utils/shadcn"
 
+/** A single-line text field. */
+const FormInput = (props: FormControlProps) => {
+  const { field, isInvalid } = useControl<string>()
+
+  return (
+    <FormBase label={props.label}>
+      <Input
+        id={field.name}
+        name={field.name}
+        type={props.type || "text"}
+        value={field.state.value}
+        onChange={(e) => field.handleChange(e.target.value)}
+        aria-invalid={isInvalid}
+        placeholder={props.placeholder}
+        className={props.className}
+        autoComplete={props.autoComplete ?? "off"}
+      />
+    </FormBase>
+  )
+}
+
 interface FormInputGroupTextAreaProps extends FormControlProps {
   maxLength?: number
 }
 
 /** A multi-line text field, which can count its characters. */
-const FormInputGroupTextArea = ({
+export const FormInputGroupTextArea = ({
   maxLength,
   ...props
 }: FormInputGroupTextAreaProps) => {
@@ -42,4 +64,4 @@ const FormInputGroupTextArea = ({
   )
 }
 
-export default FormInputGroupTextArea
+export default FormInput

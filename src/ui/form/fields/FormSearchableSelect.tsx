@@ -4,7 +4,7 @@ import { Button } from "@/ui/shadcn/button"
 import { cn } from "@/utils/shadcn"
 import { ChevronDown } from "lucide-react"
 import { useState } from "react"
-import FormBase, { type FormControlProps, useControl } from "./FormBase"
+import FormBase, { type FormControlProps, useControl } from "@/ui/form/FormBase"
 
 interface FormSearchableSelectProps extends FormControlProps {
   groups: readonly SearchableGroup[]

@@ -5,8 +5,8 @@ import {
   getNeighbours,
 } from "@/features/projects/utils/projectOrder"
 import { addMedia, removeMedia } from "@/features/projects/utils/projectMedia"
-import { moveItem } from "@/utils/moveItem"
-import { romanNumeral } from "@/utils/romanNumeral"
+import { moveItem } from "@/utils/listUtils"
+import { romanNumeral } from "@/utils/textUtils"
 
 const item = (key: string, isThumbnail = false) => ({ key, isThumbnail })
 const thumbnails = (media: ReturnType<typeof item>[]) =>

@@ -1,7 +1,7 @@
 import useBioFieldEditor from "./useBioFieldEditor"
 import { editHeroFormSchema } from "@/features/hero/data/schemas"
 import { Button } from "@/ui/shadcn/button"
-import { isComposing } from "@/utils/isComposing"
+import { isComposing } from "@/utils/textUtils"
 import { cn } from "@/utils/shadcn"
 import { useId, useRef, useState, type KeyboardEvent } from "react"
 import { SquarePen } from "lucide-react"

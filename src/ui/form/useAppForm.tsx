@@ -1,10 +1,9 @@
 import { createFormHook, createFormHookContexts } from "@tanstack/react-form"
-import FormCheckbox from "./FormCheckbox"
-import FormInput from "./FormInput"
-import FormInputGroupTextArea from "./FormInputGroupTextArea"
-import FormFileInput from "./FormFileInput"
-import FormDatePicker from "./FormDatePicker"
-import FormSearchableSelect from "./FormSearchableSelect"
+import FormCheckbox from "./fields/FormCheckbox"
+import FormInput, { FormInputGroupTextArea } from "./fields/FormInput"
+import FormFileInput from "./fields/FormFileInput"
+import FormDatePicker from "./fields/FormDatePicker"
+import FormSearchableSelect from "./fields/FormSearchableSelect"
 
 const { fieldContext, formContext, useFieldContext, useFormContext } =
   createFormHookContexts()

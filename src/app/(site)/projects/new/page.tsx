@@ -1,6 +1,6 @@
 import { requireAdminPage } from "@/features/auth/isAdmin"
 import ProjectForm from "@/features/projects/form/ProjectForm"
-import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
+import PageLayoutWrapper from "@/ui/page/PageLayoutWrapper"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = { title: "New project" }

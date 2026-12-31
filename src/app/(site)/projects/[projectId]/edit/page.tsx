@@ -2,7 +2,7 @@ import { requireAdminPage } from "@/features/auth/isAdmin"
 import ProjectForm from "@/features/projects/form/ProjectForm"
 import { projectQuery } from "@/features/projects/data/api"
 import { getQueryClient } from "@/lib/query/getQueryClient"
-import PageLayoutWrapper from "@/ui/wrappers/PageLayoutWrapper"
+import PageLayoutWrapper from "@/ui/page/PageLayoutWrapper"
 import { notFound } from "next/navigation"
 
 interface EditProjectPageProps {

@@ -24,7 +24,7 @@ import {
   EmptyTitle,
 } from "@/ui/shadcn/empty"
 import { Input } from "@/ui/shadcn/input"
-import { moveItem } from "@/utils/moveItem"
+import { moveItem } from "@/utils/listUtils"
 import { CircleAlert, Images, Plus, Star } from "lucide-react"
 import { type DragEvent, type ReactNode, useRef, useState } from "react"
 import { flushSync } from "react-dom"

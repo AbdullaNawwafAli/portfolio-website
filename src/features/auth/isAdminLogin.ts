@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto"
-import { loginSchema } from "./schemas"
+import { loginSchema } from "./login/schemas"
 
 /** Gives values of any length the same length, which timingSafeEqual needs. */
 const hash = (value: string) => createHash("sha256").update(value).digest()

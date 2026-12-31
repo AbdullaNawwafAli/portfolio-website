@@ -1,6 +1,6 @@
 import { ProjectData } from "@/features/projects/data/schemas"
 import { formatDateRange } from "@/utils/dateUtils"
-import { romanNumeral } from "@/utils/romanNumeral"
+import { romanNumeral } from "@/utils/textUtils"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import ProjectCardTags from "./ProjectCardTags"

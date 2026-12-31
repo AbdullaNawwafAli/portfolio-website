@@ -1,5 +1,5 @@
 import NavMenu from "./NavMenu"
-import Stars from "./Stars"
+import Stars from "@/features/shell/Stars"
 import Link from "next/link"
 import { ReactNode } from "react"
 
