@@ -1,4 +1,4 @@
-import { ProjectData } from "@/features/projects/data/schemas"
+import type { ProjectData } from "@/features/projects/data/schemas"
 import { formatDateRange } from "@/utils/dateUtils"
 import { romanNumeral } from "@/utils/textUtils"
 import Link from "next/link"
